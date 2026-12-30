@@ -426,6 +426,82 @@ void main() {
     expect(find.byKey(dialogKey), findsNothing);
   });
 
+  for (final isParent in [false, true]) {
+    testWidgets(
+        'swipe returns the dialog if willDismiss fails, '
+        'it is of the parent: $isParent', (widgetTester) async {
+      final errors = <Object>[];
+      final places = <Rect>[];
+      var asked = 0;
+      Future<bool> ask() async {
+        asked++;
+
+        return asked == 1 ? throw 'failed' : true;
+      }
+
+      await runZonedGuarded(
+        () async {
+          final dialog = _positioned;
+          await widgetTester.pumpWidget(app());
+          easyOverlayState.controller.show(
+            isParent
+                ? dialog
+                    .tap(willDismiss: ask)
+                    .swipe(direction: DismissDirection.horizontal)
+                : dialog.swipe(
+                    direction: DismissDirection.horizontal,
+                    willDismiss: ask,
+                  ),
+          );
+          await widgetTester.pumpAndSettle();
+          places.add(widgetTester.getRect(find.byKey(dialogKey)));
+
+          await _swipe(widgetTester);
+          await widgetTester.pumpAndSettle();
+          places.add(widgetTester.getRect(find.byKey(dialogKey)));
+
+          await _swipe(widgetTester);
+          await widgetTester.pumpAndSettle();
+        },
+        (error, _) => errors.add(error),
+      );
+
+      expect(errors, ['failed']);
+      expect(places.last, places.first);
+      expect(find.byKey(dialogKey), findsNothing);
+    });
+  }
+
+  testWidgets('swipe does not call onDismissed after the dialog is removed',
+      (widgetTester) async {
+    final log = <String>[];
+    var isResizing = false;
+    await widgetTester.pumpWidget(app());
+    final dialog = _positioned.swipe(
+      direction: DismissDirection.horizontal,
+      resizeDuration: const Duration(milliseconds: 300),
+      onResize: () => isResizing = true,
+      onDismissed: () => log.add('dismissed'),
+    );
+    easyOverlayState.controller.show(dialog).then((value) {
+      log.add('result: $value');
+    });
+    await widgetTester.pumpAndSettle();
+
+    await _swipe(widgetTester);
+    for (var i = 0; i < 100 && !isResizing; i++) {
+      await widgetTester.pump(const Duration(milliseconds: 10));
+    }
+    expect(isResizing, isTrue);
+
+    // The resize ends in the same frame that removes the dialog.
+    easyOverlayState.controller.hide(id: dialog.id, instantly: true, result: 7);
+    await widgetTester.pump(const Duration(seconds: 1));
+    await widgetTester.pumpAndSettle();
+
+    expect(log, ['result: 7']);
+  });
+
   testWidgets('swipe takes willDismiss of the parent', (widgetTester) async {
     await widgetTester.pumpWidget(app());
     easyOverlayState.controller.show(
@@ -504,6 +580,12 @@ final _ways = <_DismissWay>[
     dismiss: pressBack,
   ),
 ];
+
+Future<void> _swipe(WidgetTester widgetTester) => widgetTester.fling(
+      find.byKey(dialogKey),
+      const Offset(500.0, 0.0),
+      2000.0,
+    );
 
 Future<void> _tap(WidgetTester widgetTester) =>
     widgetTester.tap(find.byKey(dialogKey));

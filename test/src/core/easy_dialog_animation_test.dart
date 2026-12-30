@@ -222,15 +222,27 @@ void main() {
         );
         await widgetTester.pump();
         await widgetTester.pump(const Duration(milliseconds: 100));
-        final values = widgetTester.allWidgets.map(_valueOf).toList();
+        final values = find
+            .ancestor(
+              of: find.byKey(dialogKey),
+              matching: find.byWidgetPredicate((e) => _valueOf(e) != null),
+            )
+            .evaluate()
+            .map((element) => _valueOf(element.widget))
+            .toList();
         await widgetTester.pumpWidget(const SizedBox());
 
         return values;
       }
 
       final linear = await valuesWith(Curves.linear);
+      final curved = await valuesWith(Curves.easeInExpo);
+      expect(linear, isNotEmpty);
       expect(await valuesWith(Curves.linear), linear);
-      expect(await valuesWith(Curves.easeInExpo), isNot(linear));
+
+      for (var i = 0; i < linear.length; i++) {
+        expect(curved[i], isNot(linear[i]));
+      }
     });
   }
 
@@ -302,6 +314,7 @@ void main() {
 
 Object? _valueOf(Widget widget) => switch (widget) {
       FadeTransition(:final opacity) => opacity.value,
+      ScaleTransition(:final scale) => scale.value,
       SlideTransition(:final position) => position.value,
       Align(:final heightFactor) => heightFactor,
       EasyFullScreenBlur(:final blur, :final opacity) => (blur, opacity),

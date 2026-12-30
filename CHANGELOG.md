@@ -15,7 +15,8 @@
 * **FIX:** `hide` no longer completes with an error of an async result, `show` does. The error stays unhandled if an earlier result is returned instead.
 * **FIX:** An error in a decoration callback is reported to `FlutterError.onError` and no longer breaks the dialog. An error in `onInit` or in the decoration itself still completes `show` if there is no result yet, the dialog is removed.
 * **FIX:** `willDismiss` and `androidWillPop` are not asked again until they answer. `onDismissed` is called only once.
-* **FIX:** A late answer of `willDismiss` or `androidWillPop` is ignored if the dialog is already hidden.
+* **FIX:** A late answer of `willDismiss` or `androidWillPop` is ignored if the dialog is already removed.
+* **FIX:** `EasyDialogDismiss.swipe` returns the dialog to its place if `willDismiss` fails, it used to stay off the screen.
 * **FIX:** `EasyDialogDismiss.swipe` asks `willDismiss` once instead of twice and takes it from the previous dismiss if it has none.
 * **FIX:** An error in `onDismissed` no longer leaves the dialog on the screen, `show` completes with it.
 * **FIX:** `FullScreenDialog` takes the back button and the back gesture when predictive back is enabled (Android 13+). They no longer close the page below or the application.

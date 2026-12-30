@@ -330,10 +330,11 @@ final class _DrivenAnimation<D extends EasyDialog>
 extension _AnimationX on Animation<double> {
   /// A [curve] is defined only for 0..1, other values are left as they are.
   Animation<double> curved(Curve curve) => drive(
-        Animatable.fromCallback(
-          (value) =>
-              value < 0.0 || value > 1.0 ? value : curve.transform(value),
-        ),
+        Animatable.fromCallback((value) {
+          final isBeyond = value < 0.0 || value > 1.0;
+
+          return isBeyond ? value : curve.transform(value);
+        }),
       );
 
   /// For the ones that accept only 0..1, e.g. an opacity or [TweenSequence].

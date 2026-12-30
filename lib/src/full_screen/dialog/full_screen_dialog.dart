@@ -39,7 +39,8 @@ final class FullScreenDialog extends EasyDialog implements AndroidBackTarget {
     }
 
     context.finishDismiss(
-      context.getDecorationOfExactType<EasyDialogDismiss>()?.onDismissed,
+      onDismissed:
+          context.getDecorationOfExactType<EasyDialogDismiss>()?.onDismissed,
     );
   }
 

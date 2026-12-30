@@ -119,42 +119,43 @@ base mixin _DecorationGroup<D extends EasyDialog> on EasyDialogDecoration<D> {
   @override
   void init() {
     super.init();
-    decorations.forEach((e) => e.init());
+    decorations.forEach((decoration) => decoration.init());
   }
 
   @override
   void onShow() {
     super.onShow();
-    decorations.forEach((e) => e.onShow());
+    decorations.forEach((decoration) => decoration.onShow());
   }
 
   @override
   void onShown() {
     super.onShown();
-    decorations.forEach((e) => e.onShown());
+    decorations.forEach((decoration) => decoration.onShown());
   }
 
   @override
   void onHide() {
     super.onHide();
-    decorations.forEach((e) => e.onHide());
+    decorations.forEach((decoration) => decoration.onHide());
   }
 
   @override
   void onHidden() {
     super.onHidden();
-    decorations.forEach((e) => e.onHidden());
+    decorations.forEach((decoration) => decoration.onHidden());
   }
 
   @override
   void dispose() {
     super.dispose();
-    decorations.forEach((e) => e.dispose());
+    decorations.forEach((decoration) => decoration.dispose());
   }
 
   @override
-  Widget call(D dialog) =>
-      decorations.fold(dialog, (dialog, e) => e._decorate(dialog)).content;
+  Widget call(D dialog) => decorations
+      .fold(dialog, (decorated, decoration) => decoration._decorate(decorated))
+      .content;
 }
 
 final class _MultiDecoration<D extends EasyDialog>
