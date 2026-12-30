@@ -166,9 +166,14 @@ The same goes for the bottom ones. An additional `offset` can be provided as wel
 The tooltip:
 - follows the target, e.g. while scrolling;
 - stays within the screen: it is shifted along the target's side, and its width is limited by the space next to the target, so long content wraps;
+- is shown on the opposite side if it does not fit above or below the target, but fits there. The side is chosen when the tooltip is shown and changes only when the screen is resized or rotated, not while scrolling or with the keyboard;
 - is hidden instantly when the target is unmounted (e.g. scrolled away in a lazy list).
 
 [TooltipShell.bubble](https://pub.dev/documentation/flutter_easy_dialogs/latest/flutter_easy_dialogs/TooltipShell-class.html) is a ready to use bubble with an arrow pointing at the target. Its color, padding, border radius, border, arrow size, shadows and text style can be customized. The content can be any widget.
+
+If you draw an arrow in your own decoration, take the side from `dialog.alignmentOf(context)`: unlike `dialog.alignment`, it is the one the tooltip is actually shown with. Apply such a decoration before full screen background animations: after them it covers the whole screen and has no side.
+
+To choose the side, the tooltip is measured before it is displayed. `expansion` takes its full size at this moment, but your own animation of the size (e.g. `SizeTransition`) does not, so the tooltip may stay on the side without enough space.
 
 `TooltipDialog` supports all animations and dismisses. Use [EasyDialogDismiss.tapOutside](https://pub.dev/documentation/flutter_easy_dialogs/latest/flutter_easy_dialogs/EasyDialogDismiss/EasyDialogDismiss.tapOutside.html) to dismiss the tooltip on tap outside of it. Apply it before full screen background animations (`blurBackground`, `fadeBackground`), so a tap on the background counts as outside.
 

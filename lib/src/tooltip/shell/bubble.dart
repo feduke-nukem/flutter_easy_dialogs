@@ -47,13 +47,13 @@ final class _Bubble extends TooltipShell {
     return Builder(
       builder: (context) {
         final colorScheme = Theme.of(context).colorScheme;
-        final arrowSide = TooltipBubbleBorder.arrowSideOf(dialog.alignment);
+        final alignment = dialog.alignmentOf(context);
+        final arrowSide = TooltipBubbleBorder.arrowSideOf(alignment);
         final shift = TooltipDialog.shiftOf(context);
 
         TooltipBubbleBorder border() => TooltipBubbleBorder(
               arrowSide: arrowSide,
-              arrowAlignment:
-                  TooltipBubbleBorder.arrowAlignmentOf(dialog.alignment),
+              arrowAlignment: TooltipBubbleBorder.arrowAlignmentOf(alignment),
               // Keep pointing at the target when the bubble is shifted.
               arrowOffset: switch (arrowSide) {
                 AxisDirection.up || AxisDirection.down => -shift.value.dx,

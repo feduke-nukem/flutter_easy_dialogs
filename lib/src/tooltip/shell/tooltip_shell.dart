@@ -12,7 +12,7 @@ abstract base class TooltipShell extends EasyDialogDecoration<TooltipDialog> {
 
   /// Bubble with an arrow pointing to the target.
   ///
-  /// The arrow side is derived from [TooltipDialog.alignment].
+  /// The arrow side is derived from [TooltipDialog.alignmentOf].
   const factory TooltipShell.bubble({
     Color? backgroundColor,
     EdgeInsets padding,

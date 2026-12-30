@@ -1,3 +1,15 @@
+## 4.3.0
+* **FEAT:** `TooltipDialog` that does not fit above or below the target is shown on the opposite side if it fits there, its `offset` is mirrored vertically. If your own decoration draws an arrow, take the side from the new `TooltipDialog.alignmentOf` instead of `alignment`.
+* **REFACTOR:** `TooltipDialog` is displayed one frame after `show`: its place is chosen when the whole application is laid out. If a widget test taps the tooltip right after `show`, it needs one more `pump()`.
+* **FIX:** `TooltipDialog` is shown in the right place if its target is scrolled, moved, replaced or mounted in the same frame, e.g. by `setState` right before `show`. If there is no target, the error is reported at the end of the frame.
+* **FIX:** `TooltipDialog` no longer throws if its content is resized, e.g. by `expansion`, while the target is unmounted or scrolled away and kept alive.
+* **FIX:** A tooltip whose target is inside of another tooltip is centered on it.
+* **FIX:** A tooltip stays at the target if a decoration calls `TooltipDialog.follow` inside of a `Padding` or another widget that moves it.
+* **FIX:** `TooltipDialog` no longer throws if `follow` was called before `show` and the target is unmounted.
+* **FIX:** Tooltips that are made of the same `TooltipDialog` no longer share their state. The next one could stay on the screen without its target or be shown away from it.
+* **FIX:** Several full screen backgrounds of a `TooltipDialog` cover the whole screen.
+* **FIX:** `TooltipDialog` no longer throws if `slideHorizontal`, `slideVertical` or `bounce` is applied after a full screen background. The tooltip itself does not move then, `bounce` only fades it. Apply them before the background to animate the tooltip.
+
 ## 4.2.0
 * **REFACTOR:** `FullScreenDialog` receives the back button with `WidgetsBindingObserver`, the same way as the application does. It is asked before all the widgets above `FlutterEasyDialogs`, but after the other observers that were registered earlier. It no longer works if the application creates `EasyDialogsController` itself or adds `FlutterEasyDialogs` above a `Router` that is already shown.
 * **REFACTOR:** Every `show` has a single owner of its animation, timer and result.

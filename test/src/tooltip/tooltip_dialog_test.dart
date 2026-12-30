@@ -8,6 +8,7 @@ const _targetId = 'target';
 const _targetKey = ValueKey('targetChild');
 const _targetRect = Rect.fromLTWH(100.0, 200.0, 50.0, 50.0);
 const _contentSize = Size(20.0, 10.0);
+const _screen = Rect.fromLTWH(0.0, 0.0, 800.0, 600.0);
 
 const _alignments = [
   Alignment.topLeft,
@@ -301,6 +302,83 @@ void main() {
     expect(easyOverlayState.controller.isShown(id: _targetId), isFalse);
   });
 
+  testWidgets('target is mounted in the same frame', (widgetTester) async {
+    await widgetTester.pumpWidget(_app(target: const SizedBox.expand()));
+
+    _tooltip().show();
+    await widgetTester.pumpWidget(_app());
+    await widgetTester.pumpAndSettle();
+
+    expect(
+      widgetTester.getTopLeft(find.byKey(dialogKey)),
+      _expectedTopLeft(TooltipDialog.defaultAlignment),
+    );
+  });
+
+  testWidgets('target is inside another tooltip', (widgetTester) async {
+    await widgetTester.pumpWidget(_app());
+
+    const EasyTooltipTarget(id: 'inner', child: SizedBox.square(dimension: 9.0))
+        .tooltip(targetId: _targetId)
+        .show();
+    const SizedBox(key: dialogKey).tooltip(targetId: 'inner').show();
+    await widgetTester.pumpAndSettle();
+
+    expect(widgetTester.takeException(), isNull);
+    expect(find.byKey(dialogKey), findsOneWidget);
+    expect(FlutterEasyDialogs.isShown(id: 'inner'), isTrue);
+  });
+
+  testWidgets('expansion is attached to the target', (widgetTester) async {
+    await widgetTester.pumpWidget(_app());
+    const width = 100.0;
+
+    for (final (alignment, left) in [
+      (Alignment.topLeft, _targetRect.left),
+      (Alignment.topRight, _targetRect.right - _contentSize.width),
+      (Alignment.bottomLeft, _targetRect.left),
+      (Alignment.bottomRight, _targetRect.right - _contentSize.width),
+    ]) {
+      _tooltip(alignment: alignment)
+          .expansion()
+          .decorate(
+            EasyDialogDecoration.builder(
+              (_, dialog) => SizedBox(width: width, child: dialog.content),
+            ),
+          )
+          .show();
+      await widgetTester.pumpAndSettle();
+
+      expect(
+        widgetTester.getTopLeft(find.byKey(dialogKey)).dx,
+        left,
+        reason: '$alignment',
+      );
+
+      FlutterEasyDialogs.hide(id: _targetId);
+      await widgetTester.pumpAndSettle();
+    }
+  });
+
+  testWidgets('a decoration follows the target from onInit',
+      (widgetTester) async {
+    await widgetTester.pumpWidget(_app());
+    late final EasyDialog dialog;
+    late final Widget content;
+
+    dialog = _tooltip(
+      decoration: EasyDialogDecoration.builder(
+        (_, __) => SizedBox.expand(key: const ValueKey(0), child: content),
+        onInit: () =>
+            content = (dialog as TooltipDialog).follow(dialog.content),
+      ),
+    );
+    dialog.show();
+    await widgetTester.pumpAndSettle();
+
+    expect(widgetTester.getRect(find.byKey(const ValueKey(0))), _screen);
+  });
+
   testWidgets('target without FlutterEasyDialogs - throws',
       (widgetTester) async {
     await widgetTester.pumpWidget(
@@ -468,6 +546,346 @@ void main() {
     );
   });
 
+  group('one template is shown several times', () {
+    EasyDialog template() =>
+        _tooltip().decorate(const EasyDialogDecoration.none());
+
+    Future<void> hide(WidgetTester widgetTester) async {
+      FlutterEasyDialogs.hide(id: _targetId);
+      await widgetTester.pumpAndSettle();
+    }
+
+    testWidgets('every tooltip is hidden with its target',
+        (widgetTester) async {
+      await widgetTester.pumpWidget(_app());
+      final tooltip = template();
+
+      tooltip.fade().show();
+      await widgetTester.pumpAndSettle();
+      await hide(widgetTester);
+
+      tooltip.fade().show();
+      await widgetTester.pumpAndSettle();
+      await widgetTester.pumpWidget(_app(target: const SizedBox.expand()));
+      await widgetTester.pumpAndSettle();
+
+      expect(FlutterEasyDialogs.isShown(id: _targetId), isFalse);
+    });
+
+    testWidgets('a background does not affect the next tooltip',
+        (widgetTester) async {
+      await widgetTester.pumpWidget(_app());
+      final tooltip = template();
+
+      tooltip.fadeBackground().show();
+      await widgetTester.pumpAndSettle();
+      await hide(widgetTester);
+
+      tooltip.fade().show();
+      await widgetTester.pumpAndSettle();
+
+      expect(
+        widgetTester.getTopLeft(find.byKey(dialogKey)),
+        _expectedTopLeft(TooltipDialog.defaultAlignment),
+      );
+    });
+  });
+
+  testWidgets('several backgrounds cover the whole screen',
+      (widgetTester) async {
+    await widgetTester.pumpWidget(_app());
+
+    _tooltip().blurBackground().fadeBackground().show();
+    await widgetTester.pumpAndSettle();
+
+    final backgrounds = find.byType(BackdropFilter);
+    expect(backgrounds, findsNWidgets(2));
+
+    for (final background in backgrounds.evaluate()) {
+      final box = background.renderObject! as RenderBox;
+      expect(box.localToGlobal(Offset.zero) & box.size, _screen);
+    }
+
+    expect(
+      widgetTester.getTopLeft(find.byKey(dialogKey)),
+      _expectedTopLeft(TooltipDialog.defaultAlignment),
+    );
+  });
+
+  testWidgets('a background is animated together with the tooltip',
+      (widgetTester) async {
+    await widgetTester.pumpWidget(_app());
+
+    for (final animation in const <EasyDialogAnimation>[
+      EasyDialogAnimation.slideHorizontal(),
+      EasyDialogAnimation.slideVertical(),
+      EasyDialogAnimation.bounce(),
+      EasyDialogAnimation.expansion(),
+    ]) {
+      _tooltip().fadeBackground().decorate(animation).show();
+      await widgetTester.pump();
+      await widgetTester.pump(const Duration(milliseconds: 100));
+      expect(widgetTester.takeException(), isNull, reason: '$animation');
+      expect(
+        widgetTester.getTopLeft(find.byKey(dialogKey)),
+        offsetMoreOrLessEquals(
+          _expectedTopLeft(TooltipDialog.defaultAlignment),
+        ),
+        reason: '$animation',
+      );
+      await widgetTester.pumpAndSettle();
+
+      expect(
+        widgetTester.getTopLeft(find.byKey(dialogKey)),
+        _expectedTopLeft(TooltipDialog.defaultAlignment),
+      );
+
+      FlutterEasyDialogs.hide(id: _targetId);
+      await widgetTester.pumpAndSettle();
+    }
+  });
+
+  testWidgets('a background fades out without the target',
+      (widgetTester) async {
+    await widgetTester.pumpWidget(_app());
+
+    _tooltip().fadeBackground().show();
+    await widgetTester.pumpAndSettle();
+
+    FlutterEasyDialogs.hide(id: _targetId);
+    await widgetTester.pumpWidget(_app(target: const SizedBox.expand()));
+    await widgetTester.pump(const Duration(milliseconds: 100));
+    expect(find.byType(BackdropFilter), findsOneWidget);
+
+    await widgetTester.pumpAndSettle();
+    expect(find.byType(BackdropFilter), findsNothing);
+  });
+
+  group('no space on the side of the target', () {
+    const top = Rect.fromLTWH(300.0, 10.0, 50.0, 40.0);
+    const bottom = Rect.fromLTWH(300.0, 550.0, 50.0, 40.0);
+    const size = Size(60.0, 30.0);
+
+    Widget appWith(Rect target, {EdgeInsets padding = EdgeInsets.zero}) =>
+        MediaQuery(
+          data: MediaQueryData(size: _screen.size, padding: padding),
+          child: MaterialApp(
+            builder: FlutterEasyDialogs.builder(),
+            home: Stack(
+              children: [
+                Positioned.fromRect(
+                  rect: target,
+                  child: const EasyTooltipTarget(
+                    id: _targetId,
+                    child: SizedBox.expand(),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+
+    TooltipDialog tooltip({
+      Alignment alignment = TooltipDialog.defaultAlignment,
+      Offset offset = Offset.zero,
+      Widget? child,
+    }) =>
+        SizedBox.fromSize(key: dialogKey, size: size, child: child).tooltip(
+          targetId: _targetId,
+          alignment: alignment,
+          offset: offset,
+        );
+
+    Rect shown(WidgetTester widgetTester) =>
+        widgetTester.getRect(find.byKey(dialogKey));
+
+    testWidgets('shown on the opposite one', (widgetTester) async {
+      for (final (target, alignment) in [
+        (top, Alignment.topLeft),
+        (top, Alignment.topCenter),
+        (top, Alignment.topRight),
+        (bottom, Alignment.bottomLeft),
+        (bottom, Alignment.bottomCenter),
+        (bottom, Alignment.bottomRight),
+      ]) {
+        await widgetTester.pumpWidget(appWith(target));
+        tooltip(alignment: alignment, offset: const Offset(3.0, 5.0)).show();
+        await widgetTester.pumpAndSettle();
+
+        final opposite = Alignment(alignment.x, -alignment.y);
+        final anchor = tooltip(alignment: opposite).followerAnchor;
+        // The gap between the tooltip and the target is the same.
+        final offset = const Offset(3.0, -5.0);
+
+        expect(
+          shown(widgetTester).topLeft,
+          opposite.withinRect(target) - anchor.alongSize(size) + offset,
+          reason: '$alignment',
+        );
+
+        FlutterEasyDialogs.hide(id: _targetId);
+        await widgetTester.pumpAndSettle();
+      }
+    });
+
+    testWidgets('stays if there is no space on both', (widgetTester) async {
+      const target = Rect.fromLTWH(300.0, 20.0, 50.0, 560.0);
+      await widgetTester.pumpWidget(appWith(target));
+
+      tooltip().show();
+      await widgetTester.pumpAndSettle();
+
+      expect(shown(widgetTester).bottom, target.top);
+    });
+
+    testWidgets('the safe area is not a free space', (widgetTester) async {
+      const target = Rect.fromLTWH(300.0, 60.0, 50.0, 40.0);
+
+      await widgetTester.pumpWidget(appWith(target));
+      tooltip().show();
+      await widgetTester.pumpAndSettle();
+      expect(shown(widgetTester).bottom, target.top);
+
+      FlutterEasyDialogs.hide(id: _targetId);
+      await widgetTester.pumpAndSettle();
+
+      await widgetTester.pumpWidget(
+        appWith(target, padding: const EdgeInsets.only(top: 30.0)),
+      );
+      tooltip().show();
+      await widgetTester.pumpAndSettle();
+      expect(shown(widgetTester).top, target.bottom);
+    });
+
+    testWidgets('the arrow points at the target', (widgetTester) async {
+      await widgetTester.pumpWidget(appWith(top));
+
+      tooltip()
+          .decorate(const TooltipShell.bubble(padding: EdgeInsets.all(4.0)))
+          .show();
+      await widgetTester.pumpAndSettle();
+
+      final bubble = find.ancestor(
+        of: find.byKey(dialogKey),
+        matching: find.byType(CustomPaint),
+      );
+      const arrowLength = 8.0;
+
+      expect(widgetTester.getTopLeft(bubble.first).dy, top.bottom);
+      expect(shown(widgetTester).top, top.bottom + arrowLength + 4.0);
+      expect(bubble.first, paints..path(includes: [const Offset(34.0, 2.0)]));
+    });
+
+    testWidgets('the side does not change while the tooltip is animated',
+        (widgetTester) async {
+      for (final animation in const <EasyDialogAnimation>[
+        EasyDialogAnimation.expansion(),
+        EasyDialogAnimation.expansion(curve: Curves.elasticOut),
+        EasyDialogAnimation.fade(),
+      ]) {
+        await widgetTester.pumpWidget(appWith(top));
+        tooltip()
+            .decorate(const TooltipShell.bubble())
+            .decorate(animation)
+            .show();
+        await widgetTester.pump();
+        final places = <Rect>{};
+
+        for (var i = 0; i < 25; i++) {
+          await widgetTester.pump(const Duration(milliseconds: 10));
+          places.add(shown(widgetTester));
+        }
+
+        FlutterEasyDialogs.hide(id: _targetId);
+        await widgetTester.pump();
+
+        for (var i = 0; i < 15; i++) {
+          await widgetTester.pump(const Duration(milliseconds: 10));
+          places.add(shown(widgetTester));
+        }
+
+        await widgetTester.pumpAndSettle();
+
+        expect(places, hasLength(1), reason: '$animation');
+        expect(places.single.top, greaterThan(top.bottom));
+      }
+    });
+
+    testWidgets('the side does not change with the content',
+        (widgetTester) async {
+      const target = Rect.fromLTWH(300.0, 60.0, 50.0, 40.0);
+      final height = ValueNotifier(80.0);
+      addTearDown(height.dispose);
+      await widgetTester.pumpWidget(appWith(target));
+
+      ValueListenableBuilder(
+        valueListenable: height,
+        builder: (_, height, __) => SizedBox(key: dialogKey, height: height),
+      ).tooltip(targetId: _targetId).show();
+      await widgetTester.pumpAndSettle();
+      expect(shown(widgetTester).top, target.bottom);
+
+      height.value = 10.0;
+      await widgetTester.pumpAndSettle();
+      expect(shown(widgetTester).size.height, 10.0);
+      expect(shown(widgetTester).top, target.bottom);
+    });
+
+    testWidgets('chosen again when the screen is resized',
+        (widgetTester) async {
+      addTearDown(widgetTester.view.reset);
+      widgetTester.view.devicePixelRatio = 1.0;
+      widgetTester.view.physicalSize = const Size(800.0, 600.0);
+
+      await widgetTester.pumpWidget(appWith(bottom));
+      tooltip(alignment: Alignment.bottomCenter).show();
+      await widgetTester.pumpAndSettle();
+      expect(shown(widgetTester).bottom, bottom.top);
+
+      widgetTester.view.physicalSize = const Size(800.0, 900.0);
+      await widgetTester.pumpAndSettle();
+      expect(shown(widgetTester).top, bottom.bottom);
+    });
+
+    testWidgets('the content is created once', (widgetTester) async {
+      await widgetTester.pumpWidget(appWith(top));
+      var inits = 0;
+      var builds = 0;
+
+      tooltip(child: _Probe(onInit: () => inits++, onBuild: () => builds++))
+          .decorate(const TooltipShell.bubble())
+          .show();
+      await widgetTester.pumpAndSettle();
+
+      expect((inits, builds), (1, 1));
+    });
+
+    testWidgets('a custom shell knows the side', (widgetTester) async {
+      final alignments = <Alignment>[];
+
+      EasyDialog shell(EasyDialog dialog) => dialog.decorate(
+            EasyDialogDecoration<TooltipDialog>.builder((context, dialog) {
+              alignments.add(dialog.alignmentOf(context));
+
+              return dialog.content;
+            }),
+          );
+
+      await widgetTester.pumpWidget(appWith(top));
+      shell(tooltip()).show();
+      await widgetTester.pumpAndSettle();
+      expect(alignments.last, Alignment.bottomCenter);
+
+      FlutterEasyDialogs.hide(id: _targetId);
+      await widgetTester.pumpAndSettle();
+
+      // The background covers the whole screen, it has no side.
+      shell(tooltip().fadeBackground()).show();
+      await widgetTester.pumpAndSettle();
+      expect(alignments.last, Alignment.topCenter);
+    });
+  });
+
   test('bubble arrow side and alignment', () {
     expect(
       TooltipBubbleBorder.arrowSideOf(Alignment.topCenter),
@@ -539,4 +957,29 @@ void main() {
       _targetId,
     );
   });
+}
+
+class _Probe extends StatefulWidget {
+  final VoidCallback onInit;
+  final VoidCallback onBuild;
+
+  const _Probe({required this.onInit, required this.onBuild});
+
+  @override
+  State<_Probe> createState() => _ProbeState();
+}
+
+class _ProbeState extends State<_Probe> {
+  @override
+  void initState() {
+    super.initState();
+    widget.onInit();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    widget.onBuild();
+
+    return const SizedBox.shrink();
+  }
 }

@@ -10,6 +10,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_easy_dialogs/flutter_easy_dialogs.dart';
 import 'package:flutter_easy_dialogs/src/core/widget/free_positioned.dart';
+import 'package:flutter_easy_dialogs/src/tooltip/tooltip.dart';
 
 part 'android_back_handler.dart';
 part 'easy_dialog_animation.dart';
