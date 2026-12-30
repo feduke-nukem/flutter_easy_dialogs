@@ -76,10 +76,10 @@ Or to hide with the help of specific dialog `id`:
 FlutterEasyDialogs.hide(id: EasyDialogPosition.top);
 ```
 
-You can await and and finish dialog showing with some result:
+You can finish dialog showing with some result and await it. `show` completes only when the dialog is hidden, so do not await it before calling `hide`:
 
 ```dart
-final result = await FlutterEasyDialogs.show<int>(
+final future = FlutterEasyDialogs.show<int>(
   EasyDialog.positioned(
     content: Container(
       height: 150.0,
@@ -91,26 +91,32 @@ final result = await FlutterEasyDialogs.show<int>(
   ),
 );
 
-await FlutterEasyDialogs.hide(
+// Somewhere else, e.g. when a button of the dialog is pressed.
+FlutterEasyDialogs.hide(
   id: EasyDialogPosition.bottom,
   result: 5,
 );
+
+final result = await future; // 5
 ```
 
 Or:
 
 ```dart
-final result = await Container(
+final future = Container(
   height: 150.0,
   color: Colors.amber[900],
   alignment: Alignment.center,
   child: const Text('Dialog'),
 ).positioned(position: EasyDialogPosition.bottom).show<int>();
 
-await FlutterEasyDialogs.hide(
+// Somewhere else, e.g. when a button of the dialog is pressed.
+FlutterEasyDialogs.hide(
   id: EasyDialogPosition.bottom,
   result: 5,
 );
+
+final result = await future; // 5
 ```
 
 If needed, there is an option to hide multiple dialogs at once.
@@ -148,8 +154,12 @@ final dialog = Container(
     .slideVertical()
     .blurBackground(backgroundColor: Colors.red.withOpacity(0.5));
 
-final result = await dialog.show<int>();
-await dialog.hide(result: 5);
+final future = dialog.show<int>();
+
+// Somewhere else, e.g. when a button of the dialog is pressed.
+dialog.hide(result: 5);
+
+final result = await future; // 5
 ```
 
 ![ezgif-5-c6586e94c5](https://github.com/feduke-nukem/flutter_easy_dialogs/assets/72284940/5969da40-0d3f-4cb0-8aa3-e166bbe11b6d)

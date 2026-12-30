@@ -112,72 +112,57 @@ abstract base class EasyDialogDecoration<D extends EasyDialog>
   Widget call(D dialog);
 }
 
-final class _MultiDecoration<D extends EasyDialog>
-    extends EasyDialogDecoration<D> {
-  final List<EasyDialogDecoration<D>> _decorations;
-  const _MultiDecoration(this._decorations);
+/// Decorates with several [decorations], they have the same lifecycle.
+base mixin _DecorationGroup<D extends EasyDialog> on EasyDialogDecoration<D> {
+  List<EasyDialogDecoration<D>> get decorations;
 
   @override
   void init() {
     super.init();
-
-    for (final decoration in _decorations) {
-      decoration.init();
-    }
+    decorations.forEach((e) => e.init());
   }
 
   @override
   void onShow() {
     super.onShow();
-
-    for (final decoration in _decorations) {
-      decoration.onShow();
-    }
+    decorations.forEach((e) => e.onShow());
   }
 
   @override
   void onShown() {
     super.onShown();
-
-    for (final decoration in _decorations) {
-      decoration.onShown();
-    }
+    decorations.forEach((e) => e.onShown());
   }
 
   @override
   void onHide() {
     super.onHide();
-
-    for (final decoration in _decorations) {
-      decoration.onHide();
-    }
+    decorations.forEach((e) => e.onHide());
   }
 
   @override
   void onHidden() {
     super.onHidden();
-
-    for (final decoration in _decorations) {
-      decoration.onHidden();
-    }
+    decorations.forEach((e) => e.onHidden());
   }
 
   @override
   void dispose() {
     super.dispose();
-
-    for (final decoration in _decorations) {
-      decoration.dispose();
-    }
+    decorations.forEach((e) => e.dispose());
   }
 
   @override
-  Widget call(D dialog) => _decorations
-      .fold(
-        dialog,
-        (dialog, decoration) => decoration._decorate(dialog),
-      )
-      .content;
+  Widget call(D dialog) =>
+      decorations.fold(dialog, (dialog, e) => e._decorate(dialog)).content;
+}
+
+final class _MultiDecoration<D extends EasyDialog>
+    extends EasyDialogDecoration<D> with _DecorationGroup<D> {
+  @override
+  final List<EasyDialogDecoration<D>> decorations;
+
+  const _MultiDecoration(this.decorations);
 }
 
 final class _None<D extends EasyDialog> extends EasyDialogDecoration<D> {
@@ -188,64 +173,14 @@ final class _None<D extends EasyDialog> extends EasyDialogDecoration<D> {
 }
 
 final class _ChainedDecoration<D extends EasyDialog>
-    extends EasyDialogDecoration<D> {
+    extends EasyDialogDecoration<D> with _DecorationGroup<D> {
   final EasyDialogDecoration<D> _first;
   final EasyDialogDecoration<D> _second;
 
   const _ChainedDecoration(this._first, this._second);
 
   @override
-  void init() {
-    super.init();
-
-    _first.init();
-    _second.init();
-  }
-
-  @override
-  void onShow() {
-    super.onShow();
-
-    _first.onShow();
-    _second.onShow();
-  }
-
-  @override
-  void onShown() {
-    super.onShown();
-
-    _first.onShown();
-    _second.onShown();
-  }
-
-  @override
-  void onHide() {
-    super.onHide();
-
-    _first.onHide();
-    _second.onHide();
-  }
-
-  @override
-  void onHidden() {
-    super.onHidden();
-
-    _first.onHidden();
-    _second.onHidden();
-  }
-
-  @override
-  void dispose() {
-    super.dispose();
-
-    _first.dispose();
-    _second.dispose();
-  }
-
-  @override
-  Widget call(D dialog) {
-    return _second._decorate(_first._decorate(dialog)).content;
-  }
+  List<EasyDialogDecoration<D>> get decorations => [_first, _second];
 }
 
 final class _BuilderDecoration<D extends EasyDialog>

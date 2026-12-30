@@ -1,13 +1,11 @@
 import 'dart:async';
 
-import 'package:flutter_easy_dialogs/src/core/android_back_button_interceptor_mixin.dart';
 import 'package:flutter_easy_dialogs/src/core/core.dart';
 
 typedef FullScreenWillPopCallback = FutureOr<bool> Function();
 
 /// Dialog that is intended to cover the entire screen.
-final class FullScreenDialog extends EasyDialog
-    with AndroidBackButtonInterceptorMixin {
+final class FullScreenDialog extends EasyDialog implements AndroidBackTarget {
   static const defaultId = '\$fullScreenDialog';
 
   static const defaultAnimationConfiguration =
@@ -16,7 +14,8 @@ final class FullScreenDialog extends EasyDialog
     reverseDuration: const Duration(milliseconds: 300),
   );
 
-  /// Callback that is invoked when the user presses the back button on Android.
+  /// Callback that is invoked when the user presses the back button or makes
+  /// the back gesture on Android.
   final FullScreenWillPopCallback? androidWillPop;
 
   /// Creates an instance of [FullScreenDialog].
@@ -31,18 +30,17 @@ final class FullScreenDialog extends EasyDialog
 
   @override
   Future<void> onAndroidPop() async {
-    if (androidWillPop == null) return;
+    if (androidWillPop == null) {
+      return;
+    }
 
-    final canPop = await androidWillPop!();
+    if (!await context.confirmDismiss(androidWillPop)) {
+      return;
+    }
 
-    if (!canPop) return;
-
-    this.context.hideDialog(
-          result: context
-              .getDecorationOfExactType<EasyDialogDismiss>()
-              ?.onDismissed
-              ?.call(),
-        );
+    context.finishDismiss(
+      context.getDecorationOfExactType<EasyDialogDismiss>()?.onDismissed,
+    );
   }
 
   @override

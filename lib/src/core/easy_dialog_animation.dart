@@ -76,17 +76,10 @@ final class _Fade<D extends EasyDialog> extends EasyDialogAnimation<D> {
   const _Fade({super.curve = EasyDialogAnimation.defaultCurve});
 
   @override
-  Widget call(D dialog) {
-    final animation = dialog.context.animation;
-
-    return FadeTransition(
-      opacity: CurvedAnimation(
-        parent: animation,
-        curve: curve,
-      ),
-      child: dialog.content,
-    );
-  }
+  Widget call(D dialog) => FadeTransition(
+        opacity: dialog.context.animation.bounded(curve),
+        child: dialog.content,
+      );
 }
 
 final class _Expansion<D extends EasyDialog> extends EasyDialogAnimation<D> {
@@ -94,13 +87,7 @@ final class _Expansion<D extends EasyDialog> extends EasyDialogAnimation<D> {
 
   @override
   Widget call(D dialog) {
-    final animation = dialog.context.animation;
-    final tween = Tween<double>(begin: 0.0, end: 1.0);
-    final heightFactor = animation.drive(
-      tween.chain(
-        CurveTween(curve: curve),
-      ),
-    );
+    final animation = dialog.context.animation.curved(curve);
 
     return AnimatedBuilder(
       animation: animation,
@@ -112,7 +99,7 @@ final class _Expansion<D extends EasyDialog> extends EasyDialogAnimation<D> {
               : Alignment.center,
           // Keep the content width instead of taking all available space.
           widthFactor: 1.0,
-          heightFactor: heightFactor.value,
+          heightFactor: math.max(0.0, animation.value),
           child: child!,
         ),
       ),
@@ -138,40 +125,26 @@ final class _BlurBackground<D extends EasyDialog>
   @override
   Widget call(EasyDialog dialog) {
     final animation = dialog.context.animation;
-    final fadeTween = Tween<double>(
-      begin: 0.0,
-      end: 1.0,
+    final opacity = animation.bounded(
+      const Interval(0.0, 0.35, curve: Curves.easeInOut),
     );
-    const fadeInterval = Interval(
-      0.0,
-      0.35,
-      curve: Curves.easeInOut,
-    );
-    final fadeAnimation = CurvedAnimation(
-      parent: animation,
-      curve: fadeInterval,
-    ).drive(fadeTween);
-
-    final blurTween = Tween<double>(begin: 0.0, end: amount);
-
-    final blurTweenSequence = TweenSequence([
-      TweenSequenceItem(tween: blurTween, weight: 0.8),
-      TweenSequenceItem(tween: ConstantTween(amount), weight: 0.35),
-    ]);
+    final blur = animation.bounded(curve).drive(
+          TweenSequence([
+            TweenSequenceItem(
+              tween: Tween<double>(begin: 0.0, end: amount),
+              weight: 0.8,
+            ),
+            TweenSequenceItem(tween: ConstantTween(amount), weight: 0.35),
+          ]),
+        );
 
     return SizedBox(
       height: double.infinity,
       child: AnimatedBuilder(
         animation: animation,
         builder: (_, child) => EasyFullScreenBlur(
-          blur: animation
-              .drive(
-                blurTweenSequence.chain(
-                  CurveTween(curve: curve),
-                ),
-              )
-              .value,
-          opacity: fadeAnimation.value,
+          blur: blur.value,
+          opacity: opacity.value,
           child: child!,
           backgroundColor: backgroundColor,
         ),
@@ -207,17 +180,14 @@ final class _FadeBackground<D extends EasyDialog>
 
   @override
   Widget call(D dialog) {
-    final animation = dialog.context.animation;
+    final opacity = dialog.context.animation.bounded(curve);
 
     return SizedBox.expand(
       child: AnimatedBuilder(
-        animation: animation,
+        animation: opacity,
         builder: (_, child) => EasyFullScreenBlur(
           blur: blur,
-          opacity: CurvedAnimation(
-            parent: animation,
-            curve: super.curve,
-          ).value,
+          opacity: opacity.value,
           child: child!,
           backgroundColor: backgroundColor,
         ),
@@ -232,44 +202,20 @@ final class _Bounce<D extends EasyDialog> extends EasyDialogAnimation<D> {
 
   @override
   Widget call(D dialog) {
-    final animation = dialog.context.animation;
-    final scaleUpChildTween = Tween<double>(
-      begin: 0.1,
-      end: 1.2,
-    );
-
-    final scaleDownChildTween = Tween<double>(
-      begin: 1.2,
-      end: 1.0,
-    );
-    final scaleTweenSequence = TweenSequence([
-      TweenSequenceItem(tween: scaleUpChildTween, weight: 0.75),
-      TweenSequenceItem(tween: scaleDownChildTween, weight: 0.4),
-    ]);
-
-    final fadeTweenSequence = TweenSequence([
-      TweenSequenceItem(
-        tween: Tween<double>(
-          begin: 0.0,
-          end: 1.0,
-        ),
-        weight: 0.8,
-      ),
+    final animation = dialog.context.animation.bounded(curve);
+    final opacity = TweenSequence([
+      TweenSequenceItem(tween: Tween(begin: 0.0, end: 1.0), weight: 0.8),
       TweenSequenceItem(tween: ConstantTween(1.0), weight: 0.55),
+    ]);
+    final scale = TweenSequence([
+      TweenSequenceItem(tween: Tween(begin: 0.1, end: 1.2), weight: 0.75),
+      TweenSequenceItem(tween: Tween(begin: 1.2, end: 1.0), weight: 0.4),
     ]);
 
     return FadeTransition(
-      opacity: animation.drive(
-        fadeTweenSequence.chain(
-          CurveTween(curve: curve),
-        ),
-      ),
+      opacity: animation.drive(opacity),
       child: ScaleTransition(
-        scale: animation.drive(
-          scaleTweenSequence.chain(
-            CurveTween(curve: curve),
-          ),
-        ),
+        scale: animation.drive(scale),
         child: dialog.content,
       ),
     );
@@ -294,7 +240,6 @@ final class _SlideHorizontal<D extends EasyDialog>
 
   @override
   Widget call(D dialog) {
-    final animation = dialog.context.animation;
     final tween = Tween<Offset>(
       begin: Offset(
         direction == HorizontalSlideDirection.rightToLeft ? 1.0 : -1.0,
@@ -304,10 +249,7 @@ final class _SlideHorizontal<D extends EasyDialog>
     );
 
     return SlideTransition(
-      position: CurvedAnimation(
-        parent: animation,
-        curve: curve,
-      ).drive(tween),
+      position: dialog.context.animation.curved(curve).drive(tween),
       child: dialog.content,
     );
   }
@@ -337,14 +279,9 @@ final class _SlideVertical<D extends EasyDialog>
           : const Offset(0.0, 1.0),
       end: Offset.zero,
     );
-    final offset = dialog.context.animation.drive(
-      tween.chain(
-        CurveTween(curve: curve),
-      ),
-    );
 
     return SlideTransition(
-      position: offset,
+      position: dialog.context.animation.curved(curve).drive(tween),
       child: dialog.content,
     );
   }
@@ -352,82 +289,55 @@ final class _SlideVertical<D extends EasyDialog>
 
 extension EasyDialogAnimationX<D extends EasyDialog> on EasyDialogAnimation<D> {
   EasyDialogAnimation<D> interval(double begin, double end) =>
-      _AnimationDecorator<D>(
+      _DrivenAnimation<D>(
         target: this,
-        contextBuilder: (dialog) => _IntervalAnimationContext(
-          target: dialog.context,
-          interval: Interval(
-            begin,
-            end,
-          ),
-        ),
+        drive: (animation) => animation.curved(Interval(begin, end)),
       );
 
-  EasyDialogAnimation<D> reversed() => _AnimationDecorator<D>(
+  EasyDialogAnimation<D> reversed() => _DrivenAnimation<D>(
         target: this,
-        contextBuilder: (dialog) => _ReversedAnimationContext(
-          target: dialog.context,
-        ),
+        drive: ReverseAnimation.new,
       );
 
   EasyDialogAnimation<D> tweenSequence(TweenSequence<double> sequence) =>
-      _AnimationDecorator<D>(
+      _DrivenAnimation<D>(
         target: this,
-        contextBuilder: (dialog) => _DrivenAnimationContext(
-          target: dialog.context,
-          animatable: sequence.chain(
-            CurveTween(curve: curve),
-          ),
-        ),
+        drive: (animation) => animation.bounded(curve).drive(sequence),
       );
 }
 
-final class _AnimationDecorator<D extends EasyDialog>
-    extends EasyDialogAnimation<D> {
+/// Gives another animation to the [target].
+final class _DrivenAnimation<D extends EasyDialog>
+    extends EasyDialogAnimation<D> with _DecorationGroup<D> {
   final EasyDialogAnimation<D> target;
-  final EasyDialogContext Function(D dialog) contextBuilder;
+  final Animation<double> Function(Animation<double> animation) drive;
 
-  const _AnimationDecorator({
-    required this.target,
-    required this.contextBuilder,
-  });
+  const _DrivenAnimation({required this.target, required this.drive});
+
+  @override
+  List<EasyDialogDecoration<D>> get decorations => [target];
 
   @override
   Widget call(D dialog) {
-    return target(
-      (dialog._copyWith(context: contextBuilder(dialog))) as D,
-    );
+    final context = dialog.context;
+    final driven = context._withAnimation(drive(context.animation));
+
+    return super.call(dialog._copyWith(context: driven) as D);
   }
 }
 
-final class _IntervalAnimationContext extends _EasyDialogContextDecorator {
-  final Interval interval;
+/// A value goes beyond 0..1 with a spring or a curve like [Curves.elasticOut].
+extension _AnimationX on Animation<double> {
+  /// A [curve] is defined only for 0..1, other values are left as they are.
+  Animation<double> curved(Curve curve) => drive(
+        Animatable.fromCallback(
+          (value) =>
+              value < 0.0 || value > 1.0 ? value : curve.transform(value),
+        ),
+      );
 
-  _IntervalAnimationContext({
-    required super.target,
-    required this.interval,
-  });
-
-  @override
-  Animation<double> get animation =>
-      CurvedAnimation(parent: super.animation, curve: interval);
-}
-
-final class _ReversedAnimationContext extends _EasyDialogContextDecorator {
-  _ReversedAnimationContext({required super.target});
-
-  @override
-  Animation<double> get animation => ReverseAnimation(super.animation);
-}
-
-final class _DrivenAnimationContext extends _EasyDialogContextDecorator {
-  final Animatable<double> animatable;
-
-  _DrivenAnimationContext({
-    required super.target,
-    required this.animatable,
-  });
-
-  @override
-  Animation<double> get animation => super.animation.drive(animatable);
+  /// For the ones that accept only 0..1, e.g. an opacity or [TweenSequence].
+  Animation<double> bounded(Curve curve) => curved(curve).drive(
+        Animatable.fromCallback((value) => clampDouble(value, 0.0, 1.0)),
+      );
 }

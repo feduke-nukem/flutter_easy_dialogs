@@ -1,6 +1,11 @@
 name: build
 
-on: [push, pull_request]
+on:
+  push:
+  pull_request:
+  # For beta, see the compatibility job.
+  schedule:
+    - cron: '0 6 * * 1'
 
 jobs:
   build:
@@ -36,3 +41,28 @@ jobs:
         uses: codecov/codecov-action@v3
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
+
+  # Beta shows in advance if Flutter changes how it gives the back button.
+  compatibility:
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - flutter-version: 3.29.0
+            channel: stable
+          - channel: beta
+
+    steps:
+      - uses: actions/checkout@v3
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: ${{ matrix.channel }}
+          flutter-version: ${{ matrix.flutter-version }}
+
+      - name: Install Dependencies
+        run: flutter packages get
+
+      - name: Run tests
+        run: flutter test --no-pub

@@ -3,17 +3,19 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_easy_dialogs/flutter_easy_dialogs.dart';
 import 'package:flutter_easy_dialogs/src/core/widget/free_positioned.dart';
 
-import 'core.dart';
-
+part 'android_back_handler.dart';
 part 'easy_dialog_animation.dart';
 part 'easy_dialog_decoration.dart';
 part 'easy_dialog_dismiss.dart';
+part 'easy_dialog_presentation.dart';
 
 /// {@category Dialogs}
 /// {@category Getting started}
@@ -21,13 +23,23 @@ part 'easy_dialog_dismiss.dart';
 /// {@category Dialogs}
 /// Core class for manipulating dialogs.
 class EasyDialogsController {
+  /// The dialogs that are shown by their ids.
   @visibleForTesting
-  final entries = <Object, _DialogEntry>{};
+  final entries = <Object, _Presentation>{};
+
+  /// The dialogs that wait for the ones with the same ids to be hidden.
+  final _waiting = <Object, _Presentation>{};
+
+  /// Every [show] until the end of the removal of its dialog.
+  final _presentations = <_Presentation>{};
 
   /// [IEasyOverlay] is used for providing [Ticker]
   /// for creating animations and inserting dialogs.
   @visibleForTesting
   final IEasyOverlay overlay;
+
+  /// The last shown dialog that takes the back button.
+  final _backTarget = ValueNotifier<AndroidBackTarget?>(null);
 
   /// Creates an instance of [EasyDialogsController].
   EasyDialogsController(this.overlay);
@@ -39,29 +51,30 @@ class EasyDialogsController {
   ///
   /// The result is the value of [T] that is passed to the [hide] method
   /// or when [EasyDialogDismiss.onDismissed] is fired.
+  ///
+  /// If a dialog with the same [EasyDialog.id] is shown, it is hidden first.
+  /// A dialog that was hidden or replaced by a newer one before that is never
+  /// displayed. It does not wait for the previous one, its result is `null`
+  /// unless it was hidden with its own [EasyDialog.context].
   /// {@endtemplate}
   Future<T?> show<T extends Object?>(EasyDialog dialog) async {
     assert(dialog.state == EasyDialogLifecycleState.created);
 
-    final oldEntry = entries[dialog.id];
+    final presentation = _Presentation<T>(controller: this, dialog: dialog);
+    _presentations.add(presentation);
+    final current = entries[dialog.id];
+    _waiting[dialog.id]?.dismiss();
 
-    if (oldEntry != null) await _hide(oldEntry.dialog);
+    if (current == null) {
+      _mount(presentation);
 
-    final entry = _createEntry<T>(dialog);
+      return await presentation.result;
+    }
 
-    overlay.insertDialog(dialog._createInsert());
+    _waiting[dialog.id] = presentation;
+    current.dismiss();
 
-    final needStart = switch (dialog.animationConfiguration) {
-      AnimationConfigurationWithController c => c.willForward,
-      _ => true,
-    };
-
-    if (needStart) entry.animationController.forward();
-
-    final result = await entry.dialog._completer!.future;
-    entry.dialog._completer = null;
-
-    return result as T?;
+    return await presentation.result;
   }
 
   /// {@template easy_dialogs_controller.hide}
@@ -71,18 +84,26 @@ class EasyDialogsController {
   ///
   /// [instantly] is used to hide the dialog instantly without animation.
   ///
-  /// [result] is used to return a value to the [show] method.
+  /// [result] is used to return a value to the [show] method. If the dialog is
+  /// hidden several times, the first [result] that is not `null` is returned.
+  /// It could be a [Future], only [show] waits for it.
+  ///
+  /// Completes when the dialog is hidden.
   /// {@endtemplate}
   Future<void> hide({
     required Object id,
     bool instantly = false,
     Object? result,
-  }) {
-    return _hide(
-      id is EasyDialog ? id.id : id,
-      instantly: instantly,
-      result: result,
+  }) async {
+    final effectiveId = id is EasyDialog ? id.id : id;
+    final current = entries[effectiveId];
+    assert(
+      current != null,
+      'dialog is not shown or was hidden with id: $effectiveId',
     );
+
+    _waiting[effectiveId]?.dismiss();
+    await current?.dismiss(instantly: instantly, result: result);
   }
 
   /// {@template easy_dialogs_controller.hideWhere}
@@ -91,25 +112,12 @@ class EasyDialogsController {
   Future<void> hideWhere<D extends EasyDialog>(
     bool Function(D dialog) test, {
     bool instantly = false,
-  }) {
-    final entries = this.entries.values.toList();
+  }) async {
+    bool matches(_Presentation presentation) =>
+        presentation.dialog is D && test(presentation.dialog as D);
 
-    return Future.wait(
-      entries.where(
-        (entry) {
-          final dialog = entry.dialog;
-
-          if (dialog is D && test(dialog)) return true;
-
-          return false;
-        },
-      ).map(
-        (e) => _hide(
-          e.dialog.id,
-          instantly: instantly,
-        ),
-      ),
-    );
+    final matched = _all.where(matches).toList();
+    await Future.wait(matched.map((e) => e.dismiss(instantly: instantly)));
   }
 
   /// {@template easy_dialogs_controller.isShown}
@@ -136,142 +144,54 @@ class EasyDialogsController {
 
   /// @nodoc
   void dispose() {
-    entries.values.forEach((entry) => entry.dispose());
-    entries.clear();
+    for (final presentation in _all) {
+      presentation.remove();
+    }
+
+    _backTarget.dispose();
   }
 
-  @protected
-  AnimationController _getAnimationController(Object id) {
-    assert(
-      entries.containsKey(id),
-      'dialog is not registered in this conversation',
-    );
+  /// The waiting ones are first, otherwise they replace the hidden ones.
+  List<_Presentation> get _all => [..._waiting.values, ...entries.values];
 
-    return entries[id]!.animationController;
+  void _mount(_Presentation presentation) {
+    entries[presentation.dialog.id] = presentation;
+    presentation.mount();
+    // The last step, the application could answer to it with another dialog.
+    _updateBackTarget();
   }
 
-  _DialogEntry _createEntry<T extends Object?>(EasyDialog dialog) {
-    final entry = _DialogEntry(
-      dialog: dialog.._completer = Completer<T?>(),
-      animationController: switch (dialog.animationConfiguration) {
-        AnimationConfigurationWithController c => c.controller,
-        AnimationConfigurationWithoutController c =>
-          c.createController(overlay),
-      },
-    );
-    assert(!entries.containsKey(dialog.id));
-
-    entries[dialog.id] = entry;
-    dialog._context = EasyDialogContext._(
-      dialog: dialog,
-      controller: this,
-    );
-
-    dialog.init();
-
-    entry.animationController.addStatusListener(
-      _AnimationStatusListener(controller: this, entry: entry).call,
-    );
-
-    return entry;
-  }
-
-  Future<void> _hide(
-    Object id, {
-    bool instantly = false,
-    Object? result,
-  }) async {
-    final effectiveId = id is EasyDialog ? id.id : id;
-
-    final entry = entries[effectiveId];
-
-    if (entry == null) {
-      assert(
-        false,
-        'dialog is not shown or was hidden with id: $effectiveId',
+  void _unregister(_Presentation presentation) => entries.removeWhere(
+        (_, registered) => registered == presentation,
       );
+
+  /// Gives the id of the removed [presentation] to the waiting one.
+  void _release(_Presentation presentation) {
+    _presentations.remove(presentation);
+    final id = presentation.dialog.id;
+
+    // It was waiting itself.
+    if (_waiting[id] == presentation) {
+      _waiting.remove(id);
 
       return;
     }
 
-    entry.dialog._pendingResult = result;
+    // Another dialog could be shown while this one was disposed.
+    final next = entries.containsKey(id) ? null : _waiting.remove(id);
 
-    final needReverseAnimation = switch (entry.dialog.animationConfiguration) {
-      AnimationConfigurationWithController c => c.willReverse,
-      _ => true,
-    };
+    if (next == null) {
+      _updateBackTarget();
 
-    if (needReverseAnimation) {
-      instantly
-          ? entry.animationController.value = 0.0
-          : await entry.animationController.reverse();
+      return;
     }
 
-    await entry.dialog._completer?.future;
+    _mount(next);
   }
 
-  void _releaseEntry(_DialogEntry entry) {
-    final id = entry.dialog.id;
-    assert(
-      identical(
-        entries[id]?.animationController,
-        entry.animationController,
-      ),
-    );
-    assert(entry.dialog._completer!.isCompleted);
-
-    entries.remove(id);
-    overlay.removeDialog(entry.dialog.createRemove());
-    entry.dispose();
-  }
-}
-
-class _AnimationStatusListener {
-  final EasyDialogsController controller;
-  final _DialogEntry entry;
-
-  const _AnimationStatusListener({
-    required this.controller,
-    required this.entry,
-  });
-
-  Future<void> call(AnimationStatus status) async {
-    final dialog = entry.dialog;
-
-    switch (status) {
-      case AnimationStatus.forward:
-        dialog.onShow();
-      case AnimationStatus.completed:
-        dialog.onShown();
-
-        final needReverseAnimation = switch (dialog.animationConfiguration) {
-          AnimationConfigurationWithController c => c.willReverse,
-          _ => true,
-        };
-
-        if (dialog.autoHideDuration == null || !needReverseAnimation) return;
-
-        await Future.delayed(dialog.autoHideDuration!);
-
-        if (entry.animationController.isDismissed ||
-            dialog._completer!.isCompleted) return;
-
-        await entry.animationController.reverse();
-      case AnimationStatus.reverse:
-        dialog.onHide();
-      case AnimationStatus.dismissed:
-        assert(
-          identical(
-            controller.entries[dialog.id]?.animationController,
-            entry.animationController,
-          ),
-        );
-
-        dialog.onHidden();
-        dialog._complete();
-        entry.animationController.removeStatusListener(this);
-        controller._releaseEntry(entry);
-    }
+  void _updateBackTarget() {
+    final dialogs = entries.values.map((e) => e.dialog);
+    _backTarget.value = dialogs.whereType<AndroidBackTarget>().lastOrNull;
   }
 }
 
@@ -311,8 +231,6 @@ abstract mixin class EasyDialogLifecycle {
 /// It is useful when there is a need to describe a dialog, its properties,
 /// and behaviors.
 abstract base class EasyDialog with EasyDialogLifecycle {
-  Object? _pendingResult;
-  Completer<Object?>? _completer;
   var _state = EasyDialogLifecycleState.created;
 
   /// {@macro easy_dialog_decoration}
@@ -405,8 +323,6 @@ abstract base class EasyDialog with EasyDialogLifecycle {
     cloned._decoration = decoration ?? _decoration;
     cloned._content = content ?? _content;
     cloned._context = context ?? _context;
-    cloned._pendingResult = _pendingResult;
-    cloned._completer = _completer;
     cloned._state = _state;
 
     return cloned;
@@ -421,8 +337,8 @@ abstract base class EasyDialog with EasyDialogLifecycle {
   @protected
   void init() {
     assert(_state == EasyDialogLifecycleState.created);
-    decoration.init();
     _state = EasyDialogLifecycleState.initialized;
+    decoration.init();
   }
 
   @override
@@ -430,40 +346,40 @@ abstract base class EasyDialog with EasyDialogLifecycle {
   @protected
   void onShow() {
     assert(_state == EasyDialogLifecycleState.initialized);
-    decoration.onShow();
     _state = EasyDialogLifecycleState.showing;
+    decoration.onShow();
   }
 
   @override
   @mustCallSuper
   @protected
   void onShown() {
-    decoration.onShown();
     _state = EasyDialogLifecycleState.shown;
+    decoration.onShown();
   }
 
   @override
   @mustCallSuper
   @protected
   void onHide() {
-    decoration.onHide();
     _state = EasyDialogLifecycleState.hiding;
+    decoration.onHide();
   }
 
   @override
   @mustCallSuper
   @protected
   void onHidden() {
-    decoration.onHidden();
     _state = EasyDialogLifecycleState.hidden;
+    decoration.onHidden();
   }
 
   @override
   @mustCallSuper
   @protected
   void dispose() {
-    decoration.dispose();
     _state = EasyDialogLifecycleState.disposed;
+    decoration.dispose();
   }
 
   EasyOverlayBoxInsertion _createInsert() => createInsert(
@@ -471,8 +387,6 @@ abstract base class EasyDialog with EasyDialogLifecycle {
           child: decoration._decorate(this).content,
         ),
       );
-
-  void _complete() => _completer!.complete(_pendingResult);
 }
 
 /// Dialog lifecycle state.
@@ -506,34 +420,31 @@ enum EasyDialogLifecycleState {
 /// Context that provides some useful methods and properties that are
 /// associated with specific [EasyDialog].
 final class EasyDialogContext {
-  final _decorations = <EasyDialogDecoration>[];
-  final EasyDialogsController _controller;
-  final EasyDialog _dialog;
+  final List<EasyDialogDecoration> _decorations;
+  final _Presentation _presentation;
+  final Animation<double>? _animation;
 
   /// @nodoc
   EasyDialogContext._({
-    required EasyDialog dialog,
-    required EasyDialogsController controller,
-  })  : _dialog = dialog,
-        _controller = controller;
+    required _Presentation presentation,
+    required List<EasyDialogDecoration> decorations,
+    Animation<double>? animation,
+  })  : _presentation = presentation,
+        _decorations = decorations,
+        _animation = animation;
 
   /// @nodoc
-  TickerProvider get vsync => _controller.overlay;
+  TickerProvider get vsync => _presentation.controller.overlay;
 
   /// Associated with dialog animation.
-  Animation<double> get animation =>
-      _controller._getAnimationController(_dialog.id);
+  Animation<double> get animation => _animation ?? _presentation.animation;
 
   /// Hide associated dialog.
   Future<void> hideDialog({
     bool instantly = false,
     Object? result,
   }) =>
-      _controller._hide(
-        _dialog.id,
-        instantly: instantly,
-        result: result,
-      );
+      _presentation.dismiss(instantly: instantly, result: result);
 
   /// Get decoration of exact type.
   ///
@@ -564,34 +475,18 @@ final class EasyDialogContext {
   }
 
   /// @nodoc
+  @Deprecated('It is not needed. Will be removed in 5.0.0.')
   void dispose() => _decorations.clear();
 
   void _registerDecoration<T extends EasyDialogDecoration>(T decoration) =>
       _decorations.add(decoration);
-}
 
-class _DialogEntry {
-  final EasyDialog dialog;
-  final AnimationController animationController;
-
-  _DialogEntry({
-    required EasyDialog dialog,
-    required AnimationController animationController,
-  })  : dialog = dialog,
-        animationController = animationController;
-
-  void dispose() {
-    dialog._context!.dispose();
-    dialog.dispose();
-    dialog._context = null;
-
-    final needDisposeController = switch (dialog.animationConfiguration) {
-      AnimationConfigurationWithController c => c.willDispose,
-      _ => true,
-    };
-
-    if (needDisposeController) animationController.dispose();
-  }
+  EasyDialogContext _withAnimation(Animation<double> animation) =>
+      EasyDialogContext._(
+        presentation: _presentation,
+        decorations: _decorations,
+        animation: animation,
+      );
 }
 
 /// {@category Dialogs}
@@ -862,52 +757,3 @@ extension EasyDialogWidgetX on Widget {
     );
   }
 }
-
-// coverage:ignore-start
-final class _EasyDialogContextDecorator implements EasyDialogContext {
-  final EasyDialogContext _target;
-
-  _EasyDialogContextDecorator({required EasyDialogContext target})
-      : _target = target;
-
-  @override
-  Animation<double> get animation => _target.animation;
-
-  @override
-  EasyDialogsController get _controller => _target._controller;
-
-  @override
-  List<EasyDialogDecoration<EasyDialog>> get _decorations =>
-      _target._decorations;
-
-  @override
-  EasyDialog get _dialog => _target._dialog;
-
-  @override
-  void _registerDecoration<T extends EasyDialogDecoration>(T decoration) {
-    return _target._registerDecoration(decoration);
-  }
-
-  @override
-  T? getDecorationOfExactType<T extends EasyDialogDecoration>() {
-    return _target.getDecorationOfExactType<T>();
-  }
-
-  @override
-  T? getParentDecorationOfType<T extends EasyDialogDecoration>(
-    EasyDialogDecoration<EasyDialog> child,
-  ) {
-    return _target.getParentDecorationOfType(child);
-  }
-
-  @override
-  Future<void> hideDialog({bool instantly = false, Object? result}) =>
-      _target.hideDialog(instantly: instantly, result: result);
-
-  @override
-  void dispose() => _target.dispose();
-
-  @override
-  TickerProvider get vsync => _target.vsync;
-}
-// coverage:ignore-end

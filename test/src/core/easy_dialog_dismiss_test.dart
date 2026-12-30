@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_easy_dialogs/flutter_easy_dialogs.dart';
+import 'package:flutter_easy_dialogs/src/core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../helper.dart';
@@ -258,6 +259,251 @@ void main() {
       expect(find.byKey(dialogKey), findsNothing);
     });
   });
+
+  for (final way in _ways) {
+    group('user dismisses with ${way.name}', () {
+      late List<String> log;
+      setUp(() => log = []);
+
+      Future<EasyDialog> show(
+        WidgetTester widgetTester, {
+        EasyWillDismiss? willDismiss,
+        OnEasyDismissed? onDismissed,
+      }) async {
+        final dialog = way.createDialog(
+          () {
+            log.add('asked');
+
+            return willDismiss?.call() ?? true;
+          },
+          () {
+            log.add('dismissed');
+
+            return onDismissed?.call();
+          },
+        );
+        await widgetTester.pumpWidget(app());
+        easyOverlayState.controller.show<Object>(dialog).then(
+              (value) => log.add('result: $value'),
+              onError: (Object error) => log.add('error: $error'),
+            );
+        await widgetTester.pumpAndSettle();
+
+        return dialog;
+      }
+
+      testWidgets('asks, notifies and hides', (widgetTester) async {
+        await show(widgetTester, onDismissed: () => 5);
+
+        await way.dismiss(widgetTester);
+        await widgetTester.pumpAndSettle();
+
+        expect(log, ['asked', 'dismissed', 'result: 5']);
+        expect(find.byKey(dialogKey), findsNothing);
+      });
+
+      testWidgets('asks again after a refusal', (widgetTester) async {
+        var isAllowed = false;
+        await show(widgetTester, willDismiss: () => isAllowed);
+
+        await way.dismiss(widgetTester);
+        await widgetTester.pumpAndSettle();
+        expect(log, ['asked']);
+        expect(find.byKey(dialogKey), findsOneWidget);
+
+        isAllowed = true;
+        await way.dismiss(widgetTester);
+        await widgetTester.pumpAndSettle();
+        expect(log, ['asked', 'asked', 'dismissed', 'result: null']);
+        expect(find.byKey(dialogKey), findsNothing);
+      });
+
+      testWidgets('asks once until there is an answer', (widgetTester) async {
+        final answer = Completer<bool>();
+        await show(widgetTester, willDismiss: () => answer.future);
+
+        await way.dismiss(widgetTester);
+        await widgetTester.pumpAndSettle();
+        await way.dismiss(widgetTester);
+        await widgetTester.pumpAndSettle();
+        expect(log, ['asked']);
+
+        answer.complete(true);
+        await widgetTester.pumpAndSettle();
+        expect(log, ['asked', 'dismissed', 'result: null']);
+      });
+
+      testWidgets('ignores an answer after the removal', (widgetTester) async {
+        final answer = Completer<bool>();
+        final dialog = await show(
+          widgetTester,
+          willDismiss: () => answer.future,
+        );
+
+        await way.dismiss(widgetTester);
+        await widgetTester.pumpAndSettle();
+        easyOverlayState.controller.hide(id: dialog.id, result: 1);
+        await widgetTester.pumpAndSettle();
+        answer.complete(true);
+        await widgetTester.pumpAndSettle();
+
+        expect(log, ['asked', 'result: 1']);
+        expect(widgetTester.takeException(), isNull);
+      });
+
+      testWidgets('hides if onDismissed fails', (widgetTester) async {
+        await show(widgetTester, onDismissed: () => throw 'failed');
+
+        await way.dismiss(widgetTester);
+        await widgetTester.pumpAndSettle();
+
+        expect(log, ['asked', 'dismissed', 'error: failed']);
+        expect(find.byKey(dialogKey), findsNothing);
+      });
+    });
+  }
+
+  testWidgets('a dialog is dismissed only once', (widgetTester) async {
+    var dismissed = 0;
+    await widgetTester.pumpWidget(app());
+    easyOverlayState.controller.show(
+      _content.positioned(autoHideDuration: null).tap(
+            onDismissed: () => dismissed++,
+          ),
+    );
+    await widgetTester.pumpAndSettle();
+
+    await widgetTester.tap(find.byKey(dialogKey));
+    await widgetTester.pump();
+    await widgetTester.pump(const Duration(milliseconds: 50));
+    await widgetTester.tap(find.byKey(dialogKey));
+    await widgetTester.pumpAndSettle();
+
+    expect(dismissed, 1);
+  });
+
+  testWidgets('a dialog could be dismissed instantly', (widgetTester) async {
+    await widgetTester.pumpWidget(app());
+    easyOverlayState.controller.show(
+      _content.positioned(autoHideDuration: null).tap(instantly: true),
+    );
+    await widgetTester.pumpAndSettle();
+
+    await widgetTester.tap(find.byKey(dialogKey));
+    await widgetTester.pump();
+
+    expect(find.byKey(dialogKey), findsNothing);
+  });
+
+  testWidgets('back button does not hide a dialog without androidWillPop',
+      (widgetTester) async {
+    await widgetTester.pumpWidget(app());
+    easyOverlayState.controller.show(_content.fullScreen());
+    await widgetTester.pumpAndSettle();
+
+    await pressBack(widgetTester);
+    await widgetTester.pumpAndSettle();
+
+    expect(find.byKey(dialogKey), findsOneWidget);
+  });
+
+  testWidgets('a dialog could be dismissed after willDismiss failed',
+      (widgetTester) async {
+    final dialog = _content.fullScreen(androidWillPop: () => true);
+    await widgetTester.pumpWidget(app());
+    easyOverlayState.controller.show(dialog);
+    await widgetTester.pumpAndSettle();
+
+    await expectLater(
+      dialog.context.confirmDismiss(() => throw 'failed'),
+      throwsA('failed'),
+    );
+    await widgetTester.pumpAndSettle();
+    expect(find.byKey(dialogKey), findsOneWidget);
+
+    await pressBack(widgetTester);
+    await widgetTester.pumpAndSettle();
+    expect(find.byKey(dialogKey), findsNothing);
+  });
+
+  testWidgets('swipe takes willDismiss of the parent', (widgetTester) async {
+    await widgetTester.pumpWidget(app());
+    easyOverlayState.controller.show(
+      _content
+          .positioned(autoHideDuration: null)
+          .tap(willDismiss: () => false)
+          .swipe(),
+    );
+    await widgetTester.pumpAndSettle();
+    final position = widgetTester.getCenter(find.byKey(dialogKey));
+
+    await widgetTester.drag(find.byKey(dialogKey), const Offset(500.0, 0.0));
+    await widgetTester.pumpAndSettle();
+
+    expect(widgetTester.getCenter(find.byKey(dialogKey)), position);
+  });
 }
 
 const _pumpAndSettleDuration = Duration(seconds: 3);
+
+const _content = ColoredBox(
+  key: dialogKey,
+  color: Colors.red,
+  child: SizedBox.square(dimension: 50.0),
+);
+
+typedef _DismissWay = ({
+  String name,
+  EasyDialog Function(EasyWillDismiss, OnEasyDismissed) createDialog,
+  Future<void> Function(WidgetTester) dismiss,
+});
+
+final _positioned = _content.positioned(
+  position: EasyDialogPosition.center,
+  autoHideDuration: null,
+);
+
+final _ways = <_DismissWay>[
+  (
+    name: 'tap',
+    createDialog: (willDismiss, onDismissed) =>
+        _positioned.tap(willDismiss: willDismiss, onDismissed: onDismissed),
+    dismiss: _tap,
+  ),
+  (
+    name: 'animated tap',
+    createDialog: (willDismiss, onDismissed) => _positioned.animatedTap(
+          willDismiss: willDismiss,
+          onDismissed: onDismissed,
+        ),
+    dismiss: _tap,
+  ),
+  (
+    name: 'tap outside',
+    createDialog: (willDismiss, onDismissed) => _positioned.tapOutside(
+          willDismiss: willDismiss,
+          onDismissed: onDismissed,
+        ),
+    dismiss: (widgetTester) => widgetTester.tapAt(Offset.zero),
+  ),
+  (
+    name: 'swipe',
+    createDialog: (willDismiss, onDismissed) =>
+        _positioned.swipe(willDismiss: willDismiss, onDismissed: onDismissed),
+    dismiss: (widgetTester) => widgetTester.drag(
+          find.byKey(dialogKey),
+          const Offset(500.0, 0.0),
+          warnIfMissed: false,
+        ),
+  ),
+  (
+    name: 'back button',
+    createDialog: (willDismiss, onDismissed) => _content
+        .fullScreen(androidWillPop: willDismiss)
+        .tap(onDismissed: onDismissed),
+    dismiss: pressBack,
+  ),
+];
+
+Future<void> _tap(WidgetTester widgetTester) =>
+    widgetTester.tap(find.byKey(dialogKey));

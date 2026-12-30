@@ -62,7 +62,7 @@ content
 
 #### FullScreen dialogs
 
-These dialogs are intended to cover all available space on the screen and be presented one at a time. There is a special [behavior](https://pub.dev/documentation/flutter_easy_dialogs/latest/flutter_easy_dialogs/FullScreenDialog/onAndroidPop.html) available to detect the Android software back button and handle it:
+These dialogs are intended to cover all available space on the screen and be presented one at a time. There is a special [behavior](https://pub.dev/documentation/flutter_easy_dialogs/latest/flutter_easy_dialogs/FullScreenDialog/onAndroidPop.html) available to detect the Android back button or the back gesture and handle it. The dialog stays on the screen unless `androidWillPop` returns `true`:
 
 ```dart
 FlutterEasyDialogs.show(
@@ -73,6 +73,7 @@ FlutterEasyDialogs.show(
       alignment: Alignment.center,
       child: Text('Dialog'),
     ),
+    androidWillPop: () => true,
   ),
 );
 ```
@@ -85,7 +86,7 @@ Container(
   color: Colors.amber[900],
   alignment: Alignment.center,
   child: Text('Dialog'),
-).fullScreen().show();
+).fullScreen(androidWillPop: () => true).show();
 ```
 
 <div style="display:flex; flex-wrap:wrap;">
