@@ -40,3 +40,11 @@ FlutterEasyDialogs.show(
   ),
 );
 ```
+
+**Q:** The keyboard covers my dialog. How to keep the dialog above it?
+
+**A:** Add `avoidKeyboard()` to the dialog, see [Decorations](https://pub.dev/documentation/flutter_easy_dialogs/latest/topics/Decorations-topic.html):
+
+```dart
+content.fullScreen().avoidKeyboard().show();
+```

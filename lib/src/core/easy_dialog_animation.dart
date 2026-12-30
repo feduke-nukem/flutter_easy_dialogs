@@ -160,10 +160,10 @@ final class _BlurBackground<D extends EasyDialog>
 Widget _fullScreenContent(EasyDialog dialog) => switch (dialog) {
       PositionedDialog d => Align(
           alignment: d.position.alignment,
-          child: d.content,
+          child: d._place(d.content),
         ),
       TooltipDialog d => d.followOnce(d.content),
-      _ => dialog.content,
+      _ => dialog._place(dialog.content),
     };
 
 final class _FadeBackground<D extends EasyDialog>

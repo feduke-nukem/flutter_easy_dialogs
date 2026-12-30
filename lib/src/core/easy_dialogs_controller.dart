@@ -383,11 +383,29 @@ abstract base class EasyDialog with EasyDialogLifecycle {
     decoration.dispose();
   }
 
-  EasyOverlayBoxInsertion _createInsert() => createInsert(
-        RepaintBoundary(
-          child: decoration._decorate(this).content,
-        ),
-      );
+  EasyOverlayBoxInsertion _createInsert() {
+    // The decorations are first, they could place the dialog themselves.
+    final decorated = decoration._decorate(this).content;
+
+    return createInsert(_place(RepaintBoundary(child: decorated)));
+  }
+
+  /// Prepares the [child] to be placed on the screen.
+  ///
+  /// The decorations that take the whole screen call it on their content, so
+  /// only the innermost one is lifted by the keyboard, not the backgrounds.
+  Widget _place(Widget child) {
+    final presentation = context._presentation;
+    final isIgnored = presentation.isPlaced || this is TooltipDialog;
+
+    if (isIgnored) {
+      return child;
+    }
+
+    presentation.isPlaced = true;
+
+    return _KeyboardInset(dialogContext: context, child: child);
+  }
 }
 
 /// Dialog lifecycle state.
@@ -686,15 +704,12 @@ extension EasyDialogsX on EasyDialog {
   EasyDialog draggable({
     Rect? bounds,
   }) {
-    return decorate(
-      EasyDialogDecoration.builder(
-        (_, dialog) => FreePositioned(
-          child: dialog.content,
-          bounds: bounds,
-        ),
-      ),
-    );
+    return decorate(_Draggable(bounds: bounds));
   }
+
+  /// {@macro easy_dialog_decoration.avoidKeyboard}
+  EasyDialog avoidKeyboard() =>
+      decorate(const EasyDialogDecoration.avoidKeyboard());
 }
 
 /// {@category Getting started}

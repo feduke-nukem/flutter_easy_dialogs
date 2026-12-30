@@ -491,4 +491,51 @@ content
 
 ![ezgif-4-5450049742](https://github.com/feduke-nukem/flutter_easy_dialogs/assets/72284940/b0912391-9a62-4eb3-aa75-3da8bc3d85ff)
 
+#### Keyboard
+
+**Since version 4.4.0** you can keep a dialog above the keyboard with [EasyDialogDecoration.avoidKeyboard](https://pub.dev/documentation/flutter_easy_dialogs/latest/flutter_easy_dialogs/EasyDialogDecoration/EasyDialogDecoration.avoidKeyboard.html), e.g. if there is a text field in it:
+
+```dart
+final name = await TextField(
+  onSubmitted: (text) => FlutterEasyDialogs.hide(id: 'name', result: text),
+)
+    .positioned(
+      id: 'name',
+      position: EasyDialogPosition.bottom,
+      autoHideDuration: null,
+    )
+    .decorate(const PositionedShell.banner())
+    .fadeBackground()
+    .avoidKeyboard()
+    .show<String>();
+```
+
+Its place among the other decorations does not matter: the dialog is lifted with its shell, `blurBackground` and `fadeBackground` still cover the whole screen.
+
+The dialog takes only the space above the keyboard, so wrap the content that can be higher with a `SingleChildScrollView`. `TooltipDialog` is not lifted, it follows its target.
+
+If your own decoration covers the whole screen, `avoidKeyboard` would cut it at the keyboard. Lift only the content in this decoration instead:
+
+```dart
+EasyDialogDecoration.builder(
+  (context, dialog) => Stack(
+    children: [
+      const Positioned.fill(child: ColoredBox(color: Colors.black54)),
+      Align(
+        alignment: Alignment.bottomCenter,
+        child: Padding(
+          padding: MediaQuery.viewInsetsOf(context),
+          // Otherwise a Scaffold inside of the dialog is lifted twice.
+          child: MediaQuery.removeViewInsets(
+            context: context,
+            removeBottom: true,
+            child: dialog.content,
+          ),
+        ),
+      ),
+    ],
+  ),
+);
+```
+
 

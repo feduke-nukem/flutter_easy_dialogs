@@ -1,3 +1,6 @@
+## 4.4.0
+* **FEAT:** Added `EasyDialogDecoration.avoidKeyboard` (and the `avoidKeyboard()` shortcut) to keep a dialog above the keyboard. It can be applied at any place among the other decorations. Without it nothing changes ([issue 36](https://github.com/feduke-nukem/flutter_easy_dialogs/issues/36))
+
 ## 4.3.0
 * **FEAT:** `TooltipDialog` that does not fit above or below the target is shown on the opposite side if it fits there, its `offset` is mirrored vertically. If your own decoration draws an arrow, take the side from the new `TooltipDialog.alignmentOf` instead of `alignment`.
 * **REFACTOR:** `TooltipDialog` is displayed one frame after `show`: its place is chosen when the whole application is laid out. If a widget test taps the tooltip right after `show`, it needs one more `pump()`.

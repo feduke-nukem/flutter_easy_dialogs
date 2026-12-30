@@ -15,6 +15,9 @@ class _Presentation<T extends Object?> {
   var _isMounted = false;
   var _isDisplayed = false;
 
+  /// Whether [EasyDialog._place] has already been called.
+  var isPlaced = false;
+
   /// Whether the user is dismissing the dialog or has already done it.
   var isDismissing = false;
 
