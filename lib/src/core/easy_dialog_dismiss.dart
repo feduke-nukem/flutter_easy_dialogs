@@ -106,21 +106,64 @@ abstract base class EasyDialogDismiss<D extends EasyDialog>
   ///
   /// If [willDismiss] returns `false`, the dialog will not be dismissed.
   ///
-  /// If [onDismissed] or [willDismiss] is `null`, and there are any other
-  /// [EasyDialogDismiss] within [EasyDialogContext], values from
-  /// the context will be taken instead.
+  /// If [onDismissed] or [willDismiss] is `null`, it is taken from the previous
+  /// [EasyDialogDismiss] of the dialog.
   @protected
   Future<void> handleDismiss(D dialog) async {
-    final parentDismiss = parent(dialog.context);
-    final effectiveWillDismiss = willDismiss ?? parentDismiss?.willDismiss;
-    final effectiveOnDismissed = onDismissed ?? parentDismiss?.onDismissed;
-
-    if (await effectiveWillDismiss?.call() ?? true) {
-      dialog.context.hideDialog(
-        instantly: instantly,
-        result: effectiveOnDismissed?.call(),
-      );
+    if (!await _confirm(dialog)) {
+      return;
     }
+
+    _finish(dialog);
+  }
+
+  Future<bool> _confirm(D dialog) => dialog.context
+      .confirmDismiss(willDismiss ?? parent(dialog.context)?.willDismiss);
+
+  void _finish(D dialog) => dialog.context.finishDismiss(
+        onDismissed: onDismissed ?? parent(dialog.context)?.onDismissed,
+        instantly: instantly,
+      );
+}
+
+/// The way the user dismisses a dialog, with a gesture or the back button:
+/// [confirmDismiss], then [finishDismiss].
+extension EasyDialogUserDismiss on EasyDialogContext {
+  /// The next requests are ignored until [willDismiss] refuses.
+  Future<bool> confirmDismiss(EasyWillDismiss? willDismiss) async {
+    final presentation = _presentation;
+    final isIgnored = presentation.isDismissing || presentation.isRemoved;
+
+    if (isIgnored) {
+      return false;
+    }
+
+    var isAllowed = false;
+    presentation.isDismissing = true;
+
+    try {
+      isAllowed = await willDismiss?.call() ?? true;
+    } finally {
+      presentation.isDismissing = isAllowed;
+    }
+
+    return isAllowed;
+  }
+
+  /// The dialog is hidden even if [onDismissed] fails, its error is the result.
+  void finishDismiss({
+    required OnEasyDismissed? onDismissed,
+    bool instantly = false,
+  }) {
+    // It could be removed before the answer or before the end of a swipe.
+    if (_presentation.isRemoved) {
+      return;
+    }
+
+    hideDialog(
+      instantly: instantly,
+      result: onDismissed == null ? null : Future<Object?>.sync(onDismissed),
+    );
   }
 }
 
@@ -381,13 +424,10 @@ final class _Swipe<D extends EasyDialog> extends EasyDialogDismiss<D> {
       child: dialog.content,
       background: background,
       secondaryBackground: secondaryBackground,
-      confirmDismiss:
-          // Silly linter
-          // ignore: avoid-redundant-async
-          willDismiss != null ? (_) async => super.willDismiss!() : null,
+      confirmDismiss: (_) => _confirmSwipe(dialog),
       onResize: onResize,
       onUpdate: onUpdate,
-      onDismissed: (_) => this.handleDismiss(dialog),
+      onDismissed: (_) => _finish(dialog),
       direction: direction,
       resizeDuration: resizeDuration,
       dismissThresholds: dismissThresholds,
@@ -396,5 +436,16 @@ final class _Swipe<D extends EasyDialog> extends EasyDialogDismiss<D> {
       dragStartBehavior: dragStartBehavior,
       behavior: behavior,
     );
+  }
+
+  /// [Dismissible] stays off the screen without an answer.
+  Future<bool> _confirmSwipe(D dialog) async {
+    try {
+      return await _confirm(dialog);
+    } catch (error, stackTrace) {
+      Zone.current.handleUncaughtError(error, stackTrace);
+
+      return false;
+    }
   }
 }

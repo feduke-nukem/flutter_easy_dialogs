@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/scheduler.dart';
 import 'package:flutter_easy_dialogs/src/core/core.dart';
 
 class OverlayProvider extends StatefulWidget {
@@ -17,20 +16,23 @@ class OverlayProvider extends StatefulWidget {
 }
 
 class OverlayProviderState extends State<OverlayProvider>
+    with TickerProviderStateMixin
     implements IEasyOverlay {
   late final EasyDialogsController controller;
+  late final AndroidBackHandler _backHandler;
   final _overlayKey = GlobalKey<OverlayState>();
   @visibleForTesting
   final box = EasyDialogsOverlayBox();
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      child: Overlay(
-        key: _overlayKey,
-        initialEntries: [
-          EasyDialogsOverlayEntry(builder: (context) => widget.child),
-        ],
+    return NotificationListener<NavigationNotification>(
+      onNotification: _backHandler.onNotification,
+      child: Material(
+        child: Overlay(
+          key: _overlayKey,
+          initialEntries: [EasyDialogsOverlayEntry(builder: _buildApplication)],
+        ),
       ),
     );
   }
@@ -39,11 +41,25 @@ class OverlayProviderState extends State<OverlayProvider>
   void initState() {
     super.initState();
     controller = EasyDialogsController(this);
+    _backHandler = AndroidBackHandler(
+      controller: controller,
+      dispatch: (notification) => notification.dispatch(context),
+    )..register(context);
   }
 
   @override
-  Ticker createTicker(TickerCallback onTick) =>
-      _overlayKey.currentState!.createTicker(onTick);
+  void dispose() {
+    // super requires the tickers of the dialogs to be stopped.
+    controller.dispose();
+    _backHandler.dispose();
+    super.dispose();
+  }
+
+  Widget _buildApplication(BuildContext context) =>
+      NotificationListener<NavigationNotification>(
+        onNotification: _backHandler.onApplicationNotification,
+        child: widget.child,
+      );
 
   @override
   void insertDialog(EasyOverlayBoxInsertion insertion) =>

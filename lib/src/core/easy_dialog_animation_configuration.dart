@@ -33,7 +33,8 @@ sealed class EasyDialogAnimationConfiguration {
   /// Create configuration using an [AnimationController].
   ///
   /// * The [willDispose] is whether the controller should be disposed by
-  /// [EasyDialogsController] when the dialog is dismissed.
+  /// [EasyDialogsController] when the dialog is dismissed. If several dialogs
+  /// use the controller, the last one of them disposes it.
   ///
   /// * The [willForward] is whether the controller should be started by
   /// [EasyDialogsController] when the dialog is intended to be shown.
@@ -46,13 +47,28 @@ sealed class EasyDialogAnimationConfiguration {
     bool willReverse,
     bool willDispose,
   }) = AnimationConfigurationWithController;
+
+  /// @nodoc
+  bool get willForward => true;
+
+  /// @nodoc
+  bool get willReverse => true;
+
+  /// @nodoc
+  bool get willDispose => true;
+
+  /// @nodoc
+  AnimationController createController(TickerProvider vsync);
 }
 
 final class AnimationConfigurationWithController
     extends EasyDialogAnimationConfiguration {
   final AnimationController controller;
+  @override
   final bool willForward;
+  @override
   final bool willReverse;
+  @override
   final bool willDispose;
 
   const AnimationConfigurationWithController(
@@ -61,13 +77,14 @@ final class AnimationConfigurationWithController
     this.willReverse = false,
     this.willDispose = false,
   });
+
+  @override
+  AnimationController createController(TickerProvider vsync) => controller;
 }
 
 sealed class AnimationConfigurationWithoutController
     extends EasyDialogAnimationConfiguration {
   const AnimationConfigurationWithoutController();
-
-  AnimationController createController(TickerProvider vsync);
 }
 
 final class AnimationConfigurationBounded

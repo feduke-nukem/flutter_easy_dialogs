@@ -1,3 +1,33 @@
+## 4.2.0
+* **REFACTOR:** `FullScreenDialog` receives the back button with `WidgetsBindingObserver`, the same way as the application does. It is asked before all the widgets above `FlutterEasyDialogs`, but after the other observers that were registered earlier. It no longer works if the application creates `EasyDialogsController` itself or adds `FlutterEasyDialogs` above a `Router` that is already shown.
+* **REFACTOR:** Every `show` has a single owner of its animation, timer and result.
+* **REFACTOR:** All the gestures and the back button dismiss a dialog the same way: `willDismiss` or `androidWillPop` is asked, then `onDismissed` is called and the dialog is hidden.
+* **FIX:** Deep links are no longer lost after the first `FullScreenDialog`.
+* **FIX:** `show` and `hide` always complete, also when a dialog is hidden twice, replaced or hidden from its own callback, e.g. with `await hide` in `onDismissed`. With `withController` they still wait for the application if `willReverse` is `false` or if something else drives the controller during the hiding.
+* **REFACTOR:** `hide` completes when the dialog is removed and no longer waits for an async result, only `show` does.
+* **FIX:** A dialog that is hidden before it is displayed, e.g. from its `onInit`, is never displayed.
+* **FIX:** `EasyDialog.state` is already updated in the callbacks of the decorations and stays correct if they fail.
+* **FIX:** If several dialogs with the same id are requested in a row, only the last one is shown, `show` of the skipped ones completes at once. `hide` and `hideWhere` also cancel the one that is waiting.
+* **REFACTOR:** When a dialog is replaced, `show` of the previous one completes after the new one is displayed, not before it.
+* **REFACTOR:** `EasyDialog.context` stays available after the dialog is hidden, it used to throw.
+* **FIX:** The first result that is not `null` is returned instead of the last one.
+* **FIX:** A result of a wrong type no longer leaves the dialog on the screen, `show` completes with an error.
+* **FIX:** `hide` no longer completes with an error of an async result, `show` does. The error stays unhandled if an earlier result is returned instead.
+* **FIX:** An error in a decoration callback is reported to `FlutterError.onError` and no longer breaks the dialog. An error in `onInit` or in the decoration itself still completes `show` if there is no result yet, the dialog is removed.
+* **FIX:** `willDismiss` and `androidWillPop` are not asked again until they answer. `onDismissed` is called only once.
+* **FIX:** A late answer of `willDismiss` or `androidWillPop` is ignored if the dialog is already removed.
+* **FIX:** `EasyDialogDismiss.swipe` returns the dialog to its place if `willDismiss` fails, it used to stay off the screen.
+* **FIX:** `EasyDialogDismiss.swipe` asks `willDismiss` once instead of twice and takes it from the previous dismiss if it has none.
+* **FIX:** An error in `onDismissed` no longer leaves the dialog on the screen, `show` completes with it.
+* **FIX:** `FullScreenDialog` takes the back button and the back gesture when predictive back is enabled (Android 13+). They no longer close the page below or the application.
+* **FIX:** Only the last shown `FullScreenDialog` receives the back button.
+* **FIX:** `show` completes when `FlutterEasyDialogs` is removed from the tree, `onHidden` and `onDispose` of its dialogs are called.
+* **FIX:** All the animations work with curves that go beyond 0..1 (e.g. `Curves.elasticOut`), with such a `tweenSequence` and with a spring in `withController`.
+* **FIX:** An animation with `interval`, `reversed` or `tweenSequence` receives its lifecycle callbacks and is available with `EasyDialogDecoration.of`.
+* **FIX:** The animations no longer leave listeners in the controller of `withController`.
+* **FIX:** If several dialogs use the same controller of `withController`, it is disposed with the last one of them, not with the first one.
+* **CHORE:** Deprecated `EasyDialogContext.dispose`, it is not needed.
+
 ## 4.1.0
 * **FEAT:** Added `TooltipDialog`: a tooltip shown next to an `EasyTooltipTarget` by its id. It follows the target (e.g. while scrolling), stays within the screen, and is hidden when the target is unmounted. Supports all existing animations and dismisses.
 * **FEAT:** Added `TooltipShell.bubble`: a ready to use tooltip bubble with an arrow pointing at the target.
