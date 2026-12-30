@@ -91,15 +91,17 @@ final class _Expansion<D extends EasyDialog> extends EasyDialogAnimation<D> {
 
     return AnimatedBuilder(
       animation: animation,
-      builder: (_, child) => ClipRect(
+      builder: (context, child) => ClipRect(
         child: Align(
           // Expands from the side attached to the target.
           alignment: dialog is TooltipDialog
-              ? dialog.followerAnchor
+              ? dialog.followerAnchorOf(context)
               : Alignment.center,
           // Keep the content width instead of taking all available space.
           widthFactor: 1.0,
-          heightFactor: math.max(0.0, animation.value),
+          heightFactor: TooltipPlacement.isMeasuring(context)
+              ? 1.0
+              : math.max(0.0, animation.value),
           child: child!,
         ),
       ),
@@ -160,7 +162,7 @@ Widget _fullScreenContent(EasyDialog dialog) => switch (dialog) {
           alignment: d.position.alignment,
           child: d.content,
         ),
-      TooltipDialog d => d.follow(d.content),
+      TooltipDialog d => d.followOnce(d.content),
       _ => dialog.content,
     };
 

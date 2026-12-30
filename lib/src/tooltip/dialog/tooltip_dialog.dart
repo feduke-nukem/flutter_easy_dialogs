@@ -14,7 +14,9 @@ part 'tooltip_follower.dart';
 /// the [targetId] and follows it (e.g. while scrolling).
 ///
 /// The tooltip is kept within the screen: it is shifted along the target's
-/// side, and its width is limited by the space next to the target.
+/// side, and its width is limited by the space next to the target. If it does
+/// not fit above or below the target, but fits on the opposite side, it is
+/// shown there.
 ///
 /// The tooltip is hidden instantly when the target is unmounted.
 final class TooltipDialog extends EasyDialog {
@@ -29,7 +31,7 @@ final class TooltipDialog extends EasyDialog {
   /// (in addition to the safe area).
   static const screenMargin = EdgeInsets.all(8.0);
 
-  // Shared between clones made by decorations.
+  // Shared between clones made by decorations, every show has its own.
   var _shared = _TooltipShared();
 
   /// [EasyTooltipTarget.id] of the target to show the tooltip at.
@@ -44,9 +46,13 @@ final class TooltipDialog extends EasyDialog {
   /// * [Alignment.center] - over the target, centered.
   ///
   /// The same goes for the bottom and right ones.
+  ///
+  /// See [alignmentOf] for the side the tooltip is actually shown on.
   final Alignment alignment;
 
   /// Additional offset applied to the tooltip.
+  ///
+  /// It is mirrored vertically if the tooltip is shown on the opposite side.
   final Offset offset;
 
   /// Creates an instance of [TooltipDialog].
@@ -65,17 +71,33 @@ final class TooltipDialog extends EasyDialog {
 
   /// The point of the tooltip that is attached to the [alignment] point of
   /// the target.
-  Alignment get followerAnchor => alignment.y == 0.0
+  Alignment get followerAnchor => _followerAnchorFor(alignment);
+
+  static Alignment _followerAnchorFor(Alignment alignment) => alignment.y == 0.0
       ? Alignment(-alignment.x, 0.0)
       : Alignment(alignment.x, -alignment.y);
+
+  Offset _offsetFor(Alignment alignment) =>
+      alignment == this.alignment ? offset : Offset(offset.dx, -offset.dy);
+
+  /// The [alignment] the tooltip is shown with. It is the opposite one if
+  /// the tooltip fits only there.
+  ///
+  /// Shells use it to place an arrow (e.g. [TooltipShell.bubble]). They must be
+  /// applied before the decorations that cover the whole screen: there is
+  /// no side after them, so it is always the [alignment].
+  Alignment alignmentOf(BuildContext context) =>
+      TooltipPlacement._maybeOf(context)?.alignment ?? alignment;
 
   /// Offset the tooltip was shifted by to stay within the screen.
   ///
   /// Shells use it to keep pointing at the target
   /// (e.g. [TooltipShell.bubble] arrow).
+  ///
+  /// It is changed during layout, so use it only for painting, e.g. as `repaint`
+  /// of a [CustomPainter]. [ValueListenableBuilder] throws.
   static ValueListenable<Offset> shiftOf(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<_TooltipShiftScope>()?.shift ??
-      const _ZeroShift();
+      TooltipPlacement._maybeOf(context)?.shift ?? const _ZeroShift();
 
   /// Makes [child] follow the target.
   ///
@@ -89,22 +111,16 @@ final class TooltipDialog extends EasyDialog {
   }
 
   @override
-  EasyOverlayBoxInsertion createInsert(Widget decorated) {
-    return super.createInsert(
-      _shared.followApplied ? decorated : follow(decorated),
-    );
-  }
+  EasyOverlayBoxInsertion createInsert(Widget decorated) => super.createInsert(
+        _TooltipScope(dialog: this, child: followOnce(decorated)),
+      );
 
   @override
-  void onHide() {
-    super.onHide();
-    _shared.hiding = true;
-  }
-
-  @override
-  void onHidden() {
-    super.onHidden();
-    _shared.hiding = true;
+  void init() {
+    // The previous one could belong to another dialog of the same template.
+    // Decorations are initialized next, they could already call [follow].
+    _shared = _TooltipShared()..followApplied = _shared.followApplied;
+    super.init();
   }
 
   @override
@@ -122,7 +138,33 @@ final class TooltipDialog extends EasyDialog {
   }
 }
 
+/// For the decorations of the package.
+extension TooltipDecorations on TooltipDialog {
+  /// [TooltipDialog.followerAnchor] of the side the tooltip is shown on.
+  Alignment followerAnchorOf(BuildContext context) =>
+      TooltipDialog._followerAnchorFor(alignmentOf(context));
+
+  /// The same as [TooltipDialog.follow], but does nothing if a decoration has
+  /// already called it.
+  Widget followOnce(Widget child) =>
+      _shared.followApplied ? child : follow(child);
+}
+
 class _TooltipShared {
   var followApplied = false;
-  var hiding = false;
+}
+
+/// Provides the dialog that is shown: [TooltipDialog.follow] can be called on
+/// its template or on a clone made by decorations.
+class _TooltipScope extends InheritedWidget {
+  final TooltipDialog dialog;
+
+  const _TooltipScope({required this.dialog, required super.child});
+
+  static TooltipDialog of(BuildContext context) =>
+      context.getInheritedWidgetOfExactType<_TooltipScope>()!.dialog;
+
+  @override
+  bool updateShouldNotify(_TooltipScope oldWidget) =>
+      oldWidget.dialog != dialog;
 }
