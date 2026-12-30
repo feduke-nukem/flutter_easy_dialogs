@@ -77,6 +77,18 @@ abstract base class EasyDialogDecoration<D extends EasyDialog>
     EasyDialogDecoration<D> second,
   ) = _ChainedDecoration<D>;
 
+  /// {@template easy_dialog_decoration.avoidKeyboard}
+  /// Keep the dialog above the keyboard.
+  ///
+  /// Its place among the other decorations does not matter: the dialog is
+  /// lifted with its shell, [EasyDialogAnimation.blurBackground] and
+  /// [EasyDialogAnimation.fadeBackground] still cover the whole screen.
+  ///
+  /// The content that is higher than the space above the keyboard has to be
+  /// scrollable. [TooltipDialog] is not lifted, it follows its target.
+  /// {@endtemplate}
+  const factory EasyDialogDecoration.avoidKeyboard() = _AvoidKeyboard<D>;
+
   /// Use a builder function to create a decoration.
   const factory EasyDialogDecoration.builder(
     EasyDialogDecorationBuilder<D> builder, {
@@ -251,6 +263,58 @@ final class _BuilderDecoration<D extends EasyDialog>
       builder: (context) => builder(
         context,
         dialog,
+      ),
+    );
+  }
+}
+
+final class _Draggable<D extends EasyDialog> extends EasyDialogDecoration<D> {
+  final Rect? bounds;
+
+  const _Draggable({this.bounds});
+
+  @override
+  Widget call(D dialog) => FreePositioned(
+        child: dialog._place(dialog.content),
+        bounds: bounds,
+      );
+}
+
+/// Only marks the dialog, [_KeyboardInset] lifts it.
+final class _AvoidKeyboard<D extends EasyDialog>
+    extends EasyDialogDecoration<D> {
+  const _AvoidKeyboard();
+
+  @override
+  Widget call(D dialog) => dialog.content;
+}
+
+/// Lifts the [child] above the keyboard if the dialog has [_AvoidKeyboard].
+class _KeyboardInset extends StatelessWidget {
+  final EasyDialogContext dialogContext;
+  final Widget child;
+
+  const _KeyboardInset({required this.dialogContext, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    // It could be applied after this widget was created.
+    final decoration = dialogContext.getDecorationOfExactType<_AvoidKeyboard>();
+
+    if (decoration == null) {
+      return child;
+    }
+
+    return Padding(
+      padding: MediaQuery.viewInsetsOf(context),
+      // Otherwise a Scaffold inside of the dialog is lifted twice.
+      child: MediaQuery.removeViewInsets(
+        context: context,
+        removeLeft: true,
+        removeTop: true,
+        removeRight: true,
+        removeBottom: true,
+        child: child,
       ),
     );
   }
