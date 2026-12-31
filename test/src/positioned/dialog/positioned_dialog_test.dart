@@ -36,7 +36,7 @@ void main() {
     final dialog = PositionedDialog(
       content: const SizedBox.shrink(),
       id: id,
-      animationConfiguration: EasyDialogAnimationConfiguration.bounded(
+      animationConfiguration: .bounded(
         startValue: 0.0,
         lowerBound: 0.0,
         upperBound: 1.0,

@@ -11,7 +11,7 @@ const _keyboardTop = 464.0;
 const _contentSize = Size(300.0, 200.0);
 const _targetId = 'target';
 
-const _banner = PositionedShell.banner(margin: EdgeInsets.all(16.0));
+const _banner = PositionedShell.banner(margin: .all(16.0));
 const _modalBanner = FullScreenShell.modalBanner(
   boxDecoration: BoxDecoration(color: Colors.white),
 );
@@ -115,20 +115,16 @@ void main() {
       }
     }
 
-    testPlaces(
-      name: 'top',
-      create: () => _positioned(EasyDialogPosition.top),
-      lift: 0.0,
-    );
+    testPlaces(name: 'top', create: () => _positioned(.top), lift: 0.0);
     testPlaces(
       name: 'bottom',
-      create: () => _positioned(EasyDialogPosition.bottom),
+      create: () => _positioned(.bottom),
       lift: _keyboardHeight,
     );
     // The center is lifted by a half of the keyboard.
     testPlaces(
       name: 'center',
-      create: () => _positioned(EasyDialogPosition.center),
+      create: () => _positioned(.center),
       lift: _keyboardHeight / 2.0,
     );
     testPlaces(
@@ -146,9 +142,7 @@ void main() {
 
     for (final MapEntry(key: name, value: decorate) in decorations.entries) {
       testWidgets('bottom, $name', (widgetTester) async {
-        await widgetTester.showInNewApp(
-          decorate(_positioned(EasyDialogPosition.bottom)),
-        );
+        await widgetTester.showInNewApp(decorate(_positioned(.bottom)));
         await widgetTester.openKeyboard(height: _keyboardHeight);
 
         expect(widgetTester.content.bottom, _keyboardTop);
@@ -156,9 +150,7 @@ void main() {
       });
 
       testWidgets('center, $name', (widgetTester) async {
-        await widgetTester.showInNewApp(
-          decorate(_positioned(EasyDialogPosition.center)),
-        );
+        await widgetTester.showInNewApp(decorate(_positioned(.center)));
         await widgetTester.openKeyboard(height: _keyboardHeight);
 
         expect(widgetTester.content.center.dy, _keyboardTop / 2.0);
@@ -168,9 +160,7 @@ void main() {
   });
 
   testWidgets('without it the dialog is not lifted', (widgetTester) async {
-    await widgetTester.showInNewApp(
-      _positioned(EasyDialogPosition.bottom).fadeBackground(),
-    );
+    await widgetTester.showInNewApp(_positioned(.bottom).fadeBackground());
     await widgetTester.openKeyboard(height: _keyboardHeight);
 
     expect(widgetTester.content.bottom, _screen.bottom);
@@ -179,11 +169,11 @@ void main() {
   testWidgets('in a const list of decorations', (widgetTester) async {
     await widgetTester.showInNewApp(
       _content().positioned(
-        position: EasyDialogPosition.bottom,
+        position: .bottom,
         autoHideDuration: null,
-        decoration: const EasyDialogDecoration.combine([
+        decoration: const .combine([
           EasyDialogAnimation.fadeBackground(),
-          EasyDialogDecoration.avoidKeyboard(),
+          .avoidKeyboard(),
         ]),
       ),
     );
@@ -197,16 +187,14 @@ void main() {
     const safeArea = 34.0;
     widgetTester.view.padding = const FakeViewPadding(bottom: safeArea);
     await widgetTester.showInNewApp(
-      _positioned(EasyDialogPosition.bottom)
-          .decorate(
-            const PositionedShell.banner(padding: EdgeInsets.all(padding)),
-          )
+      _positioned(.bottom)
+          .decorate(const PositionedShell.banner(padding: .all(padding)))
           .avoidKeyboard(),
     );
     expect(widgetTester.content.bottom, _screen.bottom - safeArea - padding);
 
     // The keyboard covers it.
-    widgetTester.view.padding = FakeViewPadding.zero;
+    widgetTester.view.padding = .zero;
     await widgetTester.openKeyboard(height: _keyboardHeight);
     expect(widgetTester.content.bottom, _keyboardTop - padding);
   });
@@ -215,7 +203,7 @@ void main() {
     const step = 21.0;
     const text = 'text';
     await widgetTester.showInNewApp(
-      _positioned(EasyDialogPosition.bottom).avoidKeyboard().fadeBackground(),
+      _positioned(.bottom).avoidKeyboard().fadeBackground(),
     );
     await widgetTester.enterText(find.byType(TextField), text);
 
@@ -237,10 +225,7 @@ void main() {
       expect(widgetTester.content.size, _contentSize);
     }
 
-    final bottomContent = Align(
-      alignment: Alignment.bottomCenter,
-      child: _content(),
-    );
+    final bottomContent = Align(alignment: .bottomCenter, child: _content());
 
     testWidgets(
       'inside of a Scaffold',
@@ -267,14 +252,9 @@ void main() {
   ) async {
     await widgetTester.showInNewApp(
       const SingleChildScrollView(
-            key: dialogKey,
-            child: SizedBox(width: 300.0, height: 600.0),
-          )
-          .positioned(
-            position: EasyDialogPosition.bottom,
-            autoHideDuration: null,
-          )
-          .avoidKeyboard(),
+        key: dialogKey,
+        child: SizedBox(width: 300.0, height: 600.0),
+      ).positioned(position: .bottom, autoHideDuration: null).avoidKeyboard(),
     );
     await widgetTester.openKeyboard(height: _keyboardHeight);
 
@@ -318,9 +298,7 @@ void main() {
     const duration = Duration(seconds: 1);
     final content = find.byKey(dialogKey);
     await widgetTester.showInNewApp(
-      _positioned(EasyDialogPosition.bottom)
-          .draggable(bounds: _screen)
-          .avoidKeyboard(),
+      _positioned(.bottom).draggable(bounds: _screen).avoidKeyboard(),
     );
     await widgetTester.openKeyboard(height: _keyboardHeight);
 
@@ -390,7 +368,7 @@ extension on WidgetTester {
   }
 
   Future<void> showInNewApp(EasyDialog dialog) async {
-    view.viewInsets = FakeViewPadding.zero;
+    view.viewInsets = .zero;
     // The state has a global key, otherwise it is moved to the new application.
     await pumpWidget(const SizedBox());
     await pumpWidget(

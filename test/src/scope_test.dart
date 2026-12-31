@@ -576,7 +576,7 @@ void main() {
       await _pumpApp(
         widgetTester,
         const Align(
-          alignment: Alignment.topLeft,
+          alignment: .topLeft,
           child: SizedBox(height: 100.0, width: 200.0, child: _scope),
         ),
       );
@@ -584,15 +584,10 @@ void main() {
         widgetTester,
         _of(widgetTester, _page),
         const ColoredBox(
-              key: _scopeDialog,
-              color: Colors.black,
-              child: SizedBox.square(dimension: _dialogSize),
-            )
-            .positioned(
-              position: EasyDialogPosition.center,
-              autoHideDuration: null,
-            )
-            .draggable(),
+          key: _scopeDialog,
+          color: Colors.black,
+          child: SizedBox.square(dimension: _dialogSize),
+        ).positioned(position: .center, autoHideDuration: null).draggable(),
       );
       final dialog = find.byKey(_scopeDialog);
       expect(widgetTester.getCenter(dialog), const Offset(100.0, 50.0));
@@ -706,9 +701,7 @@ void main() {
         const SizedBox(),
         theme: ThemeData(
           pageTransitionsTheme: const PageTransitionsTheme(
-            builders: {
-              TargetPlatform.android: PredictiveBackPageTransitionsBuilder(),
-            },
+            builders: {.android: PredictiveBackPageTransitionsBuilder()},
           ),
         ),
       );
@@ -931,9 +924,7 @@ void main() {
           return null;
         },
       );
-      widgetTester.binding.handleAppLifecycleStateChanged(
-        AppLifecycleState.resumed,
-      );
+      widgetTester.binding.handleAppLifecycleStateChanged(.resumed);
       await _pumpApp(widgetTester, home);
     }
 

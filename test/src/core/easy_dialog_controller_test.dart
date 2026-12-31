@@ -56,7 +56,7 @@ void main() {
       controller.show(
         EasyDialog.positioned(
           content: Container(),
-          position: EasyDialogPosition.bottom,
+          position: .bottom,
           autoHideDuration: null,
         ),
       );
@@ -96,7 +96,7 @@ void main() {
       controller.show(
         EasyDialog.positioned(
           content: Container(),
-          position: EasyDialogPosition.bottom,
+          position: .bottom,
           autoHideDuration: null,
         ),
       );
@@ -127,7 +127,7 @@ void main() {
       controller.show(
         EasyDialog.positioned(
           content: Container(),
-          position: EasyDialogPosition.bottom,
+          position: .bottom,
           autoHideDuration: null,
         ),
       );
@@ -139,7 +139,7 @@ void main() {
       await widgetTester.pumpAndSettle(const Duration(seconds: 3));
 
       controller.hideWhere<PositionedDialog>(
-        (element) => element.position == EasyDialogPosition.bottom,
+        (element) => element.position == .bottom,
       );
 
       await widgetTester.pumpAndSettle(const Duration(seconds: 3));
@@ -171,14 +171,14 @@ void main() {
       controller.show(topDialog);
       final bottomDialog = EasyDialog.positioned(
         content: Container(),
-        position: EasyDialogPosition.bottom,
+        position: .bottom,
         autoHideDuration: null,
       );
       controller.show(bottomDialog);
 
       final centerDialog = EasyDialog.positioned(
         content: Container(),
-        position: EasyDialogPosition.center,
+        position: .center,
         autoHideDuration: null,
       );
       controller.show(centerDialog);
@@ -188,9 +188,7 @@ void main() {
       expect(() => controller.get(topDialog.id), returnsNormally);
 
       controller.hideWhere<PositionedDialog>(
-        (element) =>
-            element.position == EasyDialogPosition.bottom ||
-            element.position == EasyDialogPosition.center,
+        (element) => element.position == .bottom || element.position == .center,
       );
 
       await widgetTester.pumpAndSettle(const Duration(seconds: 3));
@@ -292,9 +290,9 @@ void main() {
         EasyDialogAnimation<PositionedDialog>.fade().chained(
           EasyDialogAnimation.fade(),
         ),
-        EasyDialogDecoration.builder(
+        .builder(
           (context, dialog) =>
-              Padding(padding: EdgeInsets.all(10), child: dialog.content),
+              Padding(padding: .all(10), child: dialog.content),
         ),
         _TestDecoration(),
         child,
@@ -374,7 +372,7 @@ void main() {
       final dialog = EasyDialog.positioned(
         content: Container(),
         autoHideDuration: null,
-        decoration: EasyDialogDecoration.none(),
+        decoration: .none(),
       )..show();
 
       await widgetTester.pumpAndSettle(const Duration(seconds: 3));
@@ -401,7 +399,7 @@ void main() {
         final dialog = EasyDialog.positioned(
           content: Container(),
           autoHideDuration: null,
-          decoration: EasyDialogDecoration.builder(
+          decoration: .builder(
             onDispose: () => didDispose = true,
             onInit: () => didInit = true,
             onShow: () => didShow = true,
@@ -444,7 +442,7 @@ void main() {
               key: firsKey,
             ),
             autoHideDuration: null,
-            decoration: EasyDialogDecoration.none(),
+            decoration: .none(),
           ),
         );
 
@@ -462,7 +460,7 @@ void main() {
               key: secondKey,
             ),
             autoHideDuration: null,
-            decoration: EasyDialogDecoration.none(),
+            decoration: .none(),
           ),
         );
         await widgetTester.pumpAndSettle(const Duration(seconds: 3));
@@ -558,7 +556,7 @@ void main() {
       Duration? autoHideDuration,
       EasyDialogAnimationConfiguration animationConfiguration =
           PositionedDialog.defaultAnimationConfiguration,
-      EasyDialogDecoration decoration = const EasyDialogDecoration.none(),
+      EasyDialogDecoration decoration = const .none(),
     }) => EasyDialog.positioned(
       id: dialogId,
       content: Text(text),
@@ -823,7 +821,7 @@ void main() {
       void addState() => states.add(dialog.state);
       dialog = createDialog(
         'a',
-        decoration: EasyDialogDecoration.builder(
+        decoration: .builder(
           (_, dialog) => dialog.content,
           onInit: addState,
           onShow: addState,
@@ -860,7 +858,7 @@ void main() {
         createDialog(
           'a',
           dialogId: 'a',
-          decoration: EasyDialogDecoration.builder(
+          decoration: .builder(
             (_, dialog) => dialog.content,
             onHidden: () => log.add('onHidden: ${isShown()}'),
             onDispose: () => log.add('onDispose: ${isShown()}'),
@@ -883,7 +881,7 @@ void main() {
       show<int>(
         createDialog(
           'a',
-          decoration: EasyDialogDecoration.builder(
+          decoration: .builder(
             (_, dialog) => dialog.content,
             onDispose: () => show<int>(createDialog('c'), 'c', log),
           ),
@@ -908,17 +906,14 @@ void main() {
       show<int>(
         createDialog(
           'a',
-          decoration: EasyDialogDecoration.builder(
+          decoration: .builder(
             (_, dialog) => dialog.content,
             onDispose: () {
               // It has something to reverse, so the next one waits for it.
               show<int>(
                 createDialog(
                   'b',
-                  animationConfiguration:
-                      const EasyDialogAnimationConfiguration.bounded(
-                        startValue: 0.5,
-                      ),
+                  animationConfiguration: const .bounded(startValue: 0.5),
                 ),
                 'b',
                 log,
@@ -987,7 +982,7 @@ void main() {
           createDialog(
             'a',
             autoHideDuration: const Duration(seconds: 1),
-            decoration: EasyDialogDecoration.builder(
+            decoration: .builder(
               (_, dialog) => dialog.content,
               onShown: callback == 'onShown' ? fail : null,
               onHidden: callback == 'onHidden' ? fail : null,
@@ -1089,11 +1084,11 @@ void main() {
         VoidCallback? onDispose,
       }) => createDialog(
         text,
-        decoration: EasyDialogDecoration.builder(
+        decoration: .builder(
           (_, dialog) => dialog.content,
           onDispose: onDispose,
         ),
-        animationConfiguration: EasyDialogAnimationConfiguration.withController(
+        animationConfiguration: .withController(
           animationController,
           willForward: true,
           willReverse: true,
@@ -1220,12 +1215,11 @@ void main() {
               autoHideDuration: isAutoHidden
                   ? const Duration(seconds: 1)
                   : null,
-              animationConfiguration:
-                  EasyDialogAnimationConfiguration.withController(
-                    animationController,
-                    willForward: true,
-                    willReverse: true,
-                  ),
+              animationConfiguration: .withController(
+                animationController,
+                willForward: true,
+                willReverse: true,
+              ),
             ),
             'show',
             log,
@@ -1258,10 +1252,7 @@ void main() {
       show<int>(
         createDialog(
           'a',
-          animationConfiguration:
-              EasyDialogAnimationConfiguration.withController(
-                animationController,
-              ),
+          animationConfiguration: .withController(animationController),
         ),
         'show',
         log,
@@ -1290,10 +1281,7 @@ void main() {
           show<int>(
             createDialog(
               'a',
-              animationConfiguration:
-                  const EasyDialogAnimationConfiguration.bounded(
-                    startValue: 0.5,
-                  ),
+              animationConfiguration: const .bounded(startValue: 0.5),
               decoration: _CallbackDecoration((name) {
                 callbacks.add(name);
 
@@ -1333,11 +1321,10 @@ void main() {
         createDialog(
           'a',
           autoHideDuration: const Duration(seconds: 1),
-          animationConfiguration:
-              EasyDialogAnimationConfiguration.withController(
-                animationController,
-                willReverse: true,
-              ),
+          animationConfiguration: .withController(
+            animationController,
+            willReverse: true,
+          ),
           decoration: _CallbackDecoration((callback) {
             if (callback != 'call') {
               return;
@@ -1365,7 +1352,7 @@ void main() {
       show<int>(
         createDialog(
           'a',
-          decoration: EasyDialogDecoration.builder(
+          decoration: .builder(
             (_, dialog) => dialog.content,
             onInit: () {
               hide('hide', log);
@@ -1388,7 +1375,7 @@ void main() {
       late final EasyDialog dialog;
       dialog = createDialog(
         'a',
-        decoration: EasyDialogDecoration.builder(
+        decoration: .builder(
           (_, dialog) => dialog.content,
           onHidden: () => dialog.context.hideDialog(result: 5),
         ),

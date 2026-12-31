@@ -11,7 +11,7 @@ class const PositionedDialogManagerCustomizationScreen({super.key})
       appBar: AppBar(title: const Text('Positioned dialog customization')),
       body: Center(
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisAlignment: .center,
           children: [
             ElevatedButton(onPressed: _show, child: const Text('show')),
           ],
@@ -21,10 +21,10 @@ class const PositionedDialogManagerCustomizationScreen({super.key})
   }
 
   void _show() => EasyDialog.positioned(
-    animationConfiguration: const EasyDialogAnimationConfiguration.bounded(
+    animationConfiguration: const .bounded(
       duration: Duration(milliseconds: 400),
     ),
-    position: EasyDialogPosition.bottom,
+    position: .bottom,
     decoration: const _CustomPositionedShell()
         .chained(_CustomPositionedAnimation())
         .chained(_CustomPositionedDismiss(onDismissed: () => 6)),
@@ -68,7 +68,7 @@ final class _CustomPositionedAnimation
             ),
           ),
           Align(
-            alignment: Alignment.bottomCenter,
+            alignment: .bottomCenter,
             child: SlideTransition(position: offset, child: dialog.content),
           ),
         ],

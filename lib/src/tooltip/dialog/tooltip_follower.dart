@@ -46,7 +46,7 @@ class _TooltipFollowerState extends State<_TooltipFollower> {
       dialog: dialog,
       overlay: _overlay,
       margin:
-          (MediaQuery.maybePaddingOf(context) ?? EdgeInsets.zero) +
+          (MediaQuery.maybePaddingOf(context) ?? .zero) +
           TooltipDialog.screenMargin,
       shift: _shift,
       onLayout: _updateAfterFrame,
@@ -100,9 +100,7 @@ class _TooltipFollowerState extends State<_TooltipFollower> {
   void _hide() {
     final dialog = _TooltipScope.of(context);
     final isHiding = switch (dialog.state) {
-      EasyDialogLifecycleState.hiding ||
-      EasyDialogLifecycleState.hidden ||
-      EasyDialogLifecycleState.disposed => true,
+      .hiding || .hidden || .disposed => true,
       _ => false,
     };
 
@@ -204,7 +202,7 @@ class const TooltipPlacement({
 
 class const _ZeroShift() implements ValueListenable<Offset> {
   @override
-  Offset get value => Offset.zero;
+  Offset get value => .zero;
 
   @override
   void addListener(VoidCallback listener) {}

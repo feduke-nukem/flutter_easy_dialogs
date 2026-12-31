@@ -11,17 +11,14 @@ const _error = 'failed';
 
 EasyDialog _dialog(
   String text, {
-  EasyDialogDecoration decoration = const EasyDialogDecoration.none(),
+  EasyDialogDecoration decoration = const .none(),
 }) =>
     Text(text)
         .positioned(id: _id, autoHideDuration: null, decoration: decoration);
 
 EasyDialog _failingDialog({required VoidCallback onInit}) => _dialog(
   'failing',
-  decoration: EasyDialogDecoration.builder(
-    (_, dialog) => dialog.content,
-    onInit: onInit,
-  ),
+  decoration: .builder((_, dialog) => dialog.content, onInit: onInit),
 );
 
 bool _isVisible(String text) => find.text(text).evaluate().isNotEmpty;
@@ -408,7 +405,7 @@ void main() {
       final log = <String>[];
       final dialog = _dialog(
         'dialog',
-        decoration: EasyDialogDecoration.builder(
+        decoration: .builder(
           (_, dialog) => dialog.content,
           onInit: () => log.add('init'),
           onShow: () => log.add('show'),
@@ -459,7 +456,7 @@ void main() {
       addTearDown(controller.dispose);
       final dialog = const Text('dialog').positioned(
         autoHideDuration: null,
-        animationConfiguration: EasyDialogAnimationConfiguration.withController(
+        animationConfiguration: .withController(
           controller,
           willForward: true,
           willReverse: true,
@@ -524,7 +521,7 @@ void main() {
       final errors = <Object>[];
       late final EasyDialog dialog;
       dialog = _dialog('dialog').decorate(
-        EasyDialogDecoration.builder(
+        .builder(
           (_, dialog) => dialog.content,
           onInit: () => log.add('init'),
           onDispose: () {

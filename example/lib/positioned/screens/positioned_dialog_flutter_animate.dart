@@ -25,12 +25,11 @@ class _PositionedDialogFlutterAnimateState
             late final EasyDialogHandle<void> handle;
             handle = FlutterEasyDialogs.show(
               EasyDialog.positioned(
-                animationConfiguration:
-                    EasyDialogAnimationConfiguration.withController(
-                      _controller,
-                      willReverse: true,
-                    ),
-                decoration: EasyDialogDecoration.builder(
+                animationConfiguration: .withController(
+                  _controller,
+                  willReverse: true,
+                ),
+                decoration: .builder(
                   (context, dialog) => dialog.content
                       .animate(controller: _controller)
                       .scale(curve: Curves.fastOutSlowIn)
@@ -44,8 +43,8 @@ class _PositionedDialogFlutterAnimateState
                   width: double.infinity,
                   height: 200.0,
                   child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    mainAxisSize: MainAxisSize.min,
+                    mainAxisAlignment: .center,
+                    mainAxisSize: .min,
                     children: [
                       const Text('Hello World'),
                       ElevatedButton(

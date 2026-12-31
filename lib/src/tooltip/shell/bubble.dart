@@ -8,18 +8,13 @@ final class const _Bubble({
   final Color? backgroundColor,
 
   /// Padding.
-  final EdgeInsets padding = const EdgeInsets.symmetric(
-    horizontal: 12.0,
-    vertical: 8.0,
-  ),
+  final EdgeInsets padding = const .symmetric(horizontal: 12.0, vertical: 8.0),
 
   /// Border radius.
-  final BorderRadius borderRadius = const BorderRadius.all(
-    Radius.circular(8.0),
-  ),
+  final BorderRadius borderRadius = const .all(.circular(8.0)),
 
   /// Border.
-  final BorderSide side = BorderSide.none,
+  final BorderSide side = .none,
 
   /// Distance from the bubble to the arrow tip.
   final double arrowLength = 8.0,
@@ -52,8 +47,8 @@ final class const _Bubble({
           arrowAlignment: TooltipBubbleBorder.arrowAlignmentOf(alignment),
           // Keep pointing at the target when the bubble is shifted.
           arrowOffset: switch (arrowSide) {
-            AxisDirection.up || AxisDirection.down => -shift.value.dx,
-            AxisDirection.left || AxisDirection.right => -shift.value.dy,
+            .up || .down => -shift.value.dx,
+            .left || .right => -shift.value.dy,
             null => 0.0,
           },
           arrowLength: arrowLength,
@@ -129,20 +124,20 @@ class const TooltipBubbleBorder({
   final double arrowBaseWidth = 16.0,
 
   /// Border radius.
-  final BorderRadius borderRadius = BorderRadius.zero,
+  final BorderRadius borderRadius = .zero,
 
   /// Border.
-  final BorderSide side = BorderSide.none,
+  final BorderSide side = .none,
 }) extends ShapeBorder {
   /// Creates an instance of [TooltipBubbleBorder].
   this;
 
   /// The bubble side facing the target for the [TooltipDialog.alignment].
   static AxisDirection? arrowSideOf(Alignment alignment) {
-    if (alignment.y < 0) return AxisDirection.down;
-    if (alignment.y > 0) return AxisDirection.up;
-    if (alignment.x < 0) return AxisDirection.right;
-    if (alignment.x > 0) return AxisDirection.left;
+    if (alignment.y < 0) return .down;
+    if (alignment.y > 0) return .up;
+    if (alignment.x < 0) return .right;
+    if (alignment.x > 0) return .left;
 
     return null;
   }
@@ -155,10 +150,10 @@ class const TooltipBubbleBorder({
   @override
   EdgeInsetsGeometry get dimensions {
     return switch (arrowSide) {
-      AxisDirection.up => EdgeInsets.only(top: arrowLength),
-      AxisDirection.down => EdgeInsets.only(bottom: arrowLength),
-      AxisDirection.left => EdgeInsets.only(left: arrowLength),
-      AxisDirection.right => EdgeInsets.only(right: arrowLength),
+      .up => EdgeInsets.only(top: arrowLength),
+      .down => EdgeInsets.only(bottom: arrowLength),
+      .left => EdgeInsets.only(left: arrowLength),
+      .right => EdgeInsets.only(right: arrowLength),
       null => EdgeInsets.zero,
     }.add(EdgeInsets.all(side.width));
   }
@@ -170,25 +165,25 @@ class const TooltipBubbleBorder({
   @override
   Path getOuterPath(Rect rect, {TextDirection? textDirection}) {
     final body = switch (arrowSide) {
-      AxisDirection.up => Rect.fromLTRB(
+      .up => Rect.fromLTRB(
         rect.left,
         rect.top + arrowLength,
         rect.right,
         rect.bottom,
       ),
-      AxisDirection.down => Rect.fromLTRB(
+      .down => Rect.fromLTRB(
         rect.left,
         rect.top,
         rect.right,
         rect.bottom - arrowLength,
       ),
-      AxisDirection.left => Rect.fromLTRB(
+      .left => Rect.fromLTRB(
         rect.left + arrowLength,
         rect.top,
         rect.right,
         rect.bottom,
       ),
-      AxisDirection.right => Rect.fromLTRB(
+      .right => Rect.fromLTRB(
         rect.left,
         rect.top,
         rect.right - arrowLength,
@@ -200,12 +195,11 @@ class const TooltipBubbleBorder({
 
     if (arrowSide == null) return bubble;
 
-    return Path.combine(PathOperation.union, bubble, _arrow(body));
+    return .combine(.union, bubble, _arrow(body));
   }
 
   Path _arrow(Rect body) {
-    final vertical =
-        arrowSide == AxisDirection.up || arrowSide == AxisDirection.down;
+    final vertical = arrowSide == .up || arrowSide == .down;
     final halfBase = arrowBaseWidth / 2;
     // Keep the arrow off the rounded corners.
     final inset =
@@ -224,22 +218,22 @@ class const TooltipBubbleBorder({
         : (aligned + arrowOffset).clamp(min, max);
 
     final points = switch (arrowSide!) {
-      AxisDirection.up => [
+      .up => [
         Offset(center - halfBase, body.top),
         Offset(center, body.top - arrowLength),
         Offset(center + halfBase, body.top),
       ],
-      AxisDirection.down => [
+      .down => [
         Offset(center - halfBase, body.bottom),
         Offset(center, body.bottom + arrowLength),
         Offset(center + halfBase, body.bottom),
       ],
-      AxisDirection.left => [
+      .left => [
         Offset(body.left, center - halfBase),
         Offset(body.left - arrowLength, center),
         Offset(body.left, center + halfBase),
       ],
-      AxisDirection.right => [
+      .right => [
         Offset(body.right, center - halfBase),
         Offset(body.right + arrowLength, center),
         Offset(body.right, center + halfBase),
@@ -251,7 +245,7 @@ class const TooltipBubbleBorder({
 
   @override
   void paint(Canvas canvas, Rect rect, {TextDirection? textDirection}) {
-    if (side.style == BorderStyle.none || side.width == 0.0) return;
+    if (side.style == .none || side.width == 0.0) return;
 
     canvas.drawPath(getOuterPath(rect.deflate(side.width / 2)), side.toPaint());
   }

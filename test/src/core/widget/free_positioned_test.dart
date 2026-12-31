@@ -18,12 +18,12 @@ void main() {
     expect(find.byKey(key), findsOneWidget);
 
     final box = key.currentContext!.findRenderObject() as RenderBox;
-    final positionBeforeDrag = box.localToGlobal(Offset.zero);
+    final positionBeforeDrag = box.localToGlobal(.zero);
 
     await widgetTester.drag(find.byKey(key), const Offset(10, 10));
     await widgetTester.pumpAndSettle();
 
-    final positionAfterDrag = box.localToGlobal(Offset.zero);
+    final positionAfterDrag = box.localToGlobal(.zero);
 
     expect(positionBeforeDrag, isNot(equals(positionAfterDrag)));
   });

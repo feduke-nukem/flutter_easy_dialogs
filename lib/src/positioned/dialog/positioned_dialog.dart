@@ -52,9 +52,9 @@ final class PositionedDialog({
 
 /// Enum that represents the position of the dialog.
 enum EasyDialogPosition(final AlignmentGeometry alignment) {
-  top(Alignment.topCenter),
-  bottom(Alignment.bottomCenter),
-  center(Alignment.center),
+  top(.topCenter),
+  bottom(.bottomCenter),
+  center(.center),
 }
 
 class const _PositionedDialogScope({

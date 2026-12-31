@@ -12,7 +12,7 @@ class const HomeTemplate({
       body: Center(
         child: SingleChildScrollView(
           child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisAlignment: .center,
             children: destinations.entries
                 .map(
                   (e) => ElevatedButton(

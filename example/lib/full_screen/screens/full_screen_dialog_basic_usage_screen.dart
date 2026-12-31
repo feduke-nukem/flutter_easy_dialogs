@@ -24,19 +24,15 @@ final _foregroundAnimations = <String, EasyDialogDecoration<FullScreenDialog>>{
   _foregroundBounce: const EasyDialogAnimation.bounce(),
   _foregroundFade: const EasyDialogAnimation.fade(),
   _foregroundExpansion: const EasyDialogAnimation<FullScreenDialog>.expansion()
-      .chained(
-        EasyDialogDecoration.builder(
-          (context, dialog) => Center(child: dialog.content),
-        ),
-      ),
+      .chained(.builder((context, dialog) => Center(child: dialog.content))),
 };
 
 final _backgroundAnimations = <String, EasyDialogAnimation<FullScreenDialog>>{
-  _backgroundBlur: EasyDialogAnimation.blurBackground(
+  _backgroundBlur: .blurBackground(
     amount: 10.0,
     backgroundColor: Colors.black.withValues(alpha: 0.5),
   ),
-  _backgroundFade: EasyDialogAnimation.fadeBackground(
+  _backgroundFade: .fadeBackground(
     backgroundColor: Colors.black.withValues(alpha: 0.5),
   ),
 };
@@ -68,9 +64,7 @@ class _FullScreenDialogManagerBasicUsageScreenState
       )
       .toList();
   late final _dismissibles = <String, EasyDialogDismiss<FullScreenDialog>>{
-    _dismissibleFullScreenTap: EasyDialogDismiss.tap(
-      onDismissed: () => _count++,
-    ),
+    _dismissibleFullScreenTap: .tap(onDismissed: () => _count++),
   };
   late final _dismissibleDropDownItems = _dismissibles.entries
       .map(
@@ -91,13 +85,13 @@ class _FullScreenDialogManagerBasicUsageScreenState
       appBar: AppBar(title: const Text('Basic usage example')),
       body: Center(
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisAlignment: .center,
           children: [
             Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              mainAxisAlignment: .spaceEvenly,
               children: [
                 Column(
-                  mainAxisSize: MainAxisSize.min,
+                  mainAxisSize: .min,
                   children: [
                     const Text('Content animation type'),
                     DropdownButton<EasyDialogDecoration<FullScreenDialog>>(
@@ -109,7 +103,7 @@ class _FullScreenDialogManagerBasicUsageScreenState
                   ],
                 ),
                 Column(
-                  mainAxisSize: MainAxisSize.min,
+                  mainAxisSize: .min,
                   children: [
                     const Text('Background animation type'),
                     DropdownButton<EasyDialogAnimation<FullScreenDialog>>(
@@ -123,7 +117,7 @@ class _FullScreenDialogManagerBasicUsageScreenState
               ],
             ),
             Column(
-              mainAxisSize: MainAxisSize.min,
+              mainAxisSize: .min,
               children: [
                 const Text('Dismissible type'),
                 DropdownButton<EasyDialogDismiss<FullScreenDialog>>(

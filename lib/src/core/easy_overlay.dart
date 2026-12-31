@@ -101,8 +101,7 @@ abstract base class EasyOverlayEntry({required super.builder})
 
   @override
   void markNeedsBuild() {
-    if (SchedulerBinding.instance.schedulerPhase ==
-        SchedulerPhase.persistentCallbacks) {
+    if (SchedulerBinding.instance.schedulerPhase == .persistentCallbacks) {
       SchedulerBinding.instance.addPostFrameCallback((_) {
         super.markNeedsBuild();
       });

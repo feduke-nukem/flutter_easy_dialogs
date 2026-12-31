@@ -35,10 +35,7 @@ class _FreePositionedState extends State<FreePositioned> {
           top: _offset.dy,
           right: -_offset.dx,
           bottom: -_offset.dy,
-          child: Align(
-            alignment: alignment ?? Alignment.topLeft,
-            child: result,
-          ),
+          child: Align(alignment: alignment ?? .topLeft, child: result),
         ),
       ],
     );
@@ -48,7 +45,7 @@ class _FreePositionedState extends State<FreePositioned> {
     final renderBox = context.findRenderObject() as RenderBox?;
     if (renderBox == null) return;
 
-    _globalOffset = renderBox.localToGlobal(Offset.zero);
+    _globalOffset = renderBox.localToGlobal(.zero);
   }
 
   void _onPanUpdate(DragUpdateDetails details, BuildContext context) {

@@ -95,7 +95,7 @@ final class const _Expansion<D extends EasyDialog>({
           // Expands from the side attached to the target.
           alignment: dialog is TooltipDialog
               ? dialog.followerAnchorOf(context)
-              : Alignment.center,
+              : .center,
           // Keep the content width instead of taking all available space.
           widthFactor: 1.0,
           heightFactor: TooltipPlacement.isMeasuring(context)
@@ -224,11 +224,8 @@ final class const _SlideHorizontal<D extends EasyDialog>({
   @override
   Widget call(D dialog) {
     final tween = Tween<Offset>(
-      begin: Offset(
-        direction == HorizontalSlideDirection.rightToLeft ? 1.0 : -1.0,
-        0.0,
-      ),
-      end: Offset.zero,
+      begin: Offset(direction == .rightToLeft ? 1.0 : -1.0, 0.0),
+      end: .zero,
     );
 
     return SlideTransition(
@@ -249,10 +246,10 @@ final class const _SlideVertical<D extends EasyDialog>({
   @override
   Widget call(D dialog) {
     final tween = Tween<Offset>(
-      begin: direction == VerticalSlideDirection.down
+      begin: direction == .down
           ? const Offset(0.0, -1.0)
           : const Offset(0.0, 1.0),
-      end: Offset.zero,
+      end: .zero,
     );
 
     return SlideTransition(

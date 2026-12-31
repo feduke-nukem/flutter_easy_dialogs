@@ -44,7 +44,7 @@ void main() {
     FlutterEasyDialogs.show(
       EasyDialog.positioned(
         content: Container(),
-        position: EasyDialogPosition.bottom,
+        position: .bottom,
         autoHideDuration: null,
       ),
     );
@@ -81,7 +81,7 @@ void main() {
     FlutterEasyDialogs.show(
       EasyDialog.positioned(
         content: Container(),
-        position: EasyDialogPosition.bottom,
+        position: .bottom,
         autoHideDuration: null,
       ),
     );
@@ -115,7 +115,7 @@ void main() {
     FlutterEasyDialogs.show(
       EasyDialog.positioned(
         content: Container(),
-        position: EasyDialogPosition.bottom,
+        position: .bottom,
         autoHideDuration: null,
       ),
     );
@@ -127,7 +127,7 @@ void main() {
     await widgetTester.pumpAndSettle(const Duration(seconds: 3));
 
     FlutterEasyDialogs.hideWhere<PositionedDialog>(
-      (element) => element.position == EasyDialogPosition.bottom,
+      (element) => element.position == .bottom,
     );
 
     await widgetTester.pumpAndSettle(const Duration(seconds: 3));

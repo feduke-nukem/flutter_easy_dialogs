@@ -255,7 +255,7 @@ class _Scenario(final WidgetTester tester, int seed) {
 
   EasyDialogAnimationConfiguration createConfiguration(Object id) {
     if (chance(30)) {
-      return EasyDialogAnimationConfiguration.withController(
+      return .withController(
         createReused(id),
         willForward: true,
         willReverse: true,
@@ -268,7 +268,7 @@ class _Scenario(final WidgetTester tester, int seed) {
     final lowerBound = pick([-1.0, 0.0, 0.0]);
 
     if (chance(75)) {
-      return EasyDialogAnimationConfiguration.bounded(
+      return .bounded(
         duration: duration,
         reverseDuration: reverseDuration,
         lowerBound: lowerBound,
@@ -279,7 +279,7 @@ class _Scenario(final WidgetTester tester, int seed) {
     final willDispose = chance(50);
     final external = createExternal(willDispose: willDispose);
 
-    return EasyDialogAnimationConfiguration.withController(
+    return .withController(
       external,
       willForward: chance(80),
       willReverse: true,

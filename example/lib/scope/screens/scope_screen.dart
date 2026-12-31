@@ -15,7 +15,7 @@ class const _ScopePage() extends StatelessWidget {
       appBar: AppBar(title: const Text('Dialogs of a page')),
       body: Center(
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisAlignment: .center,
           children: [
             ElevatedButton(
               onPressed: () =>
@@ -44,23 +44,24 @@ class const _ScopePage() extends StatelessWidget {
     );
   }
 
-  EasyDialog _banner(String text) => Text(text)
-      .positioned(position: EasyDialogPosition.bottom, autoHideDuration: null)
-      .decorate(
-        PositionedShell.banner(
-          backgroundColor: Colors.amber.shade200,
-          padding: const EdgeInsets.all(20.0),
-        ),
-      )
-      .slideVertical()
-      .tap();
+  EasyDialog _banner(String text) =>
+      Text(text)
+          .positioned(position: .bottom, autoHideDuration: null)
+          .decorate(
+            PositionedShell.banner(
+              backgroundColor: Colors.amber.shade200,
+              padding: const .all(20.0),
+            ),
+          )
+          .slideVertical()
+          .tap();
 
   EasyDialog _modal() =>
       const Text('Close with the back button')
           .fullScreen(androidWillPop: () => true)
           .decorate(
             const FullScreenShell.modalBanner(
-              padding: EdgeInsets.all(20.0),
+              padding: .all(20.0),
               boxDecoration: BoxDecoration(color: Colors.white),
             ),
           )

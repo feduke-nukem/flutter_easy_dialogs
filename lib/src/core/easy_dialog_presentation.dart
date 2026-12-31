@@ -87,14 +87,14 @@ class _Presentation<T extends Object?>({
 
   void _onStatus(AnimationStatus status) {
     switch (status) {
-      case AnimationStatus.forward:
+      case .forward:
         dialog.onShow();
-      case AnimationStatus.completed:
+      case .completed:
         _startAutoHide();
         dialog.onShown();
-      case AnimationStatus.reverse:
+      case .reverse:
         dialog.onHide();
-      case AnimationStatus.dismissed:
+      case .dismissed:
         remove();
     }
   }

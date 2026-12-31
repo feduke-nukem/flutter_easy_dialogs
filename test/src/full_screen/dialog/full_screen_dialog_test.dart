@@ -9,8 +9,8 @@ final _content = Container(
   height: 200,
   width: 200,
   color: Colors.blue,
-  alignment: Alignment.center,
-  child: const Text('Full screen dialog', textAlign: TextAlign.center),
+  alignment: .center,
+  child: const Text('Full screen dialog', textAlign: .center),
 );
 
 void main() {
@@ -71,7 +71,7 @@ void main() {
       content: const SizedBox.shrink(),
       id: id,
       androidWillPop: () => false,
-      animationConfiguration: EasyDialogAnimationConfiguration.bounded(
+      animationConfiguration: .bounded(
         startValue: 0.0,
         lowerBound: 0.0,
         upperBound: 1.0,

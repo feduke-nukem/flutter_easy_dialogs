@@ -123,7 +123,7 @@ class AndroidBackHandler({
   // Android forgets it with the activity.
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state != AppLifecycleState.resumed || !_isBackTaken) {
+    if (state != .resumed || !_isBackTaken) {
       return;
     }
 

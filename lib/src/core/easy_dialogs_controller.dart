@@ -82,15 +82,15 @@ class EasyDialogsController([
   EasyDialogHandle<T> _show<T extends Object?>(EasyDialog dialog) {
     // It is still being removed if it is shown from its own `dispose`.
     final isHidden =
-        dialog.state == EasyDialogLifecycleState.disposed &&
+        dialog.state == .disposed &&
         !_presentations.any((other) => other.dialog == dialog);
 
     if (isHidden) {
-      dialog._state = EasyDialogLifecycleState.created;
+      dialog._state = .created;
     }
 
     assert(
-      dialog.state == EasyDialogLifecycleState.created,
+      dialog.state == .created,
       'The dialog is still shown, wait until it is hidden or create another one',
     );
 
@@ -301,11 +301,11 @@ abstract base class EasyDialog({
   final Duration? autoHideDuration,
 
   /// {@macro easy_dialog_decoration}
-  var EasyDialogDecoration _decoration = const EasyDialogDecoration.none(),
+  var EasyDialogDecoration _decoration = const .none(),
 
   /// {@macro easy_dialog_animation_configuration}
   final EasyDialogAnimationConfiguration animationConfiguration =
-      const EasyDialogAnimationConfiguration.bounded(),
+      const .bounded(),
 }) with EasyDialogLifecycle {
   var _state = EasyDialogLifecycleState.created;
 
@@ -386,8 +386,8 @@ abstract base class EasyDialog({
   @mustCallSuper
   @protected
   void init() {
-    assert(_state == EasyDialogLifecycleState.created);
-    _state = EasyDialogLifecycleState.initialized;
+    assert(_state == .created);
+    _state = .initialized;
     decoration.init();
   }
 
@@ -395,8 +395,8 @@ abstract base class EasyDialog({
   @mustCallSuper
   @protected
   void onShow() {
-    assert(_state == EasyDialogLifecycleState.initialized);
-    _state = EasyDialogLifecycleState.showing;
+    assert(_state == .initialized);
+    _state = .showing;
     decoration.onShow();
   }
 
@@ -404,7 +404,7 @@ abstract base class EasyDialog({
   @mustCallSuper
   @protected
   void onShown() {
-    _state = EasyDialogLifecycleState.shown;
+    _state = .shown;
     decoration.onShown();
   }
 
@@ -412,7 +412,7 @@ abstract base class EasyDialog({
   @mustCallSuper
   @protected
   void onHide() {
-    _state = EasyDialogLifecycleState.hiding;
+    _state = .hiding;
     decoration.onHide();
   }
 
@@ -420,7 +420,7 @@ abstract base class EasyDialog({
   @mustCallSuper
   @protected
   void onHidden() {
-    _state = EasyDialogLifecycleState.hidden;
+    _state = .hidden;
     decoration.onHidden();
   }
 
@@ -428,7 +428,7 @@ abstract base class EasyDialog({
   @mustCallSuper
   @protected
   void dispose() {
-    _state = EasyDialogLifecycleState.disposed;
+    _state = .disposed;
     decoration.dispose();
   }
 
@@ -604,7 +604,7 @@ extension EasyDialogsX on EasyDialog {
   EasyDialog decorate(EasyDialogDecoration decoration) =>
       _copyWith(decoration: this.decoration.chained(decoration))
         .._context = null
-        .._state = EasyDialogLifecycleState.created;
+        .._state = .created;
 
   /// {@macro easy_dialog_animation.fade}
   EasyDialog fade({Curve curve = EasyDialogAnimation.defaultCurve}) =>
@@ -766,8 +766,7 @@ extension EasyDialogsX on EasyDialog {
   }
 
   /// {@macro easy_dialog_decoration.avoidKeyboard}
-  EasyDialog avoidKeyboard() =>
-      decorate(const EasyDialogDecoration.avoidKeyboard());
+  EasyDialog avoidKeyboard() => decorate(const .avoidKeyboard());
 }
 
 /// {@category Getting started}
@@ -778,7 +777,7 @@ extension EasyDialogWidgetX on Widget {
     EasyDialogAnimationConfiguration animationConfiguration =
         PositionedDialog.defaultAnimationConfiguration,
     Duration? autoHideDuration = PositionedDialog.defaultAutoHideDuration,
-    EasyDialogDecoration decoration = const EasyDialogDecoration.none(),
+    EasyDialogDecoration decoration = const .none(),
     Object? id,
   }) {
     return PositionedDialog(
@@ -794,11 +793,11 @@ extension EasyDialogWidgetX on Widget {
   TooltipDialog tooltip({
     required Object targetId,
     Alignment alignment = TooltipDialog.defaultAlignment,
-    Offset offset = Offset.zero,
+    Offset offset = .zero,
     EasyDialogAnimationConfiguration animationConfiguration =
         TooltipDialog.defaultAnimationConfiguration,
     Duration? autoHideDuration,
-    EasyDialogDecoration decoration = const EasyDialogDecoration.none(),
+    EasyDialogDecoration decoration = const .none(),
     Object? id,
   }) {
     return TooltipDialog(
@@ -818,7 +817,7 @@ extension EasyDialogWidgetX on Widget {
         FullScreenDialog.defaultAnimationConfiguration,
     Duration? autoHideDuration,
     FullScreenWillPopCallback? androidWillPop,
-    EasyDialogDecoration decoration = const EasyDialogDecoration.none(),
+    EasyDialogDecoration decoration = const .none(),
     Object id = FullScreenDialog.defaultId,
   }) {
     return FullScreenDialog(

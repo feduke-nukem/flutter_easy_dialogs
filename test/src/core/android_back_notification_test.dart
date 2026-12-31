@@ -35,8 +35,8 @@ void main() {
     await widgetTester.pumpAndSettle();
   }
 
-  void resume(WidgetTester widgetTester) => widgetTester.binding
-      .handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+  void resume(WidgetTester widgetTester) =>
+      widgetTester.binding.handleAppLifecycleStateChanged(.resumed);
 
   Future<void> openPage(WidgetTester widgetTester) async {
     Navigator.of(root)
@@ -143,8 +143,8 @@ void main() {
     await hide(widgetTester);
     sent.clear();
     widgetTester.binding
-      ..handleAppLifecycleStateChanged(AppLifecycleState.paused)
-      ..handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      ..handleAppLifecycleStateChanged(.paused)
+      ..handleAppLifecycleStateChanged(.resumed);
     await widgetTester.idle();
     expect(sent, isEmpty);
   });

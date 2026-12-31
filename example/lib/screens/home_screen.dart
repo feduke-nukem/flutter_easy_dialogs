@@ -11,7 +11,7 @@ class const HomeScreen({super.key}) extends StatelessWidget {
       appBar: AppBar(title: const Text('Easy Dialogs Example')),
       body: Center(
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisAlignment: .center,
           children: [
             ElevatedButton(
               onPressed: () =>

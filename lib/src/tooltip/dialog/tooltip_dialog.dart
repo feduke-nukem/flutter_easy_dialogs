@@ -41,7 +41,7 @@ final class TooltipDialog({
   /// Additional offset applied to the tooltip.
   ///
   /// It is mirrored vertically if the tooltip is shown on the opposite side.
-  final Offset offset = Offset.zero,
+  final Offset offset = .zero,
   super.decoration,
   super.animationConfiguration = defaultAnimationConfiguration,
   super.autoHideDuration,

@@ -115,10 +115,7 @@ void main() {
               color: Colors.red,
               child: SizedBox.square(dimension: 50.0),
             )
-            .positioned(
-              position: EasyDialogPosition.center,
-              autoHideDuration: null,
-            )
+            .positioned(position: .center, autoHideDuration: null)
             .tapOutside(onDismissed: () => 1, willDismiss: willDismiss),
       );
       await widgetTester.pumpAndSettle();
@@ -138,7 +135,7 @@ void main() {
     testWidgets('tap outside - dismissed with result', (widgetTester) async {
       final result = await show(widgetTester);
 
-      await widgetTester.tapAt(Offset.zero);
+      await widgetTester.tapAt(.zero);
       await widgetTester.pumpAndSettle();
 
       expect(find.byKey(dialogKey), findsNothing);
@@ -148,7 +145,7 @@ void main() {
     testWidgets('drag outside - not dismissed', (widgetTester) async {
       await show(widgetTester);
 
-      await widgetTester.dragFrom(Offset.zero, const Offset(0.0, 100.0));
+      await widgetTester.dragFrom(.zero, const Offset(0.0, 100.0));
       await widgetTester.pumpAndSettle();
 
       expect(find.byKey(dialogKey), findsOneWidget);
@@ -159,7 +156,7 @@ void main() {
     ) async {
       await show(widgetTester, willDismiss: () => false);
 
-      await widgetTester.tapAt(Offset.zero);
+      await widgetTester.tapAt(.zero);
       await widgetTester.pumpAndSettle();
 
       expect(find.byKey(dialogKey), findsOneWidget);
@@ -210,9 +207,7 @@ void main() {
         easyOverlayState.controller.show(
           EasyDialog.positioned(
             autoHideDuration: null,
-            decoration: EasyDialogDismiss.swipe(
-              direction: DismissDirection.vertical,
-            ),
+            decoration: EasyDialogDismiss.swipe(direction: .vertical),
             content: Text(
               'BANNER',
               key: dialogKey,
@@ -423,13 +418,8 @@ void main() {
         await widgetTester.pumpWidget(app());
         easyOverlayState.controller.show(
           isParent
-              ? dialog
-                    .tap(willDismiss: ask)
-                    .swipe(direction: DismissDirection.horizontal)
-              : dialog.swipe(
-                  direction: DismissDirection.horizontal,
-                  willDismiss: ask,
-                ),
+              ? dialog.tap(willDismiss: ask).swipe(direction: .horizontal)
+              : dialog.swipe(direction: .horizontal, willDismiss: ask),
         );
         await widgetTester.pumpAndSettle();
         places.add(widgetTester.getRect(find.byKey(dialogKey)));
@@ -455,7 +445,7 @@ void main() {
     var isResizing = false;
     await widgetTester.pumpWidget(app());
     final dialog = _positioned.swipe(
-      direction: DismissDirection.horizontal,
+      direction: .horizontal,
       resizeDuration: const Duration(milliseconds: 300),
       onResize: () => isResizing = true,
       onDismissed: () => log.add('dismissed'),
@@ -549,7 +539,7 @@ typedef _DismissWay = ({
 });
 
 final _positioned = _content.positioned(
-  position: EasyDialogPosition.center,
+  position: .center,
   autoHideDuration: null,
 );
 
@@ -574,7 +564,7 @@ final _ways = <_DismissWay>[
       willDismiss: willDismiss,
       onDismissed: onDismissed,
     ),
-    dismiss: (widgetTester) => widgetTester.tapAt(Offset.zero),
+    dismiss: (widgetTester) => widgetTester.tapAt(.zero),
   ),
   (
     name: 'swipe',

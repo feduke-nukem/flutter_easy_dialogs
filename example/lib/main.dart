@@ -12,7 +12,7 @@ class const MyApp({super.key}) extends StatelessWidget {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
+        colorScheme: .fromSeed(seedColor: Colors.deepPurple),
         useMaterial3: true,
       ),
       title: 'Easy Dialogs demo',

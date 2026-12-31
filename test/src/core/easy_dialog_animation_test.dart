@@ -68,14 +68,13 @@ void main() {
     Future<void> show(
       WidgetTester widgetTester,
       EasyDialogAnimation animation, {
-      EasyDialogAnimationConfiguration configuration =
-          const EasyDialogAnimationConfiguration.bounded(),
+      EasyDialogAnimationConfiguration configuration = const .bounded(),
     }) async {
       await widgetTester.pumpWidget(app());
       easyOverlayState.controller.show(
         _content.positioned(
           id: 'dialog',
-          position: EasyDialogPosition.center,
+          position: .center,
           autoHideDuration: null,
           animationConfiguration: configuration,
           decoration: animation,
@@ -115,9 +114,7 @@ void main() {
         await show(
           widgetTester,
           create(Curves.ease),
-          configuration: EasyDialogAnimationConfiguration.withController(
-            controller,
-          ),
+          configuration: .withController(controller),
         );
 
         controller.animateWith(_spring);
@@ -157,7 +154,7 @@ void main() {
     const fade = EasyDialogAnimation.fade();
     final cases = <String, (EasyDialogAnimation, double)>{
       'curve': (
-        const EasyDialogAnimation.fade(curve: Curves.easeInExpo),
+        const .fade(curve: Curves.easeInExpo),
         Curves.easeInExpo.transform(0.25),
       ),
       'interval': (fade.interval(0.0, 0.5), 0.5),
@@ -180,10 +177,9 @@ void main() {
         easyOverlayState.controller.show(
           _content.positioned(
             autoHideDuration: null,
-            animationConfiguration:
-                const EasyDialogAnimationConfiguration.bounded(
-                  duration: Duration(milliseconds: 100),
-                ),
+            animationConfiguration: const .bounded(
+              duration: Duration(milliseconds: 100),
+            ),
             decoration: animation,
           ),
         );
@@ -247,7 +243,7 @@ void main() {
 
     final dialog = _content.positioned(
       autoHideDuration: null,
-      animationConfiguration: EasyDialogAnimationConfiguration.withController(
+      animationConfiguration: .withController(
         controller,
         willForward: true,
         willReverse: true,
@@ -319,14 +315,13 @@ Object? _valueOf(Widget widget) => switch (widget) {
 const _content = SizedBox.square(key: dialogKey, dimension: 50.0);
 
 final _curved = <String, EasyDialogAnimation Function(Curve curve)>{
-  'fade': (curve) => EasyDialogAnimation.fade(curve: curve),
-  'expansion': (curve) => EasyDialogAnimation.expansion(curve: curve),
-  'bounce': (curve) => EasyDialogAnimation.bounce(curve: curve),
-  'slideHorizontal': (curve) =>
-      EasyDialogAnimation.slideHorizontal(curve: curve),
-  'slideVertical': (curve) => EasyDialogAnimation.slideVertical(curve: curve),
-  'blurBackground': (curve) => EasyDialogAnimation.blurBackground(curve: curve),
-  'fadeBackground': (curve) => EasyDialogAnimation.fadeBackground(curve: curve),
+  'fade': (curve) => .fade(curve: curve),
+  'expansion': (curve) => .expansion(curve: curve),
+  'bounce': (curve) => .bounce(curve: curve),
+  'slideHorizontal': (curve) => .slideHorizontal(curve: curve),
+  'slideVertical': (curve) => .slideVertical(curve: curve),
+  'blurBackground': (curve) => .blurBackground(curve: curve),
+  'fadeBackground': (curve) => .fadeBackground(curve: curve),
 };
 
 const _overshoots = [
@@ -341,7 +336,7 @@ final _overshootSequence = TweenSequence([
 ]);
 
 final _spring = SpringSimulation(
-  SpringDescription.withDampingRatio(mass: 1.0, stiffness: 300.0, ratio: 0.4),
+  .withDampingRatio(mass: 1.0, stiffness: 300.0, ratio: 0.4),
   0.0,
   1.0,
   0.0,

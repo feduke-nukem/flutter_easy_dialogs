@@ -13,7 +13,7 @@ enum PositionedDialogRoutes({required final String name}) {
 
   Widget get screen {
     switch (this) {
-      case PositionedDialogRoutes.home:
+      case .home:
         return HomeTemplate(
           title: 'Positioned Dialog Manager',
           destinations: {
@@ -24,13 +24,13 @@ enum PositionedDialogRoutes({required final String name}) {
               (element).name: () => (element).route,
           },
         );
-      case PositionedDialogRoutes.basicUsage:
+      case .basicUsage:
         return const PositionedDialogManagerBasicUsageScreen();
 
-      case PositionedDialogRoutes.customization:
+      case .customization:
         return const PositionedDialogManagerCustomizationScreen();
 
-      case PositionedDialogRoutes.flutterAnimmate:
+      case .flutterAnimmate:
         return const PositionedDialogFlutterAnimate();
     }
   }

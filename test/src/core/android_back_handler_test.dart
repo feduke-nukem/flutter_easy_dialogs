@@ -35,7 +35,7 @@ class _Observer with WidgetsBindingObserver {
 /// The pages follow the gesture with an animation.
 final predictiveBackTheme = ThemeData(
   pageTransitionsTheme: const PageTransitionsTheme(
-    builders: {TargetPlatform.android: PredictiveBackPageTransitionsBuilder()},
+    builders: {.android: PredictiveBackPageTransitionsBuilder()},
   ),
 );
 
@@ -205,10 +205,7 @@ void main() {
       easyOverlayState.controller.show(
         EasyDialog.fullScreen(
           content: const SizedBox(),
-          animationConfiguration:
-              const EasyDialogAnimationConfiguration.bounded(
-                duration: Duration.zero,
-              ),
+          animationConfiguration: const .bounded(duration: .zero),
           androidWillPop: () {
             backs++;
 
@@ -714,7 +711,7 @@ void main() {
 
             return true;
           },
-          decoration: EasyDialogDecoration.builder(
+          decoration: .builder(
             (_, dialog) => dialog.content,
             onHide: () => throw 'failed',
           ),

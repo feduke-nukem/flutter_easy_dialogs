@@ -11,7 +11,7 @@ enum FullScreenDialogRoutes({required final String name}) {
 
   Widget get screen {
     switch (this) {
-      case FullScreenDialogRoutes.home:
+      case .home:
         return HomeTemplate(
           title: 'Full Screen Dialog Manager',
           destinations: {
@@ -22,10 +22,10 @@ enum FullScreenDialogRoutes({required final String name}) {
               (element).name: () => (element).route,
           },
         );
-      case FullScreenDialogRoutes.basicUsage:
+      case .basicUsage:
         return const FullScreenDialogManagerBasicUsageScreen();
 
-      case FullScreenDialogRoutes.customization:
+      case .customization:
         return const FullScreenDialogCustomizationScreen();
     }
   }

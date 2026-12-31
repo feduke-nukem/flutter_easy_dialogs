@@ -8,13 +8,13 @@ final class const _Banner({
   final Color? backgroundColor,
 
   /// Padding.
-  final EdgeInsets padding = const EdgeInsets.all(10.0),
+  final EdgeInsets padding = const .all(10.0),
 
   /// Margin.
-  final EdgeInsets margin = EdgeInsets.zero,
+  final EdgeInsets margin = .zero,
 
   /// Border radius.
-  final BorderRadius borderRadius = BorderRadius.zero,
+  final BorderRadius borderRadius = .zero,
 }) extends PositionedShell {
   /// Creates an instance of [_Banner].
   this;
@@ -30,8 +30,8 @@ final class const _Banner({
             child: ColoredBox(
               color: backgroundColor ?? Theme.of(context).primaryColor,
               child: SafeArea(
-                top: dialog.position == EasyDialogPosition.top,
-                bottom: dialog.position == EasyDialogPosition.bottom,
+                top: dialog.position == .top,
+                bottom: dialog.position == .bottom,
                 child: Padding(
                   padding: padding,
                   child: SizedBox(

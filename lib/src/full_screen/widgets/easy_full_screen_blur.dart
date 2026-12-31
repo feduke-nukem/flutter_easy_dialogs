@@ -1,5 +1,3 @@
-import 'dart:ui';
-
 import 'package:flutter/material.dart';
 
 /// Full screen blur widget.
@@ -25,13 +23,13 @@ class const EasyFullScreenBlur({
     final double sigmaX = blur, sigmaY = blur;
 
     return Stack(
-      alignment: Alignment.center,
+      alignment: .center,
       children: [
         Positioned.fill(
           child: Opacity(
             opacity: opacity,
             child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: sigmaX, sigmaY: sigmaY),
+              filter: .blur(sigmaX: sigmaX, sigmaY: sigmaY),
               child: backgroundColor != null
                   ? ColoredBox(color: backgroundColor!)
                   : null,

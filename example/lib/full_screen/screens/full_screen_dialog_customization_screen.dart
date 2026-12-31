@@ -1,7 +1,6 @@
 // ignore_for_file: unused_element, avoid_print
 
 import 'dart:math' as math;
-import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_easy_dialogs/flutter_easy_dialogs.dart';
@@ -19,7 +18,7 @@ class const FullScreenDialogCustomizationScreen({super.key})
       appBar: AppBar(title: const Text('Customization')),
       body: Center(
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisAlignment: .center,
           children: [
             ElevatedButton(
               onPressed: () {
@@ -30,7 +29,7 @@ class const FullScreenDialogCustomizationScreen({super.key})
                     .decorate(const _ForegroundAnimation())
                     .decorate(const _BackgroundAnimation())
                     .decorate(
-                      EasyDialogDecoration.builder(
+                      .builder(
                         (_, dialog) => FadeTransition(
                           opacity: dialog.context.animation,
                           child: dialog.content,
@@ -45,10 +44,9 @@ class const FullScreenDialogCustomizationScreen({super.key})
               onPressed: () {
                 _content
                     .fullScreen(
-                      animationConfiguration:
-                          const EasyDialogAnimationConfiguration.bounded(
-                            reverseDuration: Duration(milliseconds: 50),
-                          ),
+                      animationConfiguration: const .bounded(
+                        reverseDuration: Duration(milliseconds: 50),
+                      ),
                     )
                     .decorate(const FullScreenShell.modalBanner())
                     .decorate(const CustomAnimation())
@@ -75,7 +73,7 @@ final class const _Dismissible() extends EasyDialogDismiss<FullScreenDialog> {
 
         return true;
       },
-      direction: DismissDirection.endToStart,
+      direction: .endToStart,
       onDismissed: (_) {
         onDismissed?.call();
       },
@@ -118,13 +116,13 @@ final class const _BackgroundAnimation()
       builder: (_, child) => Container(
         height: double.infinity,
         width: double.infinity,
-        color: Color.lerp(
+        color: .lerp(
           Colors.transparent,
           Colors.purple.withValues(alpha: 0.6),
           animation.value,
         ),
-        padding: const EdgeInsets.all(20.0),
-        alignment: Alignment.center,
+        padding: const .all(20.0),
+        alignment: .center,
         child: child,
       ),
       child: dialog.content,
@@ -152,7 +150,7 @@ final class const CustomAnimation()
           child: AnimatedBuilder(
             animation: animation,
             builder: (_, __) => BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: blur.value, sigmaY: blur.value),
+              filter: .blur(sigmaX: blur.value, sigmaY: blur.value),
               child: const ColoredBox(color: Colors.transparent),
             ),
           ),
@@ -177,10 +175,10 @@ final class const _Shell() extends EasyDialogDecoration<FullScreenDialog> {
   @override
   Widget call(FullScreenDialog dialog) {
     return Container(
-      padding: const EdgeInsets.all(20.0),
+      padding: const .all(20.0),
       decoration: BoxDecoration(
         color: Colors.cyanAccent.withValues(alpha: 0.5),
-        borderRadius: BorderRadius.circular(20.0),
+        borderRadius: .circular(20.0),
       ),
       child: dialog.content,
     );

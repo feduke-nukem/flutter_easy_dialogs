@@ -512,7 +512,7 @@ void main() {
 
     testWidgets('while the content grows', (widgetTester) async {
       final size = _notifier(_contentSize);
-      await widgetTester.pumpWidget(_app(_aligned(Alignment.centerRight)));
+      await widgetTester.pumpWidget(_app(_aligned(.centerRight)));
       _resizable(size).show();
       await widgetTester.pumpAndSettle();
       final right = _screenSize.width - TooltipDialog.screenMargin.right;
@@ -614,12 +614,7 @@ void main() {
     addTearDown(animation.dispose);
     await widgetTester.pumpWidget(_app(const SizedBox()));
 
-    _resizable(
-      size,
-      animationConfiguration: EasyDialogAnimationConfiguration.withController(
-        animation,
-      ),
-    ).show();
+    _resizable(size, animationConfiguration: .withController(animation)).show();
     await widgetTester.pump();
     expect(widgetTester.takeException(), isFlutterError);
 
@@ -659,7 +654,7 @@ void main() {
       final content = tooltip.follow(tooltip.content);
 
       final dialog = tooltip.decorate(
-        EasyDialogDecoration.builder(
+        .builder(
           (_, __) => SizedBox.expand(key: _backgroundKey, child: content),
         ),
       )..show();
@@ -726,9 +721,9 @@ void main() {
 
       tooltip
           .decorate(
-            EasyDialogDecoration.builder(
+            .builder(
               (_, __) => Padding(
-                padding: EdgeInsets.only(top: _targetRect.top),
+                padding: .only(top: _targetRect.top),
                 child: content,
               ),
             ),
@@ -749,7 +744,7 @@ void main() {
           .decorate(
             EasyDialogDecoration<TooltipDialog>.builder(
               (_, dialog) => Padding(
-                padding: const EdgeInsets.symmetric(vertical: 180.0),
+                padding: const .symmetric(vertical: 180.0),
                 child: dialog.follow(dialog.content),
               ),
             ),
@@ -763,11 +758,11 @@ void main() {
     testWidgets('inside of a padding', (widgetTester) async {
       final size = _notifier(_contentSize);
       await widgetTester.pumpWidget(_app(_positioned()));
-      _resizable(size, alignment: Alignment.topLeft)
+      _resizable(size, alignment: .topLeft)
           .decorate(
             EasyDialogDecoration<TooltipDialog>.builder(
               (_, dialog) => Padding(
-                padding: const EdgeInsets.all(50.0),
+                padding: const .all(50.0),
                 child: dialog.follow(dialog.content),
               ),
             ),
@@ -787,9 +782,7 @@ void main() {
       _tooltip()
           .fadeBackground()
           .decorate(
-            EasyDialogDecoration.builder(
-              (_, dialog) => LookupBoundary(child: dialog.content),
-            ),
+            .builder((_, dialog) => LookupBoundary(child: dialog.content)),
           )
           .show();
       await widgetTester.pumpAndSettle();
@@ -813,7 +806,7 @@ class _KeptAliveState extends State<_KeptAlive>
   Widget build(BuildContext context) {
     super.build(context);
 
-    return _aligned(Alignment.center);
+    return _aligned(.center);
   }
 }
 
