@@ -109,11 +109,14 @@ final class const _Expansion<D extends EasyDialog>({
   }
 }
 
+/// Covers everything below the dialog, so the dialog takes the focus from it.
+base mixin _Background<D extends EasyDialog> on EasyDialogAnimation<D> {}
+
 final class const _BlurBackground<D extends EasyDialog>({
   final Color backgroundColor = _defaultBackgroundColor,
   final double amount = _defaultAmount,
   super.curve = EasyDialogAnimation.defaultCurve,
-}) extends EasyDialogAnimation<D> {
+}) extends EasyDialogAnimation<D> with _Background<D> {
   static const _defaultAmount = 8.0;
   static const _defaultBackgroundColor = Color.fromARGB(44, 117, 116, 116);
 
@@ -165,7 +168,7 @@ final class const _FadeBackground<D extends EasyDialog>({
   final Color backgroundColor = _defaultBackgroundColor,
   final double blur = _defaultBlur,
   super.curve = EasyDialogAnimation.defaultCurve,
-}) extends EasyDialogAnimation<D> {
+}) extends EasyDialogAnimation<D> with _Background<D> {
   static const _defaultBlur = 0.5;
   static const _defaultBackgroundColor = Color.fromARGB(44, 117, 116, 116);
 

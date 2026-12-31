@@ -16,6 +16,7 @@ part 'android_back_handler.dart';
 part 'easy_dialog_animation.dart';
 part 'easy_dialog_decoration.dart';
 part 'easy_dialog_dismiss.dart';
+part 'easy_dialog_focus.dart';
 part 'easy_dialog_handle.dart';
 part 'easy_dialog_presentation.dart';
 
@@ -436,7 +437,14 @@ abstract base class EasyDialog({
     // The decorations are first, they could place the dialog themselves.
     final decorated = decoration._decorate(this).content;
 
-    return createInsert(_place(RepaintBoundary(child: decorated)));
+    return createInsert(
+      _place(
+        _DialogFocus(
+          dialog: this,
+          child: RepaintBoundary(child: decorated),
+        ),
+      ),
+    );
   }
 
   /// Prepares the [child] to be placed on the screen.
