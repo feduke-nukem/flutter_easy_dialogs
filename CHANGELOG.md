@@ -4,6 +4,7 @@ The public API is the same. A dialog with a background works with the focus the 
 * **FIX:** A dialog with `fadeBackground` or `blurBackground` takes the focus from the page under it, if there is something to focus in the dialog. Enter no longer presses a button of the page, Tab and the arrows stay in the dialog. The keyboard of the page is closed and opened again after the dialog, also if the user has hidden it before. If a loader is replaced with a form, the dialog takes the focus at this moment.
 * **FIX:** `tapOutside` no longer dismisses a dialog when a menu that it has opened is tapped, e.g. `DropdownMenu`, `MenuAnchor`, `Autocomplete` or the menu of a text field.
 * **FIX:** `tapOutside` no longer dismisses a dialog when another dialog or a page above it is tapped.
+* **FIX:** `tapOutside` that is applied after `fadeBackground` or `blurBackground` dismisses a dialog on a tap on the background. Previously it worked only before them.
 * **FEAT:** The Escape key dismisses a dialog with `tapOutside` the same way as a tap outside if the focus is in the dialog.
 * **FEAT:** If the builder is not added, `FlutterEasyDialogs.controller` and the static methods that use it, e.g. `show` and `hide`, throw a `FlutterError` that explains what to do.
 * **REFACTOR:** `FocusScope.of(context)` inside of a dialog is about this dialog, not about the page or the application. If it was used to control a field of the page, use `node.requestFocus()` and `FocusManager.instance.primaryFocus?.unfocus()`.

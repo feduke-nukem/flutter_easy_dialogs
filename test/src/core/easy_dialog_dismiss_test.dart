@@ -313,6 +313,59 @@ void main() {
       expect(presses, 1);
     });
 
+    // What is applied before and after it.
+    final orders = <String, (_Decorate, _Decorate)>{
+      'before fadeBackground': (_same, (dialog) => dialog.fadeBackground()),
+      'after fadeBackground': ((dialog) => dialog.fadeBackground(), _same),
+      'after blurBackground': ((dialog) => dialog.blurBackground(), _same),
+      'between them': (
+        (dialog) => dialog.fadeBackground(),
+        (dialog) => dialog.blurBackground(),
+      ),
+    };
+
+    for (final MapEntry(key: order, value: (before, after)) in orders.entries) {
+      testWidgets('on a tap on the background if it is applied $order', (
+        widgetTester,
+      ) async {
+        await widgetTester.pumpPage(
+          const Center(
+            child: EasyTooltipTarget(id: 'target', child: Text('target')),
+          ),
+        );
+        final dialogs = [
+          _positioned,
+          const Center(child: _content).fullScreen(),
+          _content.tooltip(targetId: 'target'),
+        ];
+
+        for (final dialog in dialogs) {
+          var questions = 0;
+          final handle = after(
+            before(dialog).tapOutside(
+              onDismissed: () => 1,
+              willDismiss: () => ++questions > 1,
+            ),
+          ).show<int>();
+          await widgetTester.pumpAndSettle();
+          await widgetTester.tap(find.byKey(dialogKey), warnIfMissed: false);
+          await widgetTester.pumpAndSettle();
+          expect(questions, 0);
+
+          await widgetTester.tapAt(const Offset(5.0, 300.0));
+          await widgetTester.pumpAndSettle();
+          expect(questions, 1);
+          expect(handle.isShown, isTrue);
+
+          await widgetTester.tapAt(const Offset(5.0, 300.0));
+          await widgetTester.pumpAndSettle();
+          expect(questions, 2);
+          expect(handle.isShown, isFalse);
+          expect(await handle, 1);
+        }
+      });
+    }
+
     const panel = SizedBox(
       height: 50.0,
       width: 50.0,
@@ -727,6 +780,8 @@ const _content = ColoredBox(
   child: SizedBox.square(dimension: 50.0),
 );
 
+typedef _Decorate = EasyDialog Function(EasyDialog dialog);
+
 typedef _WidgetTesterCallback = Future<void> Function(WidgetTester);
 
 typedef _DismissWay = ({
@@ -787,6 +842,8 @@ Future<void> _swipe(WidgetTester widgetTester) =>
 
 Future<void> _tap(WidgetTester widgetTester) =>
     widgetTester.tap(find.byKey(dialogKey));
+
+EasyDialog _same(EasyDialog dialog) => dialog;
 
 extension on WidgetTester {
   Future<void> pumpPage(Widget page) => pumpWidget(

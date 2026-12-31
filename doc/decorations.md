@@ -31,9 +31,9 @@ const Text('Dialog')
     .show();
 ```
 
-- `tapOutside` after a background does not dismiss on a tap on this background: it is a part of the dialog then, so it is not outside.
+- `tapOutside` before a shell takes a tap on the shell for a tap outside.
 - An animation after a background is applied to the background too, e.g. `slideVertical` moves it with the dialog.
-- `avoidKeyboard` works at any place.
+- `tapOutside` works both before and after a background (**since version 5.2.0**), `avoidKeyboard` works at any place.
 
 #### Combine
 It always happens that there are multiple decorations intended to be applied to a dialog. Easy enough, provided list will be applied in a sequential way:

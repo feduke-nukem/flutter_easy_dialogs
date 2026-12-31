@@ -185,7 +185,7 @@ If you draw an arrow in your own decoration, take the side from `dialog.alignmen
 
 To choose the side, the tooltip is measured before it is displayed. `expansion` takes its full size at this moment, but your own animation of the size (e.g. `SizeTransition`) does not, so the tooltip may stay on the side without enough space.
 
-`TooltipDialog` supports all animations and dismisses. Use [EasyDialogDismiss.tapOutside](https://pub.dev/documentation/flutter_easy_dialogs/latest/flutter_easy_dialogs/EasyDialogDismiss/EasyDialogDismiss.tapOutside.html) to dismiss the tooltip on tap outside of it. Apply it before full screen background animations (`blurBackground`, `fadeBackground`), so a tap on the background counts as outside.
+`TooltipDialog` supports all animations and dismisses. Use [EasyDialogDismiss.tapOutside](https://pub.dev/documentation/flutter_easy_dialogs/latest/flutter_easy_dialogs/EasyDialogDismiss/EasyDialogDismiss.tapOutside.html) to dismiss the tooltip on tap outside of it. A tap on a full screen background (`blurBackground`, `fadeBackground`) counts as outside too.
 
 #### Basic parameters
 - [content](https://pub.dev/documentation/flutter_easy_dialogs/latest/flutter_easy_dialogs/EasyDialog/content.html) - [widget](https://api.flutter.dev/flutter/widgets/Widget-class.html) that is desired to be shown.

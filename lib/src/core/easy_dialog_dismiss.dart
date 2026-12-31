@@ -69,8 +69,9 @@ abstract base class const EasyDialogDismiss<D extends EasyDialog>({
   ///
   /// The tap is not consumed, so widgets below still receive it.
   ///
-  /// What is shown above the dialog is not outside, e.g. a menu that it has
-  /// opened or a later dialog.
+  /// The background of the dialog is outside, it does not matter which of them
+  /// is applied first. What is shown above the dialog is not outside, e.g. a
+  /// menu that it has opened or a later dialog.
   ///
   /// The Escape key does the same if the focus is in the dialog.
   /// {@endtemplate}
@@ -316,6 +317,30 @@ final class const _TapOutside<D extends EasyDialog>({
     onTapOutside: () => handleDismiss(dialog),
     child: dialog.content,
   );
+}
+
+/// Notices the taps on a background that [_TapOutside] is applied after.
+///
+/// If both of them notice the same tap, the second one is ignored, see
+/// [EasyDialogUserDismiss.confirmDismiss].
+class const _BackgroundTapDetector({
+  required final EasyDialog dialog,
+  required final Widget child,
+}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    // It could be applied after this widget was created.
+    final tapOutside = dialog.context.getDecorationOfExactType<_TapOutside>();
+
+    if (tapOutside == null) {
+      return child;
+    }
+
+    return _TapOutsideDetector(
+      onTapOutside: () => tapOutside.handleDismiss(dialog),
+      child: child,
+    );
+  }
 }
 
 class const _TapOutsideDetector({

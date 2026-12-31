@@ -87,16 +87,10 @@ class _DialogFocusState extends State<_DialogFocus> {
       return true;
     }
 
-    final overlay = Overlay.of(context).context;
-    var isCovered = false;
+    final target = focused.context?.findRenderObject();
+    final overlay = Overlay.of(context).context.findRenderObject()!;
 
-    focused.context?.visitAncestorElements((element) {
-      isCovered = element == overlay;
-
-      return !isCovered;
-    });
-
-    return isCovered && !context.isBelow(focused.context!.findRenderObject()!);
+    return target != null && target.isIn(overlay) && !context.isBelow(target);
   }
 }
 
@@ -122,42 +116,37 @@ extension on BuildContext {
   /// Whether the [other] is in a later layer of an [Overlay] that has this
   /// widget, e.g. in a menu or in a dialog above it.
   bool isBelow(RenderObject other) {
-    var lower = findRenderObject()!;
-    var upper = other;
-
-    // Up to the children of their closest common parent.
-    while (lower != upper && lower.parent != upper.parent) {
-      if (lower.parent!.depth > upper.parent!.depth) {
-        lower = lower.parent!;
-      } else {
-        upper = upper.parent!;
-      }
-    }
-
-    // The page could have its own layers, e.g. in a [Stack].
-    final areLayers = lower != upper && _isOverlay(upper.parent);
-
-    if (!areLayers) {
-      return false;
-    }
-
-    final layers = <RenderObject>[];
-    upper.parent!.visitChildren(layers.add);
-
-    return layers.indexOf(upper) > layers.indexOf(lower);
-  }
-
-  /// Whether the [renderObject] is of an [Overlay] that has this widget.
-  bool _isOverlay(RenderObject? renderObject) {
-    var isOverlay = false;
+    final self = findRenderObject()!;
+    var isBelow = false;
 
     visitAncestorElements((element) {
-      isOverlay =
-          element.widget is Overlay && element.renderObject == renderObject;
+      final isShared =
+          element.widget is Overlay && other.isIn(element.renderObject!);
 
-      return !isOverlay;
+      if (!isShared) {
+        return true;
+      }
+
+      final layers = <RenderObject>[];
+      element.renderObject!.visitChildren(layers.add);
+      isBelow = layers.indexWhere(other.isIn) > layers.indexWhere(self.isIn);
+
+      return false;
     });
 
-    return isOverlay;
+    return isBelow;
+  }
+}
+
+extension on RenderObject {
+  /// Whether it is the [ancestor] itself or is somewhere inside of it.
+  bool isIn(RenderObject ancestor) {
+    RenderObject? current = this;
+
+    while (current != null && current != ancestor) {
+      current = current.parent;
+    }
+
+    return current != null;
   }
 }

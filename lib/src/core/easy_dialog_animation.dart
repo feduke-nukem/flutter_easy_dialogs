@@ -163,14 +163,18 @@ final class const _BlurBackground<D extends EasyDialog>({
 }
 
 /// Keeps the dialog's own placement inside a full screen decoration.
-Widget _fullScreenContent(EasyDialog dialog) => switch (dialog) {
-  PositionedDialog d => Align(
-    alignment: d.position.alignment,
-    child: d._place(d.content),
-  ),
-  TooltipDialog d => d.followOnce(d.content),
-  _ => dialog._place(dialog.content),
-};
+Widget _fullScreenContent(EasyDialog dialog) {
+  final content = _BackgroundTapDetector(dialog: dialog, child: dialog.content);
+
+  return switch (dialog) {
+    PositionedDialog d => Align(
+      alignment: d.position.alignment,
+      child: d._place(content),
+    ),
+    TooltipDialog d => d.followOnce(content),
+    _ => dialog._place(content),
+  };
+}
 
 final class const _FadeBackground<D extends EasyDialog>({
   final Color backgroundColor = _defaultBackgroundColor,
