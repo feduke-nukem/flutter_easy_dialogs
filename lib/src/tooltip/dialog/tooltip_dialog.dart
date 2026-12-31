@@ -117,9 +117,10 @@ final class TooltipDialog extends EasyDialog {
 
   @override
   void init() {
-    // The previous one could belong to another dialog of the same template.
+    // The previous one could belong to another dialog of the same template or
+    // to the previous show.
     // Decorations are initialized next, they could already call [follow].
-    _shared = _TooltipShared()..followApplied = _shared.followApplied;
+    _shared = _TooltipShared.ofShow(_shared);
     super.init();
   }
 
@@ -151,7 +152,21 @@ extension TooltipDecorations on TooltipDialog {
 }
 
 class _TooltipShared {
-  var followApplied = false;
+  bool followApplied;
+
+  /// Whether [TooltipDialog.follow] was called before the show, it is `null`
+  /// until then.
+  final bool? _followAppliedBefore;
+
+  _TooltipShared()
+      : followApplied = false,
+        _followAppliedBefore = null;
+
+  _TooltipShared._(this.followApplied) : _followAppliedBefore = followApplied;
+
+  factory _TooltipShared.ofShow(_TooltipShared previous) => _TooltipShared._(
+        previous._followAppliedBefore ?? previous.followApplied,
+      );
 }
 
 /// Provides the dialog that is shown: [TooltipDialog.follow] can be called on

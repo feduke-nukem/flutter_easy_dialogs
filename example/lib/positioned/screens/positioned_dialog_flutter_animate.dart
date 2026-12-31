@@ -28,7 +28,8 @@ class _PositionedDialogFlutterAnimateState
       body: Center(
         child: ElevatedButton(
           onPressed: () {
-            FlutterEasyDialogs.show(
+            late final EasyDialogHandle<void> handle;
+            handle = FlutterEasyDialogs.show(
               EasyDialog.positioned(
                 animationConfiguration:
                     EasyDialogAnimationConfiguration.withController(
@@ -54,8 +55,7 @@ class _PositionedDialogFlutterAnimateState
                     children: [
                       const Text('Hello World'),
                       ElevatedButton(
-                        onPressed: () =>
-                            FlutterEasyDialogs.hide(id: EasyDialogPosition.top),
+                        onPressed: () => handle.hide(),
                         child: const Text('Close'),
                       ),
                     ],

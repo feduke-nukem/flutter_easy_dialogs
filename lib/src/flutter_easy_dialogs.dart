@@ -83,7 +83,7 @@ final class FlutterEasyDialogs extends StatelessWidget {
       OverlayProvider.stateKey.currentState!.controller;
 
   /// {@macro easy_dialogs_controller.show}
-  static Future<T?> show<T extends Object?>(EasyDialog dialog) =>
+  static EasyDialogHandle<T> show<T extends Object?>(EasyDialog dialog) =>
       controller.show<T>(dialog);
 
   /// {@macro easy_dialogs_controller.hide}

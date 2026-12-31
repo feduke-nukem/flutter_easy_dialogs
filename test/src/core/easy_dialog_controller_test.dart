@@ -274,7 +274,7 @@ void main() {
       expect(result, equals(0));
     });
 
-    testWidgets('show dialog that was shown => assertion error',
+    testWidgets('show dialog that is shown => assertion error',
         (widgetTester) async {
       await widgetTester.pumpWidget(
         app(),
@@ -283,13 +283,10 @@ void main() {
       final controller = easyOverlayState.controller;
       final dialog = EasyDialog.positioned(
         content: Container(),
+        autoHideDuration: null,
       );
 
       controller.show(dialog);
-
-      await widgetTester.pumpAndSettle(const Duration(seconds: 3));
-
-      controller.hide(id: dialog.id);
 
       await widgetTester.pumpAndSettle(const Duration(seconds: 3));
 

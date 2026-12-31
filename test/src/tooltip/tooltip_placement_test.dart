@@ -648,23 +648,37 @@ void main() {
   });
 
   group('follow is called', () {
-    Future<void> showFollowed(WidgetTester widgetTester) async {
+    Future<EasyDialog> showFollowed(WidgetTester widgetTester) async {
       await widgetTester.pumpWidget(_app(_positioned()));
       final tooltip = _tooltip();
       final content = tooltip.follow(tooltip.content);
 
-      tooltip
-          .decorate(
-            EasyDialogDecoration.builder(
-              (_, __) => SizedBox.expand(key: _backgroundKey, child: content),
-            ),
-          )
-          .show();
+      final dialog = tooltip.decorate(
+        EasyDialogDecoration.builder(
+          (_, __) => SizedBox.expand(key: _backgroundKey, child: content),
+        ),
+      )..show();
       await widgetTester.pumpAndSettle();
+
+      return dialog;
     }
 
     testWidgets('before show', (widgetTester) async {
       await showFollowed(widgetTester);
+
+      expect(
+        widgetTester.getRect(find.byKey(_backgroundKey)),
+        Offset.zero & _screenSize,
+      );
+      expect(widgetTester.shown.bottomCenter, _targetRect.topCenter);
+    });
+
+    testWidgets('before show, the dialog is shown again', (widgetTester) async {
+      final dialog = await showFollowed(widgetTester);
+      dialog.hide();
+      await widgetTester.pumpAndSettle();
+      dialog.show();
+      await widgetTester.pumpAndSettle();
 
       expect(
         widgetTester.getRect(find.byKey(_backgroundKey)),

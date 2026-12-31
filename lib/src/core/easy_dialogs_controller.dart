@@ -16,6 +16,7 @@ part 'android_back_handler.dart';
 part 'easy_dialog_animation.dart';
 part 'easy_dialog_decoration.dart';
 part 'easy_dialog_dismiss.dart';
+part 'easy_dialog_handle.dart';
 part 'easy_dialog_presentation.dart';
 
 /// {@category Dialogs}
@@ -57,7 +58,8 @@ class EasyDialogsController {
   /// {@template easy_dialogs_controller.show}
   /// The [show] method is used to display a dialog.
   ///
-  /// It could be awaited for a result.
+  /// It returns the [EasyDialogHandle] of this very dialog, which hides it and
+  /// could be awaited for a result.
   ///
   /// The result is the value of [T] that is passed to the [hide] method
   /// or when [EasyDialogDismiss.onDismissed] is fired.
@@ -65,14 +67,35 @@ class EasyDialogsController {
   /// If a dialog with the same [EasyDialog.id] is shown, it is hidden first.
   /// A dialog that was hidden or replaced by a newer one before that is never
   /// displayed. It does not wait for the previous one, its result is `null`
-  /// unless it was hidden with its own [EasyDialog.context].
+  /// unless it was hidden with its own handle or [EasyDialog.context].
+  ///
+  /// The same [EasyDialog] could be shown again after it is hidden.
   /// {@endtemplate}
-  Future<T?> show<T extends Object?>(EasyDialog dialog) async {
-    assert(dialog.state == EasyDialogLifecycleState.created);
+  EasyDialogHandle<T> show<T extends Object?>(EasyDialog dialog) {
+    try {
+      return _show<T>(dialog);
+    } catch (error, stackTrace) {
+      return _HiddenHandle<T>.error(error, stackTrace);
+    }
+  }
+
+  EasyDialogHandle<T> _show<T extends Object?>(EasyDialog dialog) {
+    // It is still being removed if it is shown from its own `dispose`.
+    final isHidden = dialog.state == EasyDialogLifecycleState.disposed &&
+        !_presentations.any((other) => other.dialog == dialog);
+
+    if (isHidden) {
+      dialog._state = EasyDialogLifecycleState.created;
+    }
+
+    assert(
+      dialog.state == EasyDialogLifecycleState.created,
+      'The dialog is still shown, wait until it is hidden or create another one',
+    );
 
     // The page was closed, e.g. while it was waiting for a response.
     if (_isClosed) {
-      return null;
+      return _HiddenHandle<T>();
     }
 
     if (_overlay == null) {
@@ -90,13 +113,13 @@ class EasyDialogsController {
     if (current == null) {
       _mount(presentation);
 
-      return await presentation.result;
+      return presentation;
     }
 
     _waiting[dialog.id] = presentation;
     current.dismiss();
 
-    return await presentation.result;
+    return presentation;
   }
 
   /// {@template easy_dialogs_controller.hide}
@@ -524,10 +547,6 @@ final class EasyDialogContext {
     return null;
   }
 
-  /// @nodoc
-  @Deprecated('It is not needed. Will be removed in 5.0.0.')
-  void dispose() => _decorations.clear();
-
   void _registerDecoration<T extends EasyDialogDecoration>(T decoration) =>
       _decorations.add(decoration);
 
@@ -563,31 +582,46 @@ extension EasyDialogsX on EasyDialog {
   ///
   /// It is shown above the whole application, use [FlutterEasyDialogs.of] to
   /// show it in a [FlutterEasyDialogs.scope].
-  Future<T?> show<T extends Object?>() => FlutterEasyDialogs.show<T>(this);
+  EasyDialogHandle<T> show<T extends Object?>() =>
+      FlutterEasyDialogs.show<T>(this);
 
-  /// The one this dialog was shown with.
-  EasyDialogsController get _controller =>
-      _context?._presentation.controller ?? FlutterEasyDialogs.controller;
-
-  /// {@macro easy_dialogs_controller.hide}
+  /// Hides the last show of this very dialog, the same way as
+  /// [EasyDialogHandle.hide].
+  ///
+  /// If it was never shown, hides the dialog of the application with the same
+  /// [EasyDialog.id], see [FlutterEasyDialogs.hide].
   Future<void> hide({
     bool instantly = false,
     Object? result,
   }) {
-    return _controller.hide(
-      id: id,
-      instantly: instantly,
-      result: result,
-    );
+    final lastShow = _context?._presentation;
+
+    if (lastShow == null) {
+      return FlutterEasyDialogs.hide(
+        id: id,
+        instantly: instantly,
+        result: result,
+      );
+    }
+
+    return lastShow.dismiss(instantly: instantly, result: result);
   }
 
-  /// {@macro easy_dialogs_controller.isShown}
-  bool get isShown => _controller.isShown(id: id);
+  /// Whether the last show of this very dialog is not over, the same as
+  /// [EasyDialogHandle.isShown].
+  ///
+  /// If it was never shown, looks for the dialog of the application with the
+  /// same [EasyDialog.id], see [FlutterEasyDialogs.isShown].
+  bool get isShown =>
+      _context?._presentation.isShown ?? FlutterEasyDialogs.isShown(id: id);
 
   /// Decorate this dialog with [decoration].
-  EasyDialog decorate(EasyDialogDecoration decoration) => _copyWith(
-        decoration: this.decoration.chained(decoration),
-      );
+  ///
+  /// Returns another dialog, it could be shown even if this one is shown.
+  EasyDialog decorate(EasyDialogDecoration decoration) =>
+      _copyWith(decoration: this.decoration.chained(decoration))
+        .._context = null
+        .._state = EasyDialogLifecycleState.created;
 
   /// {@macro easy_dialog_animation.fade}
   EasyDialog fade({Curve curve = EasyDialogAnimation.defaultCurve}) => decorate(

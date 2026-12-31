@@ -1,3 +1,12 @@
+## 5.0.0
+See the [migration guide](https://pub.dev/documentation/flutter_easy_dialogs/latest/topics/Migration%20guide%20from%204.x%20to%205.x-topic.html).
+* **BREAKING:** `show` of `FlutterEasyDialogs`, `EasyDialogsController` and `EasyDialog` returns `EasyDialogHandle`. It is a `Future` of the result, so `await` works as before, and it hides only its own dialog. A mock of the controller has to return `EasyDialogHandle.value`.
+* **BREAKING:** `EasyDialog.hide` and `EasyDialog.isShown` are about the last show of this very dialog, not about any dialog with the same id. They look for the id only if the dialog was never shown.
+* **BREAKING:** Removed `EasyDialogContext.dispose`, it was deprecated in 4.2.0.
+* **FEAT:** Added skills for AI agents: usage, decorations and migration from 4.x. Run `dart run skills@ get` to install them.
+* **FEAT:** The same `EasyDialog` could be shown again after it is hidden.
+* **REFACTOR:** `EasyDialog.decorate` of a dialog that is shown or hidden returns a dialog that was never shown. Previously it could not be shown.
+
 ## 4.5.0
 * **FEAT:** Added `FlutterEasyDialogs.scope`: separate dialogs of a page or its part. They are removed with it, covered by the pages above and could have the same ids as the dialogs of the application.
 * **FEAT:** Added `FlutterEasyDialogs.of` and `FlutterEasyDialogs.maybeOf` to get the controller of the closest scope or of the application.

@@ -45,5 +45,16 @@ The library is designed to be lightweight, efficient, and easy to use, making it
 - [Getting started](https://pub.dev/documentation/flutter_easy_dialogs/latest/topics/Getting%20started-topic.html)
 - [Dialogs](https://pub.dev/documentation/flutter_easy_dialogs/latest/topics/Dialogs-topic.html)
 - [Decorations](https://pub.dev/documentation/flutter_easy_dialogs/latest/topics/Decorations-topic.html)
+- [Migration guide from 4.x to 5.x](https://pub.dev/documentation/flutter_easy_dialogs/latest/topics/Migration%20guide%20from%204.x%20to%205.x-topic.html)
 - [Migration guide from 2.x to 3.x](https://pub.dev/documentation/flutter_easy_dialogs/latest/topics/Migration%20guide%20from%202.x%20to%203.x-topic.html)
 - [FAQ](https://pub.dev/documentation/flutter_easy_dialogs/latest/topics/FAQ-topic.html)
+
+## Skills for AI agents
+
+The package ships [skills](https://dart.dev/ai/package-skills) that teach AI agents to use it: usage, decorations and migration from 4.x to 5.x. Install them in your project:
+
+```sh
+dart run skills@ get -p flutter_easy_dialogs
+```
+
+If your agent is not detected, add `--agent claude` or [another one](https://pub.dev/packages/skills).

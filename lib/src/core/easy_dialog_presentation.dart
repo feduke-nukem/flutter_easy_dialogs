@@ -4,10 +4,14 @@ part of 'easy_dialogs_controller.dart';
 ///
 /// It goes from [mount] to [dismiss] and [remove]. A dialog that is cancelled
 /// while it waits for its id is never mounted.
-class _Presentation<T extends Object?> {
+class _Presentation<T extends Object?> with _ResultFuture<T> {
   final EasyDialogsController controller;
   final EasyDialog dialog;
   final AnimationController animation;
+
+  /// It is not lazy, otherwise an error is lost if nobody awaits the handle.
+  @override
+  late final Future<T?> result;
 
   final _removed = Completer<void>();
   Future<Object?>? _answer;
@@ -26,10 +30,18 @@ class _Presentation<T extends Object?> {
           controller.overlay,
         ) {
     dialog._context = EasyDialogContext._(presentation: this, decorations: []);
+    result = _waitForResult();
   }
 
+  @override
+  bool get isShown => !isRemoved;
+
+  @override
+  Future<void> hide({bool instantly = false, FutureOr<T?> result}) =>
+      dismiss(instantly: instantly, result: result);
+
   /// Completes when the dialog is removed and its result is ready.
-  Future<T?> get result async {
+  Future<T?> _waitForResult() async {
     await _removed.future;
 
     // An async callback could return a wider type than [T].
