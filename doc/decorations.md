@@ -13,6 +13,28 @@ There are several approaches to applying decoration to the dialog:
 
 There is no limit to the quantity of decorations.
 
+#### Order
+Every next decoration wraps the result of the previous ones. Apply them from the content to the screen:
+
+1. Shell: `PositionedShell.banner`, `FullScreenShell.modalBanner`, `TooltipShell.bubble`
+2. Dismiss: `tapOutside`, `tap`, `animatedTap`, `swipe`
+3. Animation of the dialog: `fade`, `slideVertical`, `slideHorizontal`, `bounce`, `expansion`
+4. Background: `fadeBackground`, `blurBackground`
+
+```dart
+const Text('Dialog')
+    .positioned(position: .bottom, autoHideDuration: null)
+    .decorate(const PositionedShell.banner())
+    .tapOutside()
+    .slideVertical()
+    .fadeBackground()
+    .show();
+```
+
+- `tapOutside` after a background never dismisses: the background is a part of the dialog then, so nothing is outside.
+- An animation after a background is applied to the background too, e.g. `slideVertical` moves it with the dialog.
+- `avoidKeyboard` works at any place.
+
 #### Combine
 It always happens that there are multiple decorations intended to be applied to a dialog. Easy enough, provided list will be applied in a sequential way:
 
@@ -369,6 +391,7 @@ There are a few important things you need to know:
 ```dart 
 final res = await FlutterEasyDialogs.show<int>(
   EasyDialog.positioned(
+    autoHideDuration: null,
     decoration: const EasyDialogAnimation.fade().chained(
       EasyDialogDismiss.swipe(
         onDismissed: () => 5,
@@ -408,7 +431,7 @@ final content = Container(
 );
 
 final res = await content
-    .positioned()
+    .positioned(autoHideDuration: null)
     .fade()
     .swipe(
       direction: .vertical,
@@ -428,6 +451,8 @@ const Text('Tooltip')
     .tapOutside(onDismissed: () => 5)
     .show<int>();
 ```
+
+**Since version 5.2.0** what is shown above the dialog is not outside: a choice in a menu that the dialog has opened, e.g. `DropdownMenu` or the menu of a text field, or a tap on a later dialog does not dismiss it. The Escape key does the same as a tap outside if the focus is in the dialog.
 
 #### Imagination
 
@@ -490,6 +515,18 @@ content
 ```
 
 ![ezgif-4-5450049742](https://github.com/feduke-nukem/flutter_easy_dialogs/assets/72284940/b0912391-9a62-4eb3-aa75-3da8bc3d85ff)
+
+#### Focus
+
+**Since version 5.2.0** a dialog with `fadeBackground` or `blurBackground` takes the focus from the page under it, the same way as `showDialog`:
+
+- the keyboard of the page is closed, the Tab key and the arrows stay in the dialog;
+- the focus returns when the dialog is hidden;
+- if there is nothing to focus in the dialog, e.g. in a loader, the focus stays where it was.
+
+A dialog without a background does not take the focus. If its text field has to receive it at once, set `autofocus: true`.
+
+Inside of a dialog `FocusScope.of(context)` is about this dialog, not about the page. To control a field of the page, use its `FocusNode`, to close the keyboard - `FocusManager.instance.primaryFocus?.unfocus()`.
 
 #### Keyboard
 

@@ -40,6 +40,62 @@
 It is an open-source package for the Flutter framework that provides easy-to-use and customizable dialogs based on [Overlay](https://api.flutter.dev/flutter/widgets/Overlay-class.html) for use in your application without `BuildContext` or inside of a single page. With this library, you can quickly create and display dialogs such as alerts, confirmation dialogs, info dialogs, and etc.
 The library is designed to be lightweight, efficient, and easy to use, making it ideal for developers who want to add dialog functionality to their apps without having to write complex code.
 
+## Quick start
+
+```sh
+flutter pub add flutter_easy_dialogs
+```
+
+Add the builder once:
+
+```dart
+import 'package:flutter/material.dart';
+import 'package:flutter_easy_dialogs/flutter_easy_dialogs.dart';
+
+void main() => runApp(
+  MaterialApp(
+    builder: FlutterEasyDialogs.builder(),
+    home: const HomePage(),
+  ),
+);
+```
+
+Show a dialog from any place, no `BuildContext` is needed:
+
+```dart
+const Text('Saved')
+    .positioned(position: EasyDialogPosition.bottom)
+    .decorate(const PositionedShell.banner())
+    .fade()
+    .show();
+```
+
+Ask the user and wait for the answer:
+
+```dart
+Future<bool> confirmDelete() async {
+  late final EasyDialogHandle<bool> handle;
+
+  handle = TextButton(
+    onPressed: () => handle.hide(result: true),
+    child: const Text('Delete'),
+  )
+      .fullScreen(androidWillPop: () => true)
+      .decorate(
+        const FullScreenShell.modalBanner(
+          boxDecoration: BoxDecoration(color: Colors.white),
+        ),
+      )
+      .tapOutside()
+      .fadeBackground()
+      .show<bool>();
+
+  return await handle ?? false;
+}
+```
+
+A `positioned` dialog hides itself after 3 seconds, a `fullScreen` one stays until it is hidden. To remove the dialogs together with a page, see [Dialogs of a page](https://pub.dev/documentation/flutter_easy_dialogs/latest/topics/Getting%20started-topic.html).
+
 ## Documentation
 
 - [Getting started](https://pub.dev/documentation/flutter_easy_dialogs/latest/topics/Getting%20started-topic.html)

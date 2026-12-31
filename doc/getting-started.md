@@ -88,6 +88,7 @@ final handle = FlutterEasyDialogs.show<int>(
       child: const Text('Dialog'),
     ),
     position: .bottom,
+    autoHideDuration: null,
   ),
 );
 
@@ -97,7 +98,8 @@ handle.hide(result: 5);
 final result = await handle; // 5
 ```
 
-It completes only when the dialog is hidden, so do not await it before calling `hide`.
+- It completes only when the dialog is hidden, so do not await it before calling `hide`.
+- A `positioned` dialog hides itself after 3 seconds, then the result is `null`. Pass `autoHideDuration: null` if it has to wait for the user.
 
 If there is no handle at hand, use the `id`:
 
@@ -107,7 +109,7 @@ final future = Container(
   color: Colors.amber[900],
   alignment: .center,
   child: const Text('Dialog'),
-).positioned(position: .bottom).show<int>();
+).positioned(position: .bottom, autoHideDuration: null).show<int>();
 
 // Somewhere else, e.g. when a button of the dialog is pressed.
 FlutterEasyDialogs.hide(
@@ -118,8 +120,6 @@ FlutterEasyDialogs.hide(
 final result = await future; // 5
 ```
 
-In your tests a mocked `EasyDialogsController` returns `EasyDialogHandle.value(5)`.
-
 If needed, there is an option to hide multiple dialogs at once.
 
 ```dart
@@ -129,6 +129,19 @@ FlutterEasyDialogs.hideWhere<PositionedDialog>(
       dialog.position == .top,
 );
 ```
+
+What to choose:
+
+| Call | What it hides |
+|---|---|
+| `handle.hide()` | this very show, does nothing if it is over |
+| `dialog.hide()` | the last show of this very dialog, or the one with its `id` if it was never shown |
+| `FlutterEasyDialogs.hide(id: ...)` | whatever is shown with this `id`, an assertion error if there is nothing |
+| `FlutterEasyDialogs.hideWhere<PositionedDialog>((_) => true)` | all the matching dialogs |
+
+Prefer the handle. Use the `id` if the code that hides the dialog did not show it.
+
+The user can hide a dialog with a gesture, see [Decorations](https://pub.dev/documentation/flutter_easy_dialogs/latest/topics/Decorations-topic.html), and a `fullScreen` one with the back button of Android if `androidWillPop` returns `true`.
 
 #### Dialogs of a page
 
@@ -216,7 +229,7 @@ final dialog = Container(
     ),
   ),
 )
-    .positioned(position: .bottom)
+    .positioned(position: .bottom, autoHideDuration: null)
     .fade()
     .swipe(instantly: false)
     .animatedTap()
@@ -238,3 +251,29 @@ The same dialog could be shown again after it is hidden.
 
 ![ezgif-5-c6586e94c5](https://github.com/feduke-nukem/flutter_easy_dialogs/assets/72284940/5969da40-0d3f-4cb0-8aa3-e166bbe11b6d)
 
+#### Tests
+
+In a widget test use the real package, only add the builder to the tested application:
+
+```dart
+testWidgets('shows a banner', (tester) async {
+  await tester.pumpWidget(
+    MaterialApp(
+      builder: FlutterEasyDialogs.builder(),
+      home: const SizedBox(),
+    ),
+  );
+
+  final handle = const Text('Saved').positioned().fade().show();
+  await tester.pumpAndSettle();
+  expect(find.text('Saved'), findsOneWidget);
+
+  handle.hide();
+  await tester.pumpAndSettle();
+  expect(find.text('Saved'), findsNothing);
+});
+```
+
+- `pumpAndSettle` never ends while something is animated endlessly, e.g. `CircularProgressIndicator` of a loader. Use `pump()` and then `pump(const Duration(seconds: 1))` instead.
+- A tooltip is displayed one frame after `show`.
+- In a unit test a mock of [EasyDialogsController](https://pub.dev/documentation/flutter_easy_dialogs/latest/flutter_easy_dialogs/EasyDialogsController-class.html) returns `EasyDialogHandle.value(5)` from `show`.

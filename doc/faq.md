@@ -56,3 +56,35 @@ content.fullScreen().avoidKeyboard().show();
 ```dart
 FlutterEasyDialogs.of(context).show(content.positioned());
 ```
+
+**Q:** Why do `DropdownButton`, `PopupMenuButton` and `showDialog` throw an error inside of my dialog, and `showDatePicker` does not open?
+
+**A:** They need a `Navigator`, but the dialogs of the application are above it. Wrap the page with `FlutterEasyDialogs.scope` and show the dialog with `FlutterEasyDialogs.of(context)`, then the `Navigator` of the page is available:
+
+```dart
+class const CountryPage({super.key}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => FlutterEasyDialogs.scope(
+    child: Builder(
+      builder: (context) => TextButton(
+        onPressed: () => FlutterEasyDialogs.of(context).show(
+          DropdownButton<String>(
+            hint: const Text('Country'),
+            items: const [
+              DropdownMenuItem(value: 'nl', child: Text('Netherlands')),
+              DropdownMenuItem(value: 'rs', child: Text('Serbia')),
+            ],
+            onChanged: (country) => debugPrint(country),
+          )
+              .positioned(position: .center, autoHideDuration: null)
+              .tapOutside()
+              .fadeBackground(),
+        ),
+        child: const Text('Choose'),
+      ),
+    ),
+  );
+}
+```
+
+`DropdownMenu` and `MenuAnchor` do not need a `Navigator`, they work in any dialog.

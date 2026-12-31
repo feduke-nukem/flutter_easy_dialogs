@@ -2,6 +2,14 @@
 
 The examples use dot shorthands, they need `sdk: ^3.10.0` or higher in the `pubspec.yaml` of your application.
 
+| Dialog | Use for | Default `id` | Hides itself |
+|---|---|---|---|
+| `positioned` | banners and notifications at the top, center or bottom | its `position` | after 3 seconds |
+| `fullScreen` | modals, loaders | `FullScreenDialog.defaultId` | no |
+| `tooltip` | hints next to a widget | its `targetId` | no |
+
+A dialog replaces the one that is already shown with the same `id`. Give different `id`s to the dialogs that have to be on the screen together.
+
 #### Positioned dialogs
 This type of dialogs is used to show at a specific place on the screen using [EasyDialogPosition](https://pub.dev/documentation/flutter_easy_dialogs/latest/flutter_easy_dialogs/EasyDialogPosition.html).
 

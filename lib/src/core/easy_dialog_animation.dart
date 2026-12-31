@@ -54,6 +54,10 @@ abstract base class const EasyDialogAnimation<D extends EasyDialog>({
 
   /// {@template easy_dialog_animation.blurBackground}
   /// Softly applies blur animation.
+  ///
+  /// The dialog takes the focus from what is under the background and returns it
+  /// when it is hidden, the same way as [showDialog]. If there is nothing to
+  /// focus in the dialog, e.g. in a loader, the focus stays where it was.
   /// {@endtemplate}
   const factory EasyDialogAnimation.blurBackground({
     Color backgroundColor,
@@ -63,6 +67,10 @@ abstract base class const EasyDialogAnimation<D extends EasyDialog>({
 
   /// {@template easy_dialog_animation.fadeBackground}
   /// Applies fade type animation with a specific amount of [blur].
+  ///
+  /// The dialog takes the focus from what is under the background and returns it
+  /// when it is hidden, the same way as [showDialog]. If there is nothing to
+  /// focus in the dialog, e.g. in a loader, the focus stays where it was.
   /// {@endtemplate}
   const factory EasyDialogAnimation.fadeBackground({
     Color backgroundColor,
