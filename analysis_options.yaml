@@ -1,4 +1,6 @@
 analyzer:
+  exclude:
+    - build/**
 
 dart_code_metrics: 
   metrics:

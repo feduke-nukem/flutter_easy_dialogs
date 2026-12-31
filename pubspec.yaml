@@ -6,8 +6,8 @@ repository: https://github.com/feduke-nukem/flutter_easy_dialogs/tree/main
 issue_tracker: https://github.com/feduke-nukem/flutter_easy_dialogs/issues
 
 environment:
-  sdk: ">=3.0.0 <4.0.0"
-  flutter: ">=3.29.0"
+  sdk: ^3.13.0
+  flutter: ">=3.47.0"
 
 dependencies: 
   flutter:
