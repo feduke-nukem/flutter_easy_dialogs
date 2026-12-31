@@ -522,7 +522,7 @@ content
 
 - the keyboard of the page is closed, the Tab key and the arrows stay in the dialog;
 - the focus returns when the dialog is hidden;
-- if there is nothing to focus in the dialog, e.g. in a loader, the focus stays where it was. The dialog takes it when a button or a field appears.
+- if there is nothing to focus in the dialog, e.g. in a loader, the focus stays where it was. The dialog takes it when a button or a field appears, unless something above the dialog has the focus.
 
 A dialog without a background does not take the focus. If its text field has to receive it at once, set `autofocus: true`.
 

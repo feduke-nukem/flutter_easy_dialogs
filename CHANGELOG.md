@@ -1,7 +1,7 @@
 ## 5.2.0
 The public API is the same. A dialog with a background works with the focus the same way as `showDialog`, see [Focus](https://pub.dev/documentation/flutter_easy_dialogs/latest/topics/Decorations-topic.html).
 * **FIX:** `autofocus` works inside of a dialog, the keyboard is opened for it. Previously the field did not receive the focus if the page had it.
-* **FIX:** A dialog with `fadeBackground` or `blurBackground` takes the focus from the page under it, if there is something to focus in the dialog. Enter no longer presses a button of the page, Tab and the arrows stay in the dialog. The keyboard of the page is closed and opened again after the dialog, also if the user has hidden it before. If a loader is replaced with a form, the dialog takes the focus at this moment.
+* **FIX:** A dialog with `fadeBackground` or `blurBackground` takes the focus from the page under it, if there is something to focus in the dialog. Enter no longer presses a button of the page, Tab and the arrows stay in the dialog. The keyboard of the page is closed and opened again after the dialog, also if the user has hidden it before. If a loader is replaced with a form, the dialog takes the focus at this moment, unless something above it has the focus.
 * **FIX:** `tapOutside` no longer dismisses a dialog when a menu that it has opened is tapped, e.g. `DropdownMenu`, `MenuAnchor`, `Autocomplete` or the menu of a text field.
 * **FIX:** `tapOutside` no longer dismisses a dialog when another dialog or a page above it is tapped.
 * **FIX:** `tapOutside` that is applied after `fadeBackground` or `blurBackground` dismisses a dialog on a tap on the background. Previously it worked only before them.

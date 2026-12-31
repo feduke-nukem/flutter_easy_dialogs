@@ -366,6 +366,36 @@ void main() {
       });
     }
 
+    testWidgets('but not on a tap on a decoration after the background', (
+      widgetTester,
+    ) async {
+      await widgetTester.pumpPage(const SizedBox());
+      var presses = 0;
+      final button = EasyDialogDecoration<EasyDialog>.builder(
+        (_, dialog) => Stack(
+          children: [
+            dialog.content,
+            TextButton(onPressed: () => presses++, child: const Text('button')),
+          ],
+        ),
+      );
+      final handle = _positioned
+          .fadeBackground()
+          .decorate(button)
+          .tapOutside()
+          .show();
+      await widgetTester.pumpAndSettle();
+
+      await widgetTester.tap(find.text('button'));
+      await widgetTester.pumpAndSettle();
+      expect(presses, 1);
+      expect(handle.isShown, isTrue);
+
+      await widgetTester.tapAt(const Offset(5.0, 300.0));
+      await widgetTester.pumpAndSettle();
+      expect(handle.isShown, isFalse);
+    });
+
     const panel = SizedBox(
       height: 50.0,
       width: 50.0,

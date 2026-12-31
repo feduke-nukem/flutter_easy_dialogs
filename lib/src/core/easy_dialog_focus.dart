@@ -56,25 +56,26 @@ class _DialogFocusState extends State<_DialogFocus> {
     super.dispose();
   }
 
-  /// It waits for something to focus, e.g. for a form instead of a loader, so a
-  /// loader does not close the keyboard, and for the dialogs above.
   void _takeFocus() {
     if (!mounted) {
       return;
     }
 
-    final canTakeFocus =
-        widget.dialog.state != .hiding &&
-        _node.traversalDescendants.isNotEmpty &&
-        _isFocusCovered;
-
-    if (canTakeFocus) {
-      _node.requestFocus();
+    // A loader has nothing to focus, so it does not close the keyboard. It
+    // could be replaced with a form later.
+    if (_node.traversalDescendants.isEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _takeFocus());
 
       return;
     }
 
-    WidgetsBinding.instance.addPostFrameCallback((_) => _takeFocus());
+    final willTakeFocus = widget.dialog.state != .hiding && _isFocusCovered;
+
+    if (!willTakeFocus) {
+      return;
+    }
+
+    _node.requestFocus();
   }
 
   /// The dialog does not cover the later dialogs and the menus. The one of a
@@ -121,7 +122,9 @@ extension on BuildContext {
 
     visitAncestorElements((element) {
       final isShared =
-          element.widget is Overlay && other.isIn(element.renderObject!);
+          element.widget is Overlay &&
+          self.isIn(element.renderObject!) &&
+          other.isIn(element.renderObject!);
 
       if (!isShared) {
         return true;

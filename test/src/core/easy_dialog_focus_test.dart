@@ -230,11 +230,9 @@ void main() {
         expect(await widgetTester.pressTab(times: 2), [_button, _button]);
       });
 
-      testWidgets('a form waits for the dialog above', (widgetTester) async {
-        await widgetTester.pumpApp(wrap(_page()));
-        final isLoaded = ValueNotifier(false);
-        addTearDown(isLoaded.dispose);
-        widgetTester.show(_loader(isLoaded));
+      testWidgets('a form does not take the focus of the dialog above', (
+        widgetTester,
+      ) async {
         final field = TextField(focusNode: _field, autofocus: true);
         final uppers = [
           () => widgetTester.show(field.fullScreen().fadeBackground()),
@@ -242,17 +240,19 @@ void main() {
         ];
 
         for (final showUpper in uppers) {
-          isLoaded.value = false;
+          await widgetTester.pumpApp(wrap(_page()));
+          final isLoaded = ValueNotifier(false);
+          addTearDown(isLoaded.dispose);
+          final lower = widgetTester.show(_loader(isLoaded));
           final upper = showUpper();
           await widgetTester.pumpAndSettle();
           isLoaded.value = true;
           await widgetTester.pumpAndSettle();
           expect(_field.hasPrimaryFocus, isTrue);
 
-          upper.hide();
+          lower.hide(instantly: true);
+          upper.hide(instantly: true);
           await widgetTester.pumpAndSettle();
-          expect(_pageField.hasFocus, isFalse);
-          expect(await widgetTester.pressTab(times: 1), [_button]);
         }
       });
 
@@ -391,6 +391,35 @@ void main() {
 
       expect(_pageField.hasPrimaryFocus, isTrue);
     });
+
+    testWidgets(
+      'a field outside of it gets the focus back with the window',
+      variant: TargetPlatformVariant.desktop(),
+      (widgetTester) async {
+        await widgetTester.pumpApp(
+          Column(
+            children: [
+              TextField(focusNode: _pageField, autofocus: true),
+              const Expanded(
+                child: FlutterEasyDialogs.scope(
+                  child: SizedBox.expand(key: _host),
+                ),
+              ),
+            ],
+          ),
+        );
+        widgetTester.show(_bottom(_form()).fadeBackground());
+        await widgetTester.pumpAndSettle();
+
+        widgetTester.binding.handleAppLifecycleStateChanged(.inactive);
+        await widgetTester.pump();
+        expect(_pageField.hasFocus, isFalse);
+
+        widgetTester.binding.handleAppLifecycleStateChanged(.resumed);
+        await widgetTester.pumpAndSettle();
+        expect(_pageField.hasPrimaryFocus, isTrue);
+      },
+    );
 
     testWidgets('a page above it keeps the focus', (widgetTester) async {
       await widgetTester.pumpApp(_scope(_page(hasAutofocus: false)));
