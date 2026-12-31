@@ -68,6 +68,11 @@ abstract base class const EasyDialogDismiss<D extends EasyDialog>({
   /// Drags (e.g. scrolling) outside are not treated as taps.
   ///
   /// The tap is not consumed, so widgets below still receive it.
+  ///
+  /// What is shown above the dialog is not outside, e.g. a menu that it has
+  /// opened or a later dialog.
+  ///
+  /// The Escape key does the same if the focus is in the dialog.
   /// {@endtemplate}
   const factory EasyDialogDismiss.tapOutside({
     OnEasyDismissed? onDismissed,
@@ -327,7 +332,7 @@ class _TapOutsideDetectorState extends State<_TapOutsideDetector> {
   @override
   Widget build(BuildContext context) {
     return TapRegion(
-      onTapOutside: (event) => _down = event,
+      onTapOutside: (event) => _down = _isTapAbove(event) ? null : event,
       onTapUpOutside: (event) {
         final down = _down;
         _down = null;
@@ -341,6 +346,57 @@ class _TapOutsideDetectorState extends State<_TapOutsideDetector> {
       },
       child: widget.child,
     );
+  }
+
+  /// Whether something above the dialog is tapped, e.g. a menu that the dialog
+  /// has opened.
+  bool _isTapAbove(PointerDownEvent event) {
+    final hitTest = HitTestResult();
+    WidgetsBinding.instance.hitTestInView(
+      hitTest,
+      event.position,
+      event.viewId,
+    );
+    var dialog = context.findRenderObject()!;
+    var tapped = hitTest.path
+        .map((entry) => entry.target)
+        .whereType<RenderObject>()
+        .first;
+
+    // Up to the children of their closest common parent.
+    while (dialog != tapped && dialog.parent != tapped.parent) {
+      if (dialog.parent!.depth > tapped.parent!.depth) {
+        dialog = dialog.parent!;
+      } else {
+        tapped = tapped.parent!;
+      }
+    }
+
+    // The page could have its own layers, e.g. in a [Stack], they are outside.
+    final areLayers = dialog != tapped && _isOverlay(tapped.parent);
+
+    if (!areLayers) {
+      return false;
+    }
+
+    final layers = <RenderObject>[];
+    tapped.parent!.visitChildren(layers.add);
+
+    return layers.indexOf(tapped) > layers.indexOf(dialog);
+  }
+
+  /// Whether the [renderObject] is of an [Overlay] that has the dialog.
+  bool _isOverlay(RenderObject? renderObject) {
+    var isOverlay = false;
+
+    context.visitAncestorElements((element) {
+      isOverlay =
+          element.widget is Overlay && element.renderObject == renderObject;
+
+      return !isOverlay;
+    });
+
+    return isOverlay;
   }
 }
 
