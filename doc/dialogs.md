@@ -1,6 +1,6 @@
 ## Dialogs
 
-The examples use dot shorthands and primary constructors, they need `sdk: ^3.13.0` in the `pubspec.yaml` of your application.
+The examples use dot shorthands, they need `sdk: ^3.10.0` or higher in the `pubspec.yaml` of your application.
 
 #### Positioned dialogs
 This type of dialogs is used to show at a specific place on the screen using [EasyDialogPosition](https://pub.dev/documentation/flutter_easy_dialogs/latest/flutter_easy_dialogs/EasyDialogPosition.html).

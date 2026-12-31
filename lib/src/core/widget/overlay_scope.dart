@@ -142,9 +142,8 @@ class _OverlayScopeState extends OverlayHostState<OverlayScope> {
 
     // The first one is `false` in a hidden tab of an [IndexedStack], the second
     // one is `false` in a hidden tab of a [CupertinoTabScaffold].
-    // The minimum version of Flutter does not have `TickerMode.valuesOf`.
-    // ignore: deprecated_member_use
-    final isInVisibleTab = Visibility.of(context) && TickerMode.of(context);
+    final isInVisibleTab =
+        Visibility.of(context) && TickerMode.valuesOf(context).enabled;
 
     return isInVisibleTab;
   }

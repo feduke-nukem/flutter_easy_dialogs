@@ -11,9 +11,9 @@ metadata:
 
 # Decorations of flutter_easy_dialogs
 
-The examples need `sdk: ^3.13.0` in the `pubspec.yaml` of the application. With a lower one write `EasyDialogPosition.bottom` instead of `.bottom` and declare the constructors in the body of a class.
+Look at `sdk` in the `pubspec.yaml` of the application. Dot shorthands need `^3.10.0`, with a lower one write `EasyDialogPosition.bottom` instead of `.bottom`. Primary constructors need `^3.13.0`, with a lower one declare the constructor in the body of the class.
 
-`fade`, `swipe` and `banner` have no shorthand: they belong to `EasyDialogAnimation`, `EasyDialogDismiss` and `PositionedShell`, not to `EasyDialogDecoration`.
+`decoration: .fade()` and `.decorate(.banner())` do not compile: `fade`, `swipe` and `banner` belong to `EasyDialogAnimation`, `EasyDialogDismiss` and `PositionedShell`, not to `EasyDialogDecoration`.
 
 A decoration wraps the content of a dialog. Every next one wraps the result of the previous ones, so the order matters.
 

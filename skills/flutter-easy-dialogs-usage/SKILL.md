@@ -10,7 +10,7 @@ metadata:
 
 # Dialogs with flutter_easy_dialogs
 
-The examples need `sdk: ^3.13.0` in the `pubspec.yaml` of the application. With a lower one write `EasyDialogPosition.bottom` instead of `.bottom` and declare the constructors in the body of a class.
+The examples use dot shorthands, they need `sdk: ^3.10.0` or higher in the `pubspec.yaml` of the application. With a lower one write `EasyDialogPosition.bottom` instead of `.bottom`.
 
 ## Setup
 

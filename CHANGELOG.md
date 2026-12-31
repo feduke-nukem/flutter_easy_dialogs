@@ -1,6 +1,6 @@
 ## 5.1.0
 * **CHORE:** Minimum Flutter version is now 3.47.0, minimum Dart version is 3.13.0. The public API and the behavior are the same as in 5.0.0.
-* **DOCS:** The examples and the skills for AI agents use dot shorthands and primary constructors. They need `sdk: ^3.13.0` in the application.
+* **DOCS:** The examples and the skills for AI agents use dot shorthands (`sdk: ^3.10.0` in the application) and primary constructors (`sdk: ^3.13.0`).
 
 ## 5.0.0
 See the [migration guide](https://pub.dev/documentation/flutter_easy_dialogs/latest/topics/Migration%20guide%20from%204.x%20to%205.x-topic.html).

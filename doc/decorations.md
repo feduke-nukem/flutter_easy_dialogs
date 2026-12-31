@@ -2,7 +2,7 @@
 
 This class is intended to add specific look or behavior to the dialog content.
 
-The examples use dot shorthands and primary constructors, they need `sdk: ^3.13.0` in the `pubspec.yaml` of your application.
+The examples use dot shorthands, they need `sdk: ^3.10.0` or higher in the `pubspec.yaml` of your application.
 
 There are several approaches to applying decoration to the dialog:
 

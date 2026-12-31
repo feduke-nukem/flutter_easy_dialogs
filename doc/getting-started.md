@@ -7,7 +7,7 @@ dependencies:
   flutter_easy_dialogs: <latest_version>
 ```
 
-The examples use dot shorthands and primary constructors, they need `sdk: ^3.13.0` in the `pubspec.yaml` of your application.
+The examples use primary constructors and dot shorthands, set `sdk: ^3.13.0` in the `pubspec.yaml` of your application. Dot shorthands alone need `^3.10.0`.
 
 In your library add the following import:
 
