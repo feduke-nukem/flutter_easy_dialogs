@@ -25,11 +25,9 @@ final class FlutterEasyDialogs extends StatelessWidget {
   final bool _isScope;
 
   /// Creates an instance of [FlutterEasyDialogs].
-  const FlutterEasyDialogs({
-    required this.child,
-    super.key,
-  })  : _controller = null,
-        _isScope = false;
+  const FlutterEasyDialogs({required this.child, super.key})
+    : _controller = null,
+      _isScope = false;
 
   /// {@template flutter_easy_dialogs.scope}
   /// Separate dialogs of a page or its part.
@@ -51,8 +49,8 @@ final class FlutterEasyDialogs extends StatelessWidget {
     required this.child,
     EasyDialogsController? controller,
     super.key,
-  })  : _controller = controller,
-        _isScope = true;
+  }) : _controller = controller,
+       _isScope = true;
 
   /// The controller of the closest [FlutterEasyDialogs.scope] or of the whole
   /// application if there is no scope above the [context].
@@ -92,11 +90,7 @@ final class FlutterEasyDialogs extends StatelessWidget {
     bool instantly = false,
     Object? result,
   }) {
-    return controller.hide(
-      id: id,
-      instantly: instantly,
-      result: result,
-    );
+    return controller.hide(id: id, instantly: instantly, result: result);
   }
 
   /// {@macro easy_dialogs_controller.get}
@@ -116,13 +110,14 @@ final class FlutterEasyDialogs extends StatelessWidget {
   /// For using in [MaterialApp.builder].
   static const builder = _builder;
 
-  static TransitionBuilder _builder() => (context, child) =>
-      FlutterEasyDialogs(child: child ?? const SizedBox.shrink());
+  static TransitionBuilder _builder() =>
+      (context, child) =>
+          FlutterEasyDialogs(child: child ?? const SizedBox.shrink());
 
   @override
   Widget build(BuildContext context) => TooltipTargetsScope(
-        child: _isScope
-            ? OverlayScope(controller: _controller, child: child)
-            : OverlayProvider(key: OverlayProvider.stateKey, child: child),
-      );
+    child: _isScope
+        ? OverlayScope(controller: _controller, child: child)
+        : OverlayProvider(key: OverlayProvider.stateKey, child: child),
+  );
 }

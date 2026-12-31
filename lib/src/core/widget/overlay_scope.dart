@@ -31,15 +31,15 @@ class _OverlayScopeState extends OverlayHostState<OverlayScope> {
 
   @override
   Widget build(BuildContext context) => Material(
-        type: MaterialType.transparency,
-        child: buildOverlay(
-          content: OverlayEntry(
-            // Without it the scope could not be used in an unbounded space.
-            canSizeOverlay: true,
-            builder: (_) => widget.child,
-          ),
-        ),
-      );
+    type: MaterialType.transparency,
+    child: buildOverlay(
+      content: OverlayEntry(
+        // Without it the scope could not be used in an unbounded space.
+        canSizeOverlay: true,
+        builder: (_) => widget.child,
+      ),
+    ),
+  );
 
   @override
   void initState() {

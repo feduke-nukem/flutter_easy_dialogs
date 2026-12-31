@@ -1,7 +1,7 @@
 part of 'easy_dialogs_controller.dart';
 
-typedef EasyDialogDecorationBuilder<Dialog extends EasyDialog> = Widget
-    Function(BuildContext context, Dialog dialog);
+typedef EasyDialogDecorationBuilder<Dialog extends EasyDialog> =
+    Widget Function(BuildContext context, Dialog dialog);
 
 /// {@category Decorations}
 /// {@category Migration guide from 2.x to 3.x}
@@ -171,7 +171,8 @@ base mixin _DecorationGroup<D extends EasyDialog> on EasyDialogDecoration<D> {
 }
 
 final class _MultiDecoration<D extends EasyDialog>
-    extends EasyDialogDecoration<D> with _DecorationGroup<D> {
+    extends EasyDialogDecoration<D>
+    with _DecorationGroup<D> {
   @override
   final List<EasyDialogDecoration<D>> decorations;
 
@@ -186,7 +187,8 @@ final class _None<D extends EasyDialog> extends EasyDialogDecoration<D> {
 }
 
 final class _ChainedDecoration<D extends EasyDialog>
-    extends EasyDialogDecoration<D> with _DecorationGroup<D> {
+    extends EasyDialogDecoration<D>
+    with _DecorationGroup<D> {
   final EasyDialogDecoration<D> _first;
   final EasyDialogDecoration<D> _second;
 
@@ -214,12 +216,12 @@ final class _BuilderDecoration<D extends EasyDialog>
     VoidCallback? onHide,
     VoidCallback? onHidden,
     VoidCallback? onDispose,
-  })  : _onDispose = onDispose,
-        _onHidden = onHidden,
-        _onHide = onHide,
-        _onShow = onShow,
-        _onShown = onShown,
-        _onInit = onInit;
+  }) : _onDispose = onDispose,
+       _onHidden = onHidden,
+       _onHide = onHide,
+       _onShow = onShow,
+       _onShown = onShown,
+       _onInit = onInit;
 
   @override
   void init() {
@@ -259,12 +261,7 @@ final class _BuilderDecoration<D extends EasyDialog>
 
   @override
   Widget call(D dialog) {
-    return Builder(
-      builder: (context) => builder(
-        context,
-        dialog,
-      ),
-    );
+    return Builder(builder: (context) => builder(context, dialog));
   }
 }
 
@@ -274,10 +271,8 @@ final class _Draggable<D extends EasyDialog> extends EasyDialogDecoration<D> {
   const _Draggable({this.bounds});
 
   @override
-  Widget call(D dialog) => FreePositioned(
-        child: dialog._place(dialog.content),
-        bounds: bounds,
-      );
+  Widget call(D dialog) =>
+      FreePositioned(child: dialog._place(dialog.content), bounds: bounds);
 }
 
 /// Only marks the dialog, [_KeyboardInset] lifts it.

@@ -10,10 +10,7 @@ final _content = Container(
   width: 200,
   color: Colors.blue,
   alignment: Alignment.center,
-  child: const Text(
-    'Full screen dialog',
-    textAlign: TextAlign.center,
-  ),
+  child: const Text('Full screen dialog', textAlign: TextAlign.center),
 );
 
 void main() {
@@ -46,9 +43,7 @@ void main() {
     });
 
     testWidgets('show one, then show another', (widgetTester) async {
-      await widgetTester.pumpWidget(
-        app(),
-      );
+      await widgetTester.pumpWidget(app());
 
       easyOverlayState.controller.show(
         EasyDialog.fullScreen(content: _content),
@@ -57,11 +52,7 @@ void main() {
       await widgetTester.pumpAndSettle();
 
       easyOverlayState.controller.show(
-        EasyDialog.fullScreen(
-          content: Container(
-            key: const Key('value'),
-          ),
-        ),
+        EasyDialog.fullScreen(content: Container(key: const Key('value'))),
       );
 
       await widgetTester.pumpAndSettle();
@@ -100,18 +91,13 @@ void main() {
 
   test('create with id', () {
     const id = 'id';
-    final dialog = FullScreenDialog(
-      content: const SizedBox.shrink(),
-      id: id,
-    );
+    final dialog = FullScreenDialog(content: const SizedBox.shrink(), id: id);
 
     expect(dialog.id, id);
   });
 
   test('create without id', () {
-    final dialog = FullScreenDialog(
-      content: const SizedBox.shrink(),
-    );
+    final dialog = FullScreenDialog(content: const SizedBox.shrink());
 
     expect(dialog.id, FullScreenDialog.defaultId);
   });

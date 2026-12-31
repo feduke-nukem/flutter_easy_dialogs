@@ -15,9 +15,7 @@ const _content = SizedBox.square(
   child: Center(
     child: SizedBox.square(
       dimension: 150,
-      child: CircularProgressIndicator(
-        strokeWidth: 10.0,
-      ),
+      child: CircularProgressIndicator(strokeWidth: 10.0),
     ),
   ),
 );
@@ -25,14 +23,12 @@ const _content = SizedBox.square(
 final _foregroundAnimations = <String, EasyDialogDecoration<FullScreenDialog>>{
   _foregroundBounce: const EasyDialogAnimation.bounce(),
   _foregroundFade: const EasyDialogAnimation.fade(),
-  _foregroundExpansion:
-      const EasyDialogAnimation<FullScreenDialog>.expansion().chained(
-    EasyDialogDecoration.builder(
-      (context, dialog) => Center(
-        child: dialog.content,
+  _foregroundExpansion: const EasyDialogAnimation<FullScreenDialog>.expansion()
+      .chained(
+        EasyDialogDecoration.builder(
+          (context, dialog) => Center(child: dialog.content),
+        ),
       ),
-    ),
-  ),
 };
 
 final _backgroundAnimations = <String, EasyDialogAnimation<FullScreenDialog>>{
@@ -93,9 +89,7 @@ class _FullScreenDialogManagerBasicUsageScreenState
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Basic usage example'),
-      ),
+      appBar: AppBar(title: const Text('Basic usage example')),
       body: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -109,9 +103,8 @@ class _FullScreenDialogManagerBasicUsageScreenState
                     const Text('Content animation type'),
                     DropdownButton<EasyDialogDecoration<FullScreenDialog>>(
                       items: _contentAnimationTypeDropDownItems,
-                      onChanged: (type) => setState(
-                        () => _selectedForegroundAnimation = type!,
-                      ),
+                      onChanged: (type) =>
+                          setState(() => _selectedForegroundAnimation = type!),
                       value: _selectedForegroundAnimation,
                     ),
                   ],
@@ -122,9 +115,8 @@ class _FullScreenDialogManagerBasicUsageScreenState
                     const Text('Background animation type'),
                     DropdownButton<EasyDialogAnimation<FullScreenDialog>>(
                       items: _backgroundAnimationTypeDropDownItems,
-                      onChanged: (type) => setState(
-                        () => _selectedBackgroundAnimation = type!,
-                      ),
+                      onChanged: (type) =>
+                          setState(() => _selectedBackgroundAnimation = type!),
                       value: _selectedBackgroundAnimation,
                     ),
                   ],
@@ -137,9 +129,8 @@ class _FullScreenDialogManagerBasicUsageScreenState
                 const Text('Dismissible type'),
                 DropdownButton<EasyDialogDismiss<FullScreenDialog>>(
                   items: _dismissibleDropDownItems,
-                  onChanged: (type) => setState(
-                    () => _selectedDismissible = type!,
-                  ),
+                  onChanged: (type) =>
+                      setState(() => _selectedDismissible = type!),
                   value: _selectedDismissible,
                 ),
               ],
@@ -164,11 +155,7 @@ class _FullScreenDialogManagerBasicUsageScreenState
                 if (res == null) return;
                 messenger
                   ..clearSnackBars()
-                  ..showSnackBar(
-                    SnackBar(
-                      content: Text('Result: $res'),
-                    ),
-                  );
+                  ..showSnackBar(SnackBar(content: Text('Result: $res')));
               },
               child: const Text('Show'),
             ),

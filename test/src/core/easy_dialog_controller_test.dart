@@ -45,17 +45,15 @@ class _FailingOverlay implements IEasyOverlay {
 
 void main() {
   group('easy dialog controller', () {
-    testWidgets('show different dialogs. entries correctly reflect',
-        (widgetTester) async {
+    testWidgets('show different dialogs. entries correctly reflect', (
+      widgetTester,
+    ) async {
       await widgetTester.pumpWidget(app());
 
       final controller = easyOverlayState.controller;
 
       controller.show(
-        EasyDialog.positioned(
-          content: Container(),
-          autoHideDuration: null,
-        ),
+        EasyDialog.positioned(content: Container(), autoHideDuration: null),
       );
       await widgetTester.pumpAndSettle(const Duration(seconds: 3));
       controller.show(
@@ -95,10 +93,7 @@ void main() {
       final controller = easyOverlayState.controller;
 
       controller.show(
-        EasyDialog.positioned(
-          content: Container(),
-          autoHideDuration: null,
-        ),
+        EasyDialog.positioned(content: Container(), autoHideDuration: null),
       );
       await widgetTester.pumpAndSettle(const Duration(seconds: 3));
       controller.show(
@@ -129,10 +124,7 @@ void main() {
       final controller = easyOverlayState.controller;
 
       controller.show(
-        EasyDialog.positioned(
-          content: Container(),
-          autoHideDuration: null,
-        ),
+        EasyDialog.positioned(content: Container(), autoHideDuration: null),
       );
       await widgetTester.pumpAndSettle(const Duration(seconds: 3));
       controller.show(
@@ -145,9 +137,7 @@ void main() {
 
       await widgetTester.pumpAndSettle(const Duration(seconds: 3));
 
-      controller.show(
-        EasyDialog.fullScreen(content: Container()),
-      );
+      controller.show(EasyDialog.fullScreen(content: Container()));
 
       await widgetTester.pumpAndSettle(const Duration(seconds: 3));
 
@@ -166,8 +156,9 @@ void main() {
       expect(controller.entries.values.last.dialog, isA<FullScreenDialog>());
     });
 
-    testWidgets('show three positions and hide two of them',
-        (widgetTester) async {
+    testWidgets('show three positions and hide two of them', (
+      widgetTester,
+    ) async {
       await widgetTester.pumpWidget(app());
 
       final controller = easyOverlayState.controller;
@@ -212,35 +203,33 @@ void main() {
       expect(centerDialog.state, EasyDialogLifecycleState.disposed);
     });
 
-    testWidgets('show dialog with decoration and get decoration of exact type ',
-        (widgetTester) async {
-      await widgetTester.pumpWidget(
-        app(),
-      );
+    testWidgets(
+      'show dialog with decoration and get decoration of exact type ',
+      (widgetTester) async {
+        await widgetTester.pumpWidget(app());
 
-      final controller = easyOverlayState.controller;
-      final dialog = EasyDialog.positioned(
-        content: Container(),
-        autoHideDuration: null,
-        decoration: EasyDialogDismiss.tap().chained(
-          _TestDecoration(),
-        ),
-      );
+        final controller = easyOverlayState.controller;
+        final dialog = EasyDialog.positioned(
+          content: Container(),
+          autoHideDuration: null,
+          decoration: EasyDialogDismiss.tap().chained(_TestDecoration()),
+        );
 
-      controller.show(dialog);
+        controller.show(dialog);
 
-      await widgetTester.pumpAndSettle(const Duration(seconds: 3));
+        await widgetTester.pumpAndSettle(const Duration(seconds: 3));
 
-      expect(
-        dialog.context.getDecorationOfExactType<EasyDialogDismiss>(),
-        isA<EasyDialogDismiss>(),
-      );
+        expect(
+          dialog.context.getDecorationOfExactType<EasyDialogDismiss>(),
+          isA<EasyDialogDismiss>(),
+        );
 
-      expect(
-        EasyDialogDecoration.of<_TestDecoration>(dialog.context),
-        isNotNull,
-      );
-    });
+        expect(
+          EasyDialogDecoration.of<_TestDecoration>(dialog.context),
+          isNotNull,
+        );
+      },
+    );
 
     testWidgets('show dialog and dismiss with result', (widgetTester) async {
       await widgetTester.pumpWidget(app());
@@ -255,9 +244,7 @@ void main() {
           key: dialogKey,
         ),
         autoHideDuration: null,
-        decoration: EasyDialogDismiss.tap(
-          onDismissed: () => 0,
-        ),
+        decoration: EasyDialogDismiss.tap(onDismissed: () => 0),
       );
 
       controller.show<int>(dialog).then((value) => result = value);
@@ -274,11 +261,10 @@ void main() {
       expect(result, equals(0));
     });
 
-    testWidgets('show dialog that is shown => assertion error',
-        (widgetTester) async {
-      await widgetTester.pumpWidget(
-        app(),
-      );
+    testWidgets('show dialog that is shown => assertion error', (
+      widgetTester,
+    ) async {
+      await widgetTester.pumpWidget(app());
 
       final controller = easyOverlayState.controller;
       final dialog = EasyDialog.positioned(
@@ -290,17 +276,13 @@ void main() {
 
       await widgetTester.pumpAndSettle(const Duration(seconds: 3));
 
-      expect(
-        () => controller.show(dialog),
-        throwsA(isA<AssertionError>()),
-      );
+      expect(() => controller.show(dialog), throwsA(isA<AssertionError>()));
     });
 
-    testWidgets('show multiple dismiss and find parent for child',
-        (widgetTester) async {
-      await widgetTester.pumpWidget(
-        app(),
-      );
+    testWidgets('show multiple dismiss and find parent for child', (
+      widgetTester,
+    ) async {
+      await widgetTester.pumpWidget(app());
 
       int? result;
       final controller = easyOverlayState.controller;
@@ -314,10 +296,8 @@ void main() {
           EasyDialogAnimation.fade(),
         ),
         EasyDialogDecoration.builder(
-          (context, dialog) => Padding(
-            padding: EdgeInsets.all(10),
-            child: dialog.content,
-          ),
+          (context, dialog) =>
+              Padding(padding: EdgeInsets.all(10), child: dialog.content),
         ),
         _TestDecoration(),
         child,
@@ -338,8 +318,8 @@ void main() {
 
       await widgetTester.pumpAndSettle(const Duration(seconds: 3));
 
-      final foundParent =
-          dialog.context.getParentDecorationOfType<EasyDialogDismiss>(child);
+      final foundParent = dialog.context
+          .getParentDecorationOfType<EasyDialogDismiss>(child);
 
       expect(foundParent, isA<EasyDialogDismiss>());
 
@@ -361,9 +341,7 @@ void main() {
     });
     testWidgets('show and hide via extension', (widgetTester) async {
       await widgetTester.pumpWidget(
-        MaterialApp(
-          builder: FlutterEasyDialogs.builder(),
-        ),
+        MaterialApp(builder: FlutterEasyDialogs.builder()),
       );
 
       int? result;
@@ -393,9 +371,7 @@ void main() {
     });
     testWidgets('show dialog and use vsync of context', (widgetTester) async {
       await widgetTester.pumpWidget(
-        MaterialApp(
-          builder: FlutterEasyDialogs.builder(),
-        ),
+        MaterialApp(builder: FlutterEasyDialogs.builder()),
       );
 
       final dialog = EasyDialog.positioned(
@@ -412,48 +388,45 @@ void main() {
       );
     });
     testWidgets(
-        'show dialog with decoration builder and all callbacks fire correctly',
-        (widgetTester) async {
-      await widgetTester.pumpWidget(
-        MaterialApp(
-          builder: FlutterEasyDialogs.builder(),
-        ),
-      );
+      'show dialog with decoration builder and all callbacks fire correctly',
+      (widgetTester) async {
+        await widgetTester.pumpWidget(
+          MaterialApp(builder: FlutterEasyDialogs.builder()),
+        );
 
-      bool didInit = false;
-      bool didShow = false;
-      bool didShowed = false;
-      bool didHide = false;
-      bool didHided = false;
-      bool didDispose = false;
+        bool didInit = false;
+        bool didShow = false;
+        bool didShowed = false;
+        bool didHide = false;
+        bool didHided = false;
+        bool didDispose = false;
 
-      final dialog = EasyDialog.positioned(
-        content: Container(),
-        autoHideDuration: null,
-        decoration: EasyDialogDecoration.builder(
-          onDispose: () => didDispose = true,
-          onInit: () => didInit = true,
-          onShow: () => didShow = true,
-          onShown: () => didShowed = true,
-          onHide: () => didHide = true,
-          onHidden: () => didHided = true,
-          (context, dialog) => SizedBox(
-            child: dialog.content,
+        final dialog = EasyDialog.positioned(
+          content: Container(),
+          autoHideDuration: null,
+          decoration: EasyDialogDecoration.builder(
+            onDispose: () => didDispose = true,
+            onInit: () => didInit = true,
+            onShow: () => didShow = true,
+            onShown: () => didShowed = true,
+            onHide: () => didHide = true,
+            onHidden: () => didHided = true,
+            (context, dialog) => SizedBox(child: dialog.content),
           ),
-        ),
-      )..show();
+        )..show();
 
-      await widgetTester.pumpAndSettle(const Duration(seconds: 3));
-      dialog.hide();
-      await widgetTester.pumpAndSettle(const Duration(seconds: 3));
+        await widgetTester.pumpAndSettle(const Duration(seconds: 3));
+        dialog.hide();
+        await widgetTester.pumpAndSettle(const Duration(seconds: 3));
 
-      expect(didInit, isTrue);
-      expect(didShow, isTrue);
-      expect(didShowed, isTrue);
-      expect(didHide, isTrue);
-      expect(didHided, isTrue);
-      expect(didDispose, isTrue);
-    });
+        expect(didInit, isTrue);
+        expect(didShow, isTrue);
+        expect(didShowed, isTrue);
+        expect(didHide, isTrue);
+        expect(didHided, isTrue);
+        expect(didDispose, isTrue);
+      },
+    );
 
     testWidgets(
       'show the dialog with the same identity, previous hid => new shown',
@@ -504,32 +477,34 @@ void main() {
     );
 
     Future<void> showAndHideWithAllExtensions(
-        EasyDialog Function(Widget content) dialogBuilder,
-        WidgetTester widgetTester) async {
+      EasyDialog Function(Widget content) dialogBuilder,
+      WidgetTester widgetTester,
+    ) async {
       await widgetTester.pumpWidget(
-        MaterialApp(
-          builder: FlutterEasyDialogs.builder(),
-        ),
+        MaterialApp(builder: FlutterEasyDialogs.builder()),
       );
       const firsKey = Key('first');
 
-      final dialog = dialogBuilder(Container(
-        color: Colors.red,
-        height: 300,
-        width: 300,
-        key: firsKey,
-      ))
-          .fade()
-          .expansion()
-          .animatedTap()
-          .draggable()
-          .fadeBackground()
-          .blurBackground()
-          .tap()
-          .swipe()
-          .slideHorizontal()
-          .slideVertical()
-          .bounce();
+      final dialog =
+          dialogBuilder(
+                Container(
+                  color: Colors.red,
+                  height: 300,
+                  width: 300,
+                  key: firsKey,
+                ),
+              )
+              .fade()
+              .expansion()
+              .animatedTap()
+              .draggable()
+              .fadeBackground()
+              .blurBackground()
+              .tap()
+              .swipe()
+              .slideHorizontal()
+              .slideVertical()
+              .bounce();
 
       dialog.show();
       await widgetTester.pumpAndSettle(const Duration(seconds: 3));
@@ -540,30 +515,27 @@ void main() {
       await widgetTester.pumpAndSettle(const Duration(seconds: 3));
     }
 
-    testWidgets(
-      'show the positioned dialog with all extensions',
-      (widgetTester) async {
-        await showAndHideWithAllExtensions(
-          (content) => content.positioned(
-            autoHideDuration: null,
-          ),
-          widgetTester,
-        );
-      },
-    );
-    testWidgets(
-      'show the positioned dialog with all extensions',
-      (widgetTester) async {
-        await showAndHideWithAllExtensions(
-          (content) => content.fullScreen(),
-          widgetTester,
-        );
-      },
-    );
+    testWidgets('show the positioned dialog with all extensions', (
+      widgetTester,
+    ) async {
+      await showAndHideWithAllExtensions(
+        (content) => content.positioned(autoHideDuration: null),
+        widgetTester,
+      );
+    });
+    testWidgets('show the positioned dialog with all extensions', (
+      widgetTester,
+    ) async {
+      await showAndHideWithAllExtensions(
+        (content) => content.fullScreen(),
+        widgetTester,
+      );
+    });
   });
 
-  testWidgets('a draggable dialog is shown inside of an AlertDialog',
-      (widgetTester) async {
+  testWidgets('a draggable dialog is shown inside of an AlertDialog', (
+    widgetTester,
+  ) async {
     const key = ValueKey('content');
     await widgetTester.pumpWidget(app());
 
@@ -590,22 +562,22 @@ void main() {
       EasyDialogAnimationConfiguration animationConfiguration =
           PositionedDialog.defaultAnimationConfiguration,
       EasyDialogDecoration decoration = const EasyDialogDecoration.none(),
-    }) =>
-        EasyDialog.positioned(
-          id: dialogId,
-          content: Text(text),
-          autoHideDuration: autoHideDuration,
-          animationConfiguration: animationConfiguration,
-          decoration: decoration,
-        );
+    }) => EasyDialog.positioned(
+      id: dialogId,
+      content: Text(text),
+      autoHideDuration: autoHideDuration,
+      animationConfiguration: animationConfiguration,
+      decoration: decoration,
+    );
 
     /// Shows the dialog and records how the future is completed.
     void show<T extends Object?>(
       EasyDialog dialog,
       String name,
       List<String> log,
-    ) =>
-        controller().show<T>(dialog).then(
+    ) => controller()
+        .show<T>(dialog)
+        .then(
           (value) {
             log.add('$name: $value');
           },
@@ -619,19 +591,19 @@ void main() {
       List<String> log, {
       Object? result,
       bool instantly = false,
-    }) =>
-        controller()
-            .hide(id: id, result: result, instantly: instantly)
-            .then((_) {
-          log.add(name);
-        });
+    }) => controller().hide(id: id, result: result, instantly: instantly).then((
+      _,
+    ) {
+      log.add(name);
+    });
 
     /// Less than the duration of the hiding.
     const partially = Duration(milliseconds: 50);
 
     for (final instantly in [false, true]) {
-      testWidgets('hide twice, the second is instantly: $instantly',
-          (widgetTester) async {
+      testWidgets('hide twice, the second is instantly: $instantly', (
+        widgetTester,
+      ) async {
         final log = <String>[];
         await widgetTester.pumpWidget(app());
         // The test fails if the timer is still pending in the end.
@@ -718,8 +690,9 @@ void main() {
     });
 
     for (final isSettled in [false, true]) {
-      testWidgets('replace several times in a row, is settled: $isSettled',
-          (widgetTester) async {
+      testWidgets('replace several times in a row, is settled: $isSettled', (
+        widgetTester,
+      ) async {
         final log = <String>[];
         final b = createDialog('b');
         await widgetTester.pumpWidget(app());
@@ -758,10 +731,10 @@ void main() {
     });
 
     for (final isHiding in [false, true]) {
-      testWidgets(
-          'hide the dialog that is waiting, '
-          'the previous one was already hiding: $isHiding',
-          (widgetTester) async {
+      testWidgets('hide the dialog that is waiting, '
+          'the previous one was already hiding: $isHiding', (
+        widgetTester,
+      ) async {
         final log = <String>[];
         final b = createDialog('b');
         await widgetTester.pumpWidget(app());
@@ -801,8 +774,9 @@ void main() {
       });
     }
 
-    testWidgets('hideWhere takes the dialogs that are waiting into account',
-        (widgetTester) async {
+    testWidgets('hideWhere takes the dialogs that are waiting into account', (
+      widgetTester,
+    ) async {
       final log = <String>[];
       final a = createDialog('a');
       final b = createDialog('b');
@@ -816,16 +790,18 @@ void main() {
       await widgetTester.pump(partially);
       controller()
           .hideWhere<EasyDialog>(
-        (dialog) =>
-            dialog.context.getDecorationOfExactType<
-                    EasyDialogDismiss<EasyDialog>>() ==
-                null &&
-            identical(dialog, b),
-        instantly: true,
-      )
+            (dialog) =>
+                dialog.context
+                        .getDecorationOfExactType<
+                          EasyDialogDismiss<EasyDialog>
+                        >() ==
+                    null &&
+                identical(dialog, b),
+            instantly: true,
+          )
           .then((_) {
-        log.add('hide b');
-      });
+            log.add('hide b');
+          });
       await widgetTester.pump();
       // It does not match, so its animation goes on.
       expect(find.text('a'), findsOneWidget);
@@ -877,8 +853,9 @@ void main() {
       ]);
     });
 
-    testWidgets('is shown in onHidden, but not in onDispose',
-        (widgetTester) async {
+    testWidgets('is shown in onHidden, but not in onDispose', (
+      widgetTester,
+    ) async {
       final log = <String>[];
       bool isShown() => easyOverlayState.controller.isShown(id: 'a');
       await widgetTester.pumpWidget(app());
@@ -901,8 +878,9 @@ void main() {
       expect(log, ['onHidden: true', 'onDispose: false']);
     });
 
-    testWidgets('a dialog shown from onDispose replaces the waiting one',
-        (widgetTester) async {
+    testWidgets('a dialog shown from onDispose replaces the waiting one', (
+      widgetTester,
+    ) async {
       final log = <String>[];
       await widgetTester.pumpWidget(app());
       show<int>(
@@ -925,8 +903,9 @@ void main() {
       expect(find.text('c'), findsOneWidget);
     });
 
-    testWidgets('the last of two dialogs shown from onDispose is displayed',
-        (widgetTester) async {
+    testWidgets('the last of two dialogs shown from onDispose is displayed', (
+      widgetTester,
+    ) async {
       final log = <String>[];
       await widgetTester.pumpWidget(app());
       show<int>(
@@ -941,8 +920,8 @@ void main() {
                   'b',
                   animationConfiguration:
                       const EasyDialogAnimationConfiguration.bounded(
-                    startValue: 0.5,
-                  ),
+                        startValue: 0.5,
+                      ),
                 ),
                 'b',
                 log,
@@ -963,8 +942,9 @@ void main() {
       expect(find.text('c'), findsOneWidget);
     });
 
-    testWidgets('dismiss of the previous dialog does not cancel the new one',
-        (widgetTester) async {
+    testWidgets('dismiss of the previous dialog does not cancel the new one', (
+      widgetTester,
+    ) async {
       final log = <String>[];
       await widgetTester.pumpWidget(app());
       show<int>(
@@ -1030,8 +1010,9 @@ void main() {
       });
     }
 
-    testWidgets('auto hide of a hidden dialog when its controller is reused',
-        (widgetTester) async {
+    testWidgets('auto hide of a hidden dialog when its controller is reused', (
+      widgetTester,
+    ) async {
       final log = <String>[];
       final animationController = createTestController()
         ..duration = const Duration(milliseconds: 300);
@@ -1067,8 +1048,9 @@ void main() {
       animationController.dispose();
     });
 
-    testWidgets('the next dialog reuses the controller of the hidden one',
-        (widgetTester) async {
+    testWidgets('the next dialog reuses the controller of the hidden one', (
+      widgetTester,
+    ) async {
       final log = <String>[];
       final animationController = createTestController()
         ..duration = const Duration(milliseconds: 300);
@@ -1099,37 +1081,37 @@ void main() {
       late AnimationController animationController;
 
       setUp(
-        () => animationController = createTestController()
-          ..duration = const Duration(milliseconds: 300),
+        () =>
+            animationController = createTestController()
+              ..duration = const Duration(milliseconds: 300),
       );
 
       EasyDialog createShared(
         String text, {
         required bool willDispose,
         VoidCallback? onDispose,
-      }) =>
-          createDialog(
-            text,
-            decoration: EasyDialogDecoration.builder(
-              (_, dialog) => dialog.content,
-              onDispose: onDispose,
-            ),
-            animationConfiguration:
-                EasyDialogAnimationConfiguration.withController(
-              animationController,
-              willForward: true,
-              willReverse: true,
-              willDispose: willDispose,
-            ),
-          );
+      }) => createDialog(
+        text,
+        decoration: EasyDialogDecoration.builder(
+          (_, dialog) => dialog.content,
+          onDispose: onDispose,
+        ),
+        animationConfiguration: EasyDialogAnimationConfiguration.withController(
+          animationController,
+          willForward: true,
+          willReverse: true,
+          willDispose: willDispose,
+        ),
+      );
 
       final isDisposed = predicate<AnimationController>(
         (controller) => controller.toString().contains('DISPOSED'),
         'is disposed',
       );
 
-      testWidgets('it is displayed, the other one is cancelled',
-          (widgetTester) async {
+      testWidgets('it is displayed, the other one is cancelled', (
+        widgetTester,
+      ) async {
         final log = <String>[];
         await widgetTester.pumpWidget(app());
         show<int>(createShared('a', willDispose: false), 'a', log);
@@ -1147,8 +1129,9 @@ void main() {
         animationController.dispose();
       });
 
-      testWidgets('it is the next request of the same dialog',
-          (widgetTester) async {
+      testWidgets('it is the next request of the same dialog', (
+        widgetTester,
+      ) async {
         final log = <String>[];
         final dialog = createShared('b', willDispose: true);
         await widgetTester.pumpWidget(app());
@@ -1185,8 +1168,7 @@ void main() {
       });
 
       for (final isReplaced in [false, true]) {
-        testWidgets(
-            'the other one is cancelled from its onDispose, '
+        testWidgets('the other one is cancelled from its onDispose, '
             'is replaced: $isReplaced', (widgetTester) async {
           final log = <String>[];
           final waiting = createShared('b', willDispose: true);
@@ -1208,10 +1190,7 @@ void main() {
 
           expect(log, unorderedEquals(['a: null', 'b: null']));
           expect(find.text('b'), findsNothing);
-          expect(
-            find.text('c'),
-            isReplaced ? findsOneWidget : findsNothing,
-          );
+          expect(find.text('c'), isReplaced ? findsOneWidget : findsNothing);
           expect(animationController, isDisposed);
         });
       }
@@ -1232,46 +1211,50 @@ void main() {
 
     for (final isAutoHidden in [false, true]) {
       testWidgets(
-          'the application has stopped the hiding, auto hide: $isAutoHidden',
-          (widgetTester) async {
-        final log = <String>[];
-        final animationController = createTestController()
-          ..duration = const Duration(milliseconds: 300);
-        await widgetTester.pumpWidget(app());
-        show<int>(
-          createDialog(
-            'a',
-            autoHideDuration: isAutoHidden ? const Duration(seconds: 1) : null,
-            animationConfiguration:
-                EasyDialogAnimationConfiguration.withController(
-              animationController,
-              willForward: true,
-              willReverse: true,
+        'the application has stopped the hiding, auto hide: $isAutoHidden',
+        (widgetTester) async {
+          final log = <String>[];
+          final animationController = createTestController()
+            ..duration = const Duration(milliseconds: 300);
+          await widgetTester.pumpWidget(app());
+          show<int>(
+            createDialog(
+              'a',
+              autoHideDuration: isAutoHidden
+                  ? const Duration(seconds: 1)
+                  : null,
+              animationConfiguration:
+                  EasyDialogAnimationConfiguration.withController(
+                    animationController,
+                    willForward: true,
+                    willReverse: true,
+                  ),
             ),
-          ),
-          'show',
-          log,
-        );
-        await widgetTester.pumpAndSettle();
-        animationController
-          ..reverse()
-          ..value = 0.6;
+            'show',
+            log,
+          );
+          await widgetTester.pumpAndSettle();
+          animationController
+            ..reverse()
+            ..value = 0.6;
 
-        if (!isAutoHidden) {
-          hide('hide', log);
-        }
+          if (!isAutoHidden) {
+            hide('hide', log);
+          }
 
-        await widgetTester.pump(const Duration(seconds: 1));
-        await widgetTester.pumpAndSettle();
+          await widgetTester.pump(const Duration(seconds: 1));
+          await widgetTester.pumpAndSettle();
 
-        expect(log, contains('show: null'));
-        expect(find.text('a'), findsNothing);
-        animationController.dispose();
-      });
+          expect(log, contains('show: null'));
+          expect(find.text('a'), findsNothing);
+          animationController.dispose();
+        },
+      );
     }
 
-    testWidgets('the application finishes the animation itself',
-        (widgetTester) async {
+    testWidgets('the application finishes the animation itself', (
+      widgetTester,
+    ) async {
       final log = <String>[];
       final animationController = createTestController()..value = 1;
       await widgetTester.pumpWidget(app());
@@ -1280,8 +1263,8 @@ void main() {
           'a',
           animationConfiguration:
               EasyDialogAnimationConfiguration.withController(
-            animationController,
-          ),
+                animationController,
+              ),
         ),
         'show',
         log,
@@ -1301,8 +1284,9 @@ void main() {
 
     for (final instantly in [false, true]) {
       for (final callback in ['init', 'call']) {
-        testWidgets('hide from $callback, instantly: $instantly',
-            (widgetTester) async {
+        testWidgets('hide from $callback, instantly: $instantly', (
+          widgetTester,
+        ) async {
           final log = <String>[];
           final callbacks = <String>[];
           await widgetTester.pumpWidget(app());
@@ -1311,8 +1295,8 @@ void main() {
               'a',
               animationConfiguration:
                   const EasyDialogAnimationConfiguration.bounded(
-                startValue: 0.5,
-              ),
+                    startValue: 0.5,
+                  ),
               decoration: _CallbackDecoration((name) {
                 callbacks.add(name);
 
@@ -1341,8 +1325,9 @@ void main() {
       }
     }
 
-    testWidgets('auto hide if a decoration finishes the animation itself',
-        (widgetTester) async {
+    testWidgets('auto hide if a decoration finishes the animation itself', (
+      widgetTester,
+    ) async {
       final log = <String>[];
       final animationController = createTestController()
         ..duration = const Duration(milliseconds: 300);
@@ -1353,9 +1338,9 @@ void main() {
           autoHideDuration: const Duration(seconds: 1),
           animationConfiguration:
               EasyDialogAnimationConfiguration.withController(
-            animationController,
-            willReverse: true,
-          ),
+                animationController,
+                willReverse: true,
+              ),
           decoration: _CallbackDecoration((callback) {
             if (callback != 'call') {
               return;
@@ -1428,51 +1413,53 @@ void main() {
       expect(controller.isShown(id: id), isFalse);
     });
 
-    testWidgets('the last one is displayed if it is shown during a replacement',
-        (widgetTester) async {
-      final log = <String>[];
-      final callbacks = <String>[];
-      var isReplacing = false;
-      await widgetTester.pumpWidget(
-        MaterialApp(
-          onNavigationNotification: (notification) {
-            if (notification.canHandlePop || !isReplacing) {
+    testWidgets(
+      'the last one is displayed if it is shown during a replacement',
+      (widgetTester) async {
+        final log = <String>[];
+        final callbacks = <String>[];
+        var isReplacing = false;
+        await widgetTester.pumpWidget(
+          MaterialApp(
+            onNavigationNotification: (notification) {
+              if (notification.canHandlePop || !isReplacing) {
+                return true;
+              }
+
+              isReplacing = false;
+              show<int>(createDialog('c'), 'c', log);
+
               return true;
-            }
+            },
+            builder: (_, __) => createHost(child: const SizedBox()),
+          ),
+        );
+        show<int>(
+          EasyDialog.fullScreen(id: id, content: const Text('a')),
+          'a',
+          log,
+        );
+        await widgetTester.pumpAndSettle();
+        isReplacing = true;
+        show<int>(
+          createDialog('b', decoration: _CallbackDecoration(callbacks.add)),
+          'b',
+          log,
+        );
+        await widgetTester.pumpAndSettle();
 
-            isReplacing = false;
-            show<int>(createDialog('c'), 'c', log);
+        expect(isReplacing, isFalse);
+        expect(callbacks.first, 'init');
+        expect(callbacks.last, 'dispose');
+        expect(log, unorderedEquals(['a: null', 'b: null']));
+        expect(find.text('b'), findsNothing);
+        expect(find.text('c'), findsOneWidget);
 
-            return true;
-          },
-          builder: (_, __) => createHost(child: const SizedBox()),
-        ),
-      );
-      show<int>(
-        EasyDialog.fullScreen(id: id, content: const Text('a')),
-        'a',
-        log,
-      );
-      await widgetTester.pumpAndSettle();
-      isReplacing = true;
-      show<int>(
-        createDialog('b', decoration: _CallbackDecoration(callbacks.add)),
-        'b',
-        log,
-      );
-      await widgetTester.pumpAndSettle();
-
-      expect(isReplacing, isFalse);
-      expect(callbacks.first, 'init');
-      expect(callbacks.last, 'dispose');
-      expect(log, unorderedEquals(['a: null', 'b: null']));
-      expect(find.text('b'), findsNothing);
-      expect(find.text('c'), findsOneWidget);
-
-      hide('hide', log);
-      await widgetTester.pumpAndSettle();
-      expect(find.text('c'), findsNothing);
-    });
+        hide('hide', log);
+        await widgetTester.pumpAndSettle();
+        expect(find.text('c'), findsNothing);
+      },
+    );
 
     group('a dialog that waits for the id', () {
       final callbacks = <String>[];
@@ -1496,13 +1483,15 @@ void main() {
         return (waiting, log);
       }
 
-      testWidgets('has an animation that is not started yet',
-          (widgetTester) async {
+      testWidgets('has an animation that is not started yet', (
+        widgetTester,
+      ) async {
         final (waiting, log) = await pumpWaiting(widgetTester);
         expect(waiting.context.animation.isDismissed, isTrue);
 
-        controller()
-            .hideWhere<EasyDialog>((e) => e.context.animation.isDismissed);
+        controller().hideWhere<EasyDialog>(
+          (e) => e.context.animation.isDismissed,
+        );
         await widgetTester.pumpAndSettle();
         expect(log, unorderedEquals(['a: null', 'b: null']));
         expect(find.text('b'), findsNothing);
@@ -1510,21 +1499,23 @@ void main() {
 
       for (final isHostRemoved in [false, true]) {
         testWidgets(
-            'is not created if all are removed, the host too: $isHostRemoved',
-            (widgetTester) async {
-          final (_, log) = await pumpWaiting(widgetTester);
+          'is not created if all are removed, the host too: $isHostRemoved',
+          (widgetTester) async {
+            final (_, log) = await pumpWaiting(widgetTester);
 
-          if (!isHostRemoved) {
-            controller().hideWhere<EasyDialog>((_) => true, instantly: true);
-          }
+            if (!isHostRemoved) {
+              controller().hideWhere<EasyDialog>((_) => true, instantly: true);
+            }
 
-          await widgetTester
-              .pumpWidget(isHostRemoved ? const SizedBox() : app());
-          await widgetTester.pumpAndSettle();
+            await widgetTester.pumpWidget(
+              isHostRemoved ? const SizedBox() : app(),
+            );
+            await widgetTester.pumpAndSettle();
 
-          expect(callbacks, isEmpty);
-          expect(log, unorderedEquals(['a: null', 'b: null']));
-        });
+            expect(callbacks, isEmpty);
+            expect(log, unorderedEquals(['a: null', 'b: null']));
+          },
+        );
       }
 
       testWidgets('is hidden with its own context', (widgetTester) async {
@@ -1540,8 +1531,9 @@ void main() {
     });
 
     group('async result', () {
-      testWidgets('its type is wider than the type of show',
-          (widgetTester) async {
+      testWidgets('its type is wider than the type of show', (
+        widgetTester,
+      ) async {
         final log = <String>[];
         await widgetTester.pumpWidget(app());
         show<int>(
@@ -1563,8 +1555,9 @@ void main() {
         expect(log, ['show: 5']);
       });
 
-      testWidgets('only show waits for it, hide and the next dialog do not',
-          (widgetTester) async {
+      testWidgets('only show waits for it, hide and the next dialog do not', (
+        widgetTester,
+      ) async {
         final log = <String>[];
         await widgetTester.pumpWidget(app());
         show<int>(createDialog('a'), 'a', log);
@@ -1584,8 +1577,9 @@ void main() {
         expect(log, ['hide a', 'a: 5']);
       });
 
-      testWidgets('onDismissed waits for hide of its own dialog',
-          (widgetTester) async {
+      testWidgets('onDismissed waits for hide of its own dialog', (
+        widgetTester,
+      ) async {
         final log = <String>[];
         await widgetTester.pumpWidget(app());
         show<int>(
@@ -1619,8 +1613,9 @@ void main() {
 
       for (final MapEntry(key: name, value: onDismissed)
           in emptyAnswers.entries) {
-        testWidgets('onDismissed returns $name, the result of hide is taken',
-            (widgetTester) async {
+        testWidgets('onDismissed returns $name, the result of hide is taken', (
+          widgetTester,
+        ) async {
           final log = <String>[];
           await widgetTester.pumpWidget(app());
           show<int>(
@@ -1677,28 +1672,24 @@ void main() {
 
       for (final delay in [Duration.zero, const Duration(seconds: 5)]) {
         for (final isListened in [false, true]) {
-          testWidgets(
-              'its error after $delay is reported once, '
+          testWidgets('its error after $delay is reported once, '
               'show is listened to: $isListened', (widgetTester) async {
             final log = <String>[];
-            await runZonedGuarded(
-              () async {
-                await widgetTester.pumpWidget(app());
-                isListened
-                    ? show<int>(createDialog('a'), 'show', log)
-                    : controller().show<int>(createDialog('a'));
-                await widgetTester.pumpAndSettle();
+            await runZonedGuarded(() async {
+              await widgetTester.pumpWidget(app());
+              isListened
+                  ? show<int>(createDialog('a'), 'show', log)
+                  : controller().show<int>(createDialog('a'));
+              await widgetTester.pumpAndSettle();
 
-                controller().hide(
-                  id: id,
-                  result: Future<int>.delayed(delay, () => throw 'failed'),
-                );
-                controller().hideWhere((_) => true);
-                await widgetTester.pumpAndSettle();
-                await widgetTester.pump(delay);
-              },
-              (error, _) => log.add('unhandled: $error'),
-            );
+              controller().hide(
+                id: id,
+                result: Future<int>.delayed(delay, () => throw 'failed'),
+              );
+              controller().hideWhere((_) => true);
+              await widgetTester.pumpAndSettle();
+              await widgetTester.pump(delay);
+            }, (error, _) => log.add('unhandled: $error'));
 
             expect(log, [isListened ? 'show: failed' : 'unhandled: failed']);
           });
@@ -1732,8 +1723,6 @@ final class _AlertDecoration extends EasyDialogDecoration<EasyDialog> {
 final class _TestDecoration extends EasyDialogDecoration<PositionedDialog> {
   @override
   Widget call(PositionedDialog dialog) {
-    return SizedBox(
-      child: dialog.content,
-    );
+    return SizedBox(child: dialog.content);
   }
 }

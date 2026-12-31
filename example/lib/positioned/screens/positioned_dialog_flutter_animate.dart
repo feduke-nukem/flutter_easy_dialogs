@@ -15,16 +15,12 @@ class _PositionedDialogFlutterAnimateState
     with SingleTickerProviderStateMixin {
   late final _controller = AnimationController(
     vsync: this,
-    duration: const Duration(
-      milliseconds: 1500,
-    ),
+    duration: const Duration(milliseconds: 1500),
   );
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Positioned Dialog Flutter Animate'),
-      ),
+      appBar: AppBar(title: const Text('Positioned Dialog Flutter Animate')),
       body: Center(
         child: ElevatedButton(
           onPressed: () {
@@ -33,9 +29,9 @@ class _PositionedDialogFlutterAnimateState
               EasyDialog.positioned(
                 animationConfiguration:
                     EasyDialogAnimationConfiguration.withController(
-                  _controller,
-                  willReverse: true,
-                ),
+                      _controller,
+                      willReverse: true,
+                    ),
                 decoration: EasyDialogDecoration.builder(
                   (context, dialog) => dialog.content
                       .animate(controller: _controller)

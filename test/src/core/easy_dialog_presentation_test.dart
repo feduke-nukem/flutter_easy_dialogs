@@ -197,8 +197,9 @@ class _Scenario {
     });
     final content = Text(show.name);
     final configuration = createConfiguration(id);
-    final autoHideDuration =
-        chance(20) ? const Duration(milliseconds: 200) : null;
+    final autoHideDuration = chance(20)
+        ? const Duration(milliseconds: 200)
+        : null;
     show.isHiddenItself |= autoHideDuration != null;
 
     show.dialog = chance(50)
@@ -237,18 +238,20 @@ class _Scenario {
       );
     }
 
-    controller.show<int>(show.dialog).then<void>(
-      (_) => complete(),
-      onError: (Object error) {
-        complete();
-        check(
-          'show fails only with its own errors',
-          error == _callbackError ||
-              error == _resultError ||
-              error is TypeError,
+    controller
+        .show<int>(show.dialog)
+        .then<void>(
+          (_) => complete(),
+          onError: (Object error) {
+            complete();
+            check(
+              'show fails only with its own errors',
+              error == _callbackError ||
+                  error == _resultError ||
+                  error is TypeError,
+            );
+          },
         );
-      },
-    );
   }
 
   EasyDialogAnimationConfiguration createConfiguration(Object id) {
@@ -317,16 +320,16 @@ class _Scenario {
   }
 
   Object? createResult() => switch (random.nextInt(8)) {
-        0 => 5,
-        1 => 'not int',
-        2 => Future<int>.value(5),
-        3 => Future<Object?>.delayed(const Duration(seconds: 1), () => 5),
-        4 => Future<int>.delayed(
-            Duration(milliseconds: pick([0, 1000])),
-            () => throw _resultError,
-          )..ignore(),
-        _ => null,
-      };
+    0 => 5,
+    1 => 'not int',
+    2 => Future<int>.value(5),
+    3 => Future<Object?>.delayed(const Duration(seconds: 1), () => 5),
+    4 => Future<int>.delayed(
+      Duration(milliseconds: pick([0, 1000])),
+      () => throw _resultError,
+    )..ignore(),
+    _ => null,
+  };
 
   void hide(Object id) {
     if (!controller.isShown(id: id)) {
@@ -389,10 +392,9 @@ class _Scenario {
 
   /// Whether a dialog takes the back button.
   bool get isBackTaken => shows.any(
-        (e) =>
-            e.dialog is FullScreenDialog &&
-            e.count('init') != e.count('dispose'),
-      );
+    (e) =>
+        e.dialog is FullScreenDialog && e.count('init') != e.count('dispose'),
+  );
 
   /// The application is asked only if there is no dialog to ask.
   Future<void> sendBack(
@@ -452,7 +454,7 @@ class _ReusedController extends AnimationController {
   bool isDisposed = false;
 
   _ReusedController({required super.duration})
-      : super(vsync: const TestVSync());
+    : super(vsync: const TestVSync());
 
   @override
   void dispose() {
@@ -492,7 +494,7 @@ const _callbacks = [
   'onShown',
   'onHide',
   'onHidden',
-  'dispose'
+  'dispose',
 ];
 
 final class _LifecycleDecoration extends EasyDialogDecoration<EasyDialog> {

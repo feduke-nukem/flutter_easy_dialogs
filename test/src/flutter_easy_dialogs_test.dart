@@ -3,13 +3,9 @@ import 'package:flutter_easy_dialogs/flutter_easy_dialogs.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const _key = Key('dialog');
-const _content = SizedBox(
-  key: _key,
-);
+const _content = SizedBox(key: _key);
 
-Widget get _app => MaterialApp(
-      builder: FlutterEasyDialogs.builder(),
-    );
+Widget get _app => MaterialApp(builder: FlutterEasyDialogs.builder());
 
 void main() {
   test('create', () {
@@ -21,11 +17,7 @@ void main() {
 
     final controller = FlutterEasyDialogs.controller;
 
-    controller.show(
-      PositionedDialog(
-        content: _content,
-      ),
-    );
+    controller.show(PositionedDialog(content: _content));
 
     await widgetTester.pumpAndSettle(const Duration(seconds: 5));
 
@@ -38,19 +30,15 @@ void main() {
     expect(find.byKey(_key), findsNothing);
   });
 
-  testWidgets('show different dialogs. entries correctly reflect',
-      (widgetTester) async {
+  testWidgets('show different dialogs. entries correctly reflect', (
+    widgetTester,
+  ) async {
     await widgetTester.pumpWidget(
-      MaterialApp(
-        builder: FlutterEasyDialogs.builder(),
-      ),
+      MaterialApp(builder: FlutterEasyDialogs.builder()),
     );
 
     FlutterEasyDialogs.show(
-      EasyDialog.positioned(
-        content: Container(),
-        autoHideDuration: null,
-      ),
+      EasyDialog.positioned(content: Container(), autoHideDuration: null),
     );
     await widgetTester.pumpAndSettle(const Duration(seconds: 3));
     FlutterEasyDialogs.show(
@@ -71,9 +59,7 @@ void main() {
     );
     expect(FlutterEasyDialogs.controller.entries.length, equals(2));
 
-    FlutterEasyDialogs.show(
-      EasyDialog.fullScreen(content: Container()),
-    );
+    FlutterEasyDialogs.show(EasyDialog.fullScreen(content: Container()));
 
     await widgetTester.pumpAndSettle(const Duration(seconds: 3));
 
@@ -85,16 +71,11 @@ void main() {
   });
   testWidgets('show different and hide where type', (widgetTester) async {
     await widgetTester.pumpWidget(
-      MaterialApp(
-        builder: FlutterEasyDialogs.builder(),
-      ),
+      MaterialApp(builder: FlutterEasyDialogs.builder()),
     );
 
     FlutterEasyDialogs.show(
-      EasyDialog.positioned(
-        content: Container(),
-        autoHideDuration: null,
-      ),
+      EasyDialog.positioned(content: Container(), autoHideDuration: null),
     );
     await widgetTester.pumpAndSettle(const Duration(seconds: 3));
     FlutterEasyDialogs.show(
@@ -124,16 +105,11 @@ void main() {
 
   testWidgets('show different and hide where', (widgetTester) async {
     await widgetTester.pumpWidget(
-      MaterialApp(
-        builder: FlutterEasyDialogs.builder(),
-      ),
+      MaterialApp(builder: FlutterEasyDialogs.builder()),
     );
 
     FlutterEasyDialogs.show(
-      EasyDialog.positioned(
-        content: Container(),
-        autoHideDuration: null,
-      ),
+      EasyDialog.positioned(content: Container(), autoHideDuration: null),
     );
     await widgetTester.pumpAndSettle(const Duration(seconds: 3));
     FlutterEasyDialogs.show(
@@ -146,9 +122,7 @@ void main() {
 
     await widgetTester.pumpAndSettle(const Duration(seconds: 3));
 
-    FlutterEasyDialogs.show(
-      EasyDialog.fullScreen(content: Container()),
-    );
+    FlutterEasyDialogs.show(EasyDialog.fullScreen(content: Container()));
 
     await widgetTester.pumpAndSettle(const Duration(seconds: 3));
 
@@ -175,31 +149,23 @@ void main() {
     );
   });
 
-  testWidgets(
-    'show and hide with result',
-    (widgetTester) async {
-      await widgetTester.pumpWidget(
-        MaterialApp(
-          builder: FlutterEasyDialogs.builder(),
-        ),
-      );
+  testWidgets('show and hide with result', (widgetTester) async {
+    await widgetTester.pumpWidget(
+      MaterialApp(builder: FlutterEasyDialogs.builder()),
+    );
 
-      int? result;
+    int? result;
 
-      FlutterEasyDialogs.show<int>(
-        EasyDialog.fullScreen(
-          id: 'full',
-          content: Container(),
-        ),
-      ).then((value) => result = value);
+    FlutterEasyDialogs.show<int>(
+      EasyDialog.fullScreen(id: 'full', content: Container()),
+    ).then((value) => result = value);
 
-      await widgetTester.pumpAndSettle(const Duration(seconds: 3));
+    await widgetTester.pumpAndSettle(const Duration(seconds: 3));
 
-      FlutterEasyDialogs.hide(id: 'full', result: 9);
+    FlutterEasyDialogs.hide(id: 'full', result: 9);
 
-      await widgetTester.pumpAndSettle(const Duration(seconds: 3));
+    await widgetTester.pumpAndSettle(const Duration(seconds: 3));
 
-      expect(result, equals(9));
-    },
-  );
+    expect(result, equals(9));
+  });
 }

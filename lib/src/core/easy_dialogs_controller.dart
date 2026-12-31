@@ -81,7 +81,8 @@ class EasyDialogsController {
 
   EasyDialogHandle<T> _show<T extends Object?>(EasyDialog dialog) {
     // It is still being removed if it is shown from its own `dispose`.
-    final isHidden = dialog.state == EasyDialogLifecycleState.disposed &&
+    final isHidden =
+        dialog.state == EasyDialogLifecycleState.disposed &&
         !_presentations.any((other) => other.dialog == dialog);
 
     if (isHidden) {
@@ -216,9 +217,8 @@ class EasyDialogsController {
     _updateBackTarget();
   }
 
-  void _unregister(_Presentation presentation) => entries.removeWhere(
-        (_, registered) => registered == presentation,
-      );
+  void _unregister(_Presentation presentation) =>
+      entries.removeWhere((_, registered) => registered == presentation);
 
   /// Gives the id of the removed [presentation] to the waiting one.
   void _release(_Presentation presentation) {
@@ -323,8 +323,8 @@ abstract base class EasyDialog with EasyDialogLifecycle {
     EasyDialogDecoration decoration = const EasyDialogDecoration.none(),
     this.animationConfiguration =
         const EasyDialogAnimationConfiguration.bounded(),
-  })  : _content = content,
-        _decoration = decoration;
+  }) : _content = content,
+       _decoration = decoration;
 
   /// Shortcut for [FullScreenDialog].
   factory EasyDialog.fullScreen({
@@ -502,9 +502,9 @@ final class EasyDialogContext {
     required _Presentation presentation,
     required List<EasyDialogDecoration> decorations,
     Animation<double>? animation,
-  })  : _presentation = presentation,
-        _decorations = decorations,
-        _animation = animation;
+  }) : _presentation = presentation,
+       _decorations = decorations,
+       _animation = animation;
 
   /// @nodoc
   TickerProvider get vsync => _presentation.controller.overlay;
@@ -513,10 +513,7 @@ final class EasyDialogContext {
   Animation<double> get animation => _animation ?? _presentation.animation;
 
   /// Hide associated dialog.
-  Future<void> hideDialog({
-    bool instantly = false,
-    Object? result,
-  }) =>
+  Future<void> hideDialog({bool instantly = false, Object? result}) =>
       _presentation.dismiss(instantly: instantly, result: result);
 
   /// Get decoration of exact type.
@@ -590,10 +587,7 @@ extension EasyDialogsX on EasyDialog {
   ///
   /// If it was never shown, hides the dialog of the application with the same
   /// [EasyDialog.id], see [FlutterEasyDialogs.hide].
-  Future<void> hide({
-    bool instantly = false,
-    Object? result,
-  }) {
+  Future<void> hide({bool instantly = false, Object? result}) {
     final lastShow = _context?._presentation;
 
     if (lastShow == null) {
@@ -624,21 +618,16 @@ extension EasyDialogsX on EasyDialog {
         .._state = EasyDialogLifecycleState.created;
 
   /// {@macro easy_dialog_animation.fade}
-  EasyDialog fade({Curve curve = EasyDialogAnimation.defaultCurve}) => decorate(
-        EasyDialogAnimation.fade(curve: curve),
-      );
+  EasyDialog fade({Curve curve = EasyDialogAnimation.defaultCurve}) =>
+      decorate(EasyDialogAnimation.fade(curve: curve));
 
   /// {@macro easy_dialog_animation.expansion}
   EasyDialog expansion({Curve curve = EasyDialogAnimation.defaultCurve}) =>
-      decorate(
-        EasyDialogAnimation.expansion(curve: curve),
-      );
+      decorate(EasyDialogAnimation.expansion(curve: curve));
 
   /// {@macro easy_dialog_animation.bounce}
   EasyDialog bounce({Curve curve = EasyDialogAnimation.defaultCurve}) =>
-      decorate(
-        EasyDialogAnimation.bounce(curve: curve),
-      );
+      decorate(EasyDialogAnimation.bounce(curve: curve));
 
   /// {@macro easy_dialog_animation.slideHorizontal}
   EasyDialog slideHorizontal({
@@ -646,10 +635,7 @@ extension EasyDialogsX on EasyDialog {
     HorizontalSlideDirection direction = _SlideHorizontal._defaultDirection,
   }) {
     return decorate(
-      EasyDialogAnimation.slideHorizontal(
-        curve: curve,
-        direction: direction,
-      ),
+      EasyDialogAnimation.slideHorizontal(curve: curve, direction: direction),
     );
   }
 
@@ -659,10 +645,7 @@ extension EasyDialogsX on EasyDialog {
     VerticalSlideDirection direction = _SlideVertical._defaultDirection,
   }) {
     return decorate(
-      EasyDialogAnimation.slideVertical(
-        curve: curve,
-        direction: direction,
-      ),
+      EasyDialogAnimation.slideVertical(curve: curve, direction: direction),
     );
   }
 
@@ -789,9 +772,7 @@ extension EasyDialogsX on EasyDialog {
     );
   }
 
-  EasyDialog draggable({
-    Rect? bounds,
-  }) {
+  EasyDialog draggable({Rect? bounds}) {
     return decorate(_Draggable(bounds: bounds));
   }
 

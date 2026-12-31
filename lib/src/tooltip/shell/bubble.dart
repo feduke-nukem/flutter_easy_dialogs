@@ -52,19 +52,19 @@ final class _Bubble extends TooltipShell {
         final shift = TooltipDialog.shiftOf(context);
 
         TooltipBubbleBorder border() => TooltipBubbleBorder(
-              arrowSide: arrowSide,
-              arrowAlignment: TooltipBubbleBorder.arrowAlignmentOf(alignment),
-              // Keep pointing at the target when the bubble is shifted.
-              arrowOffset: switch (arrowSide) {
-                AxisDirection.up || AxisDirection.down => -shift.value.dx,
-                AxisDirection.left || AxisDirection.right => -shift.value.dy,
-                null => 0.0,
-              },
-              arrowLength: arrowLength,
-              arrowBaseWidth: arrowBaseWidth,
-              borderRadius: borderRadius,
-              side: side,
-            );
+          arrowSide: arrowSide,
+          arrowAlignment: TooltipBubbleBorder.arrowAlignmentOf(alignment),
+          // Keep pointing at the target when the bubble is shifted.
+          arrowOffset: switch (arrowSide) {
+            AxisDirection.up || AxisDirection.down => -shift.value.dx,
+            AxisDirection.left || AxisDirection.right => -shift.value.dy,
+            null => 0.0,
+          },
+          arrowLength: arrowLength,
+          arrowBaseWidth: arrowBaseWidth,
+          borderRadius: borderRadius,
+          side: side,
+        );
 
         return CustomPaint(
           painter: _BubblePainter(
@@ -178,8 +178,7 @@ class TooltipBubbleBorder extends ShapeBorder {
       AxisDirection.left => EdgeInsets.only(left: arrowLength),
       AxisDirection.right => EdgeInsets.only(right: arrowLength),
       null => EdgeInsets.zero,
-    }
-        .add(EdgeInsets.all(side.width));
+    }.add(EdgeInsets.all(side.width));
   }
 
   @override
@@ -190,13 +189,29 @@ class TooltipBubbleBorder extends ShapeBorder {
   Path getOuterPath(Rect rect, {TextDirection? textDirection}) {
     final body = switch (arrowSide) {
       AxisDirection.up => Rect.fromLTRB(
-          rect.left, rect.top + arrowLength, rect.right, rect.bottom),
+        rect.left,
+        rect.top + arrowLength,
+        rect.right,
+        rect.bottom,
+      ),
       AxisDirection.down => Rect.fromLTRB(
-          rect.left, rect.top, rect.right, rect.bottom - arrowLength),
+        rect.left,
+        rect.top,
+        rect.right,
+        rect.bottom - arrowLength,
+      ),
       AxisDirection.left => Rect.fromLTRB(
-          rect.left + arrowLength, rect.top, rect.right, rect.bottom),
+        rect.left + arrowLength,
+        rect.top,
+        rect.right,
+        rect.bottom,
+      ),
       AxisDirection.right => Rect.fromLTRB(
-          rect.left, rect.top, rect.right - arrowLength, rect.bottom),
+        rect.left,
+        rect.top,
+        rect.right - arrowLength,
+        rect.bottom,
+      ),
       null => rect,
     };
     final bubble = Path()..addRRect(borderRadius.toRRect(body));
@@ -211,7 +226,8 @@ class TooltipBubbleBorder extends ShapeBorder {
         arrowSide == AxisDirection.up || arrowSide == AxisDirection.down;
     final halfBase = arrowBaseWidth / 2;
     // Keep the arrow off the rounded corners.
-    final inset = halfBase +
+    final inset =
+        halfBase +
         (vertical
             ? math.max(borderRadius.topLeft.x, borderRadius.bottomRight.x)
             : math.max(borderRadius.topLeft.y, borderRadius.bottomRight.y));
@@ -221,30 +237,31 @@ class TooltipBubbleBorder extends ShapeBorder {
     final aligned = vertical
         ? Alignment(arrowAlignment, 0.0).withinRect(body).dx
         : Alignment(0.0, arrowAlignment).withinRect(body).dy;
-    final center =
-        min > max ? (min + max) / 2 : (aligned + arrowOffset).clamp(min, max);
+    final center = min > max
+        ? (min + max) / 2
+        : (aligned + arrowOffset).clamp(min, max);
 
     final points = switch (arrowSide!) {
       AxisDirection.up => [
-          Offset(center - halfBase, body.top),
-          Offset(center, body.top - arrowLength),
-          Offset(center + halfBase, body.top),
-        ],
+        Offset(center - halfBase, body.top),
+        Offset(center, body.top - arrowLength),
+        Offset(center + halfBase, body.top),
+      ],
       AxisDirection.down => [
-          Offset(center - halfBase, body.bottom),
-          Offset(center, body.bottom + arrowLength),
-          Offset(center + halfBase, body.bottom),
-        ],
+        Offset(center - halfBase, body.bottom),
+        Offset(center, body.bottom + arrowLength),
+        Offset(center + halfBase, body.bottom),
+      ],
       AxisDirection.left => [
-          Offset(body.left, center - halfBase),
-          Offset(body.left - arrowLength, center),
-          Offset(body.left, center + halfBase),
-        ],
+        Offset(body.left, center - halfBase),
+        Offset(body.left - arrowLength, center),
+        Offset(body.left, center + halfBase),
+      ],
       AxisDirection.right => [
-          Offset(body.right, center - halfBase),
-          Offset(body.right + arrowLength, center),
-          Offset(body.right, center + halfBase),
-        ],
+        Offset(body.right, center - halfBase),
+        Offset(body.right + arrowLength, center),
+        Offset(body.right, center + halfBase),
+      ],
     };
 
     return Path()..addPolygon(points, true);
@@ -254,20 +271,17 @@ class TooltipBubbleBorder extends ShapeBorder {
   void paint(Canvas canvas, Rect rect, {TextDirection? textDirection}) {
     if (side.style == BorderStyle.none || side.width == 0.0) return;
 
-    canvas.drawPath(
-      getOuterPath(rect.deflate(side.width / 2)),
-      side.toPaint(),
-    );
+    canvas.drawPath(getOuterPath(rect.deflate(side.width / 2)), side.toPaint());
   }
 
   @override
   ShapeBorder scale(double t) => TooltipBubbleBorder(
-        arrowSide: arrowSide,
-        arrowAlignment: arrowAlignment,
-        arrowOffset: arrowOffset * t,
-        arrowLength: arrowLength * t,
-        arrowBaseWidth: arrowBaseWidth * t,
-        borderRadius: borderRadius * t,
-        side: side.scale(t),
-      );
+    arrowSide: arrowSide,
+    arrowAlignment: arrowAlignment,
+    arrowOffset: arrowOffset * t,
+    arrowLength: arrowLength * t,
+    arrowBaseWidth: arrowBaseWidth * t,
+    borderRadius: borderRadius * t,
+    side: side.scale(t),
+  );
 }

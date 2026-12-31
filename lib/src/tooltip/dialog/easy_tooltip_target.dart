@@ -15,11 +15,7 @@ class EasyTooltipTarget extends StatefulWidget {
   final Widget child;
 
   /// Creates an instance of [EasyTooltipTarget].
-  const EasyTooltipTarget({
-    required this.id,
-    required this.child,
-    super.key,
-  });
+  const EasyTooltipTarget({required this.id, required this.child, super.key});
 
   @override
   State<EasyTooltipTarget> createState() => _EasyTooltipTargetState();

@@ -11,9 +11,7 @@ enum FullScreenDialogRoutes {
 
   final String name;
 
-  const FullScreenDialogRoutes({
-    required this.name,
-  });
+  const FullScreenDialogRoutes({required this.name});
 
   Widget get screen {
     switch (this) {
@@ -21,11 +19,10 @@ enum FullScreenDialogRoutes {
         return HomeTemplate(
           title: 'Full Screen Dialog Manager',
           destinations: {
-            for (var element in FullScreenDialogRoutes.values
-                .where(
-                  (element) => element != FullScreenDialogRoutes.home,
-                )
-                .toList())
+            for (var element
+                in FullScreenDialogRoutes.values
+                    .where((element) => element != FullScreenDialogRoutes.home)
+                    .toList())
               (element).name: () => (element).route,
           },
         );

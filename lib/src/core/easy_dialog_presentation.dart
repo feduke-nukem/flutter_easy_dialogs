@@ -26,9 +26,9 @@ class _Presentation<T extends Object?> with _ResultFuture<T> {
   var isDismissing = false;
 
   _Presentation({required this.controller, required this.dialog})
-      : animation = dialog.animationConfiguration.createController(
-          controller.overlay,
-        ) {
+    : animation = dialog.animationConfiguration.createController(
+        controller.overlay,
+      ) {
     dialog._context = EasyDialogContext._(presentation: this, decorations: []);
     result = _waitForResult();
   }

@@ -14,14 +14,17 @@ const _targetId = 'target';
 
 const _scope = FlutterEasyDialogs.scope(child: SizedBox.expand(key: _page));
 
-EasyDialog _top(Key key) =>
-    SizedBox(key: key, height: _dialogSize, width: _dialogSize)
-        .positioned(autoHideDuration: null)
-        .fade();
+EasyDialog _top(Key key) => SizedBox(
+  key: key,
+  height: _dialogSize,
+  width: _dialogSize,
+).positioned(autoHideDuration: null).fade();
 
-EasyDialog _tooltip(Key key) =>
-    SizedBox(key: key, height: _dialogSize, width: _dialogSize)
-        .tooltip(targetId: _targetId);
+EasyDialog _tooltip(Key key) => SizedBox(
+  key: key,
+  height: _dialogSize,
+  width: _dialogSize,
+).tooltip(targetId: _targetId);
 
 /// It is closed with the back button.
 EasyDialog _fullScreen(Key key) =>
@@ -89,9 +92,8 @@ Future<void> _show(
 }
 
 Future<void> _push(WidgetTester widgetTester, Widget page) async {
-  _rootNavigator(widgetTester).push<void>(
-    MaterialPageRoute(builder: (_) => page),
-  );
+  _rootNavigator(widgetTester)
+      .push<void>(MaterialPageRoute(builder: (_) => page));
   await widgetTester.pumpAndSettle();
 }
 
@@ -107,16 +109,15 @@ Future<void> _pressBack(WidgetTester widgetTester) async {
 
 void main() {
   group('the controller', () {
-    testWidgets('is of the closest scope or of the application',
-        (widgetTester) async {
+    testWidgets('is of the closest scope or of the application', (
+      widgetTester,
+    ) async {
       await _pumpApp(widgetTester, const SizedBox.expand(key: _page));
       expect(_of(widgetTester, _page), same(FlutterEasyDialogs.controller));
 
       await _push(
         widgetTester,
-        const FlutterEasyDialogs.scope(
-          child: SizedBox.expand(key: _pageAbove),
-        ),
+        const FlutterEasyDialogs.scope(child: SizedBox.expand(key: _pageAbove)),
       );
       final scope = _of(widgetTester, _pageAbove);
       expect(scope, isNot(same(FlutterEasyDialogs.controller)));
@@ -125,8 +126,9 @@ void main() {
       expect(_of(widgetTester, _scopeDialog), same(scope));
     });
 
-    testWidgets('is not found without FlutterEasyDialogs',
-        (widgetTester) async {
+    testWidgets('is not found without FlutterEasyDialogs', (
+      widgetTester,
+    ) async {
       await widgetTester.pumpWidget(const SizedBox(key: _page));
       final context = widgetTester.element(find.byKey(_page));
 
@@ -160,8 +162,9 @@ void main() {
       expect(_isVisible(_scopeDialog), isTrue);
     });
 
-    testWidgets('EasyDialog.hide is for the one it was shown in',
-        (widgetTester) async {
+    testWidgets('EasyDialog.hide is for the one it was shown in', (
+      widgetTester,
+    ) async {
       await _pumpApp(widgetTester, _scope);
       final dialog = _top(_scopeDialog);
       FlutterEasyDialogs.show(_top(_rootDialog));
@@ -217,8 +220,9 @@ void main() {
     }
   });
 
-  testWidgets('nothing is shown or hidden after the page is closed',
-      (widgetTester) async {
+  testWidgets('nothing is shown or hidden after the page is closed', (
+    widgetTester,
+  ) async {
     await _pumpApp(widgetTester, const SizedBox());
     await _push(widgetTester, _scope);
     final controller = _of(widgetTester, _page);
@@ -267,8 +271,9 @@ void main() {
       expect(await dialogsController.show<int>(_top(_scopeDialog)), isNull);
     });
 
-    testWidgets('is used again when the scope is created again',
-        (widgetTester) async {
+    testWidgets('is used again when the scope is created again', (
+      widgetTester,
+    ) async {
       await _pumpApp(widgetTester, _ControllerPage(key: page));
       final dialogsController = page.currentState!.dialogsController;
       await _show(widgetTester, dialogsController, _top(_scopeDialog));
@@ -284,8 +289,9 @@ void main() {
       expect(_isVisible(_scopeDialog), isTrue);
     });
 
-    testWidgets('a dialog of the previous scope does not hide the new one',
-        (widgetTester) async {
+    testWidgets('a dialog of the previous scope does not hide the new one', (
+      widgetTester,
+    ) async {
       await _pumpApp(widgetTester, _ControllerPage(key: page));
       final dialogsController = page.currentState!.dialogsController;
       final previous = _top(_rootDialog);
@@ -305,24 +311,26 @@ void main() {
       expect(_isVisible(_scopeDialog), isTrue);
     });
 
-    testWidgets('the same dialog is shown in the application and in the scope',
-        (widgetTester) async {
-      await _pumpApp(widgetTester, _ControllerPage(key: page));
-      final dialog = _top(_scopeDialog);
+    testWidgets(
+      'the same dialog is shown in the application and in the scope',
+      (widgetTester) async {
+        await _pumpApp(widgetTester, _ControllerPage(key: page));
+        final dialog = _top(_scopeDialog);
 
-      for (final controller in [
-        FlutterEasyDialogs.controller,
-        page.currentState!.dialogsController,
-      ]) {
-        await _show(widgetTester, controller, dialog);
-        expect(controller.isShown(id: dialog.id), isTrue);
-        expect(dialog.isShown, isTrue);
+        for (final controller in [
+          FlutterEasyDialogs.controller,
+          page.currentState!.dialogsController,
+        ]) {
+          await _show(widgetTester, controller, dialog);
+          expect(controller.isShown(id: dialog.id), isTrue);
+          expect(dialog.isShown, isTrue);
 
-        dialog.hide();
-        await widgetTester.pumpAndSettle();
-        expect(controller.isShown(id: dialog.id), isFalse);
-      }
-    });
+          dialog.hide();
+          await widgetTester.pumpAndSettle();
+          expect(controller.isShown(id: dialog.id), isFalse);
+        }
+      },
+    );
 
     // The order in which Flutter replaces the scopes depends on their parent.
     final parents = <String, Widget Function(Widget scope)>{
@@ -331,8 +339,9 @@ void main() {
     };
 
     for (final MapEntry(key: name, value: build) in parents.entries) {
-      testWidgets('is given to a scope with another key in $name',
-          (widgetTester) async {
+      testWidgets('is given to a scope with another key in $name', (
+        widgetTester,
+      ) async {
         final dialogsController = EasyDialogsController();
         addTearDown(dialogsController.dispose);
 
@@ -350,7 +359,10 @@ void main() {
           expect(dialogsController.entries, isEmpty);
 
           await _show(
-              widgetTester, dialogsController, _fullScreen(_scopeDialog));
+            widgetTester,
+            dialogsController,
+            _fullScreen(_scopeDialog),
+          );
           expect(_isVisible(_scopeDialog), isTrue);
         }
 
@@ -367,7 +379,7 @@ void main() {
 
       for (final [top, bottom] in [
         controllers,
-        controllers.reversed.toList()
+        controllers.reversed.toList(),
       ]) {
         await _pumpApp(
           widgetTester,
@@ -434,11 +446,14 @@ void main() {
       addTearDown(dialogsController.dispose);
 
       await expectLater(
-          dialogsController.show(_top(_scopeDialog)), throwsFlutterError);
+        dialogsController.show(_top(_scopeDialog)),
+        throwsFlutterError,
+      );
     });
 
-    testWidgets('fails in a scope that is wrapped with another one',
-        (widgetTester) async {
+    testWidgets('fails in a scope that is wrapped with another one', (
+      widgetTester,
+    ) async {
       final dialogsController = EasyDialogsController();
       addTearDown(dialogsController.dispose);
       final scope = FlutterEasyDialogs.scope(
@@ -456,26 +471,29 @@ void main() {
     });
 
     for (final isApplication in [true, false]) {
-      testWidgets('fails in two places, one is the application: $isApplication',
-          (widgetTester) async {
-        final dialogsController = EasyDialogsController();
-        addTearDown(dialogsController.dispose);
-        await _pumpApp(widgetTester, const SizedBox());
-        final used =
-            isApplication ? FlutterEasyDialogs.controller : dialogsController;
+      testWidgets(
+        'fails in two places, one is the application: $isApplication',
+        (widgetTester) async {
+          final dialogsController = EasyDialogsController();
+          addTearDown(dialogsController.dispose);
+          await _pumpApp(widgetTester, const SizedBox());
+          final used = isApplication
+              ? FlutterEasyDialogs.controller
+              : dialogsController;
 
-        await _pumpApp(
-          widgetTester,
-          FlutterEasyDialogs.scope(
-            controller: dialogsController,
-            child: FlutterEasyDialogs.scope(
-              controller: used,
-              child: const SizedBox(),
+          await _pumpApp(
+            widgetTester,
+            FlutterEasyDialogs.scope(
+              controller: dialogsController,
+              child: FlutterEasyDialogs.scope(
+                controller: used,
+                child: const SizedBox(),
+              ),
             ),
-          ),
-        );
-        expect(widgetTester.takeException(), isAssertionError);
-      });
+          );
+          expect(widgetTester.takeException(), isAssertionError);
+        },
+      );
     }
   });
 
@@ -485,9 +503,10 @@ void main() {
     testWidgets('by its timer', (widgetTester) async {
       await _pumpApp(widgetTester, _scope);
       var isHidden = false;
-      final dialog = const SizedBox(key: _scopeDialog, height: _dialogSize)
-          .positioned(autoHideDuration: duration)
-          .fade();
+      final dialog = const SizedBox(
+        key: _scopeDialog,
+        height: _dialogSize,
+      ).positioned(autoHideDuration: duration).fade();
       _of(widgetTester, _page).show(dialog).then((_) => isHidden = true);
       await widgetTester.pumpAndSettle();
       await _push(widgetTester, const SizedBox());
@@ -497,8 +516,9 @@ void main() {
       expect(isHidden, isTrue);
     });
 
-    testWidgets('if the page is covered during the animation',
-        (widgetTester) async {
+    testWidgets('if the page is covered during the animation', (
+      widgetTester,
+    ) async {
       await _pumpApp(widgetTester, _scope);
       final dialog = _top(_scopeDialog);
       await _show(widgetTester, _of(widgetTester, _page), dialog);
@@ -527,8 +547,9 @@ void main() {
       );
     });
 
-    testWidgets('a scope is as big as its child in an unbounded space',
-        (widgetTester) async {
+    testWidgets('a scope is as big as its child in an unbounded space', (
+      widgetTester,
+    ) async {
       const size = Size(200.0, 100.0);
       await _pumpApp(
         widgetTester,
@@ -540,23 +561,20 @@ void main() {
           ],
         ),
       );
-      await _show(
-        widgetTester,
-        _of(widgetTester, _page),
-        _top(_scopeDialog),
-      );
+      await _show(widgetTester, _of(widgetTester, _page), _top(_scopeDialog));
 
       expect(widgetTester.getSize(find.byKey(_page)), size);
       expect(
-        widgetTester.getRect(find.byKey(_page)).contains(
-              widgetTester.getCenter(find.byKey(_scopeDialog)),
-            ),
+        widgetTester
+            .getRect(find.byKey(_page))
+            .contains(widgetTester.getCenter(find.byKey(_scopeDialog))),
         isTrue,
       );
     });
 
-    testWidgets('a draggable dialog is aligned within the scope',
-        (widgetTester) async {
+    testWidgets('a draggable dialog is aligned within the scope', (
+      widgetTester,
+    ) async {
       await _pumpApp(
         widgetTester,
         const Align(
@@ -568,10 +586,10 @@ void main() {
         widgetTester,
         _of(widgetTester, _page),
         const ColoredBox(
-          key: _scopeDialog,
-          color: Colors.black,
-          child: SizedBox.square(dimension: _dialogSize),
-        )
+              key: _scopeDialog,
+              color: Colors.black,
+              child: SizedBox.square(dimension: _dialogSize),
+            )
             .positioned(
               position: EasyDialogPosition.center,
               autoHideDuration: null,
@@ -593,16 +611,11 @@ void main() {
         widgetTester,
         ValueListenableBuilder(
           valueListenable: text,
-          builder: (_, value, __) => FlutterEasyDialogs.scope(
-            child: Text(value, key: _page),
-          ),
+          builder: (_, value, __) =>
+              FlutterEasyDialogs.scope(child: Text(value, key: _page)),
         ),
       );
-      await _show(
-        widgetTester,
-        _of(widgetTester, _page),
-        _top(_scopeDialog),
-      );
+      await _show(widgetTester, _of(widgetTester, _page), _top(_scopeDialog));
       text.value = 'new';
       await widgetTester.pump();
 
@@ -636,8 +649,9 @@ void main() {
       return isShown;
     }
 
-    testWidgets('is shown from the scope and from the application',
-        (widgetTester) async {
+    testWidgets('is shown from the scope and from the application', (
+      widgetTester,
+    ) async {
       await pumpTarget(widgetTester);
       _of(widgetTester, _page).show(_tooltip(_scopeDialog));
       FlutterEasyDialogs.show(_tooltip(_rootDialog));
@@ -663,8 +677,9 @@ void main() {
   });
 
   group('back', () {
-    testWidgets('is for the dialog of the application first',
-        (widgetTester) async {
+    testWidgets('is for the dialog of the application first', (
+      widgetTester,
+    ) async {
       await _pumpApp(widgetTester, _scope);
       await _show(
         widgetTester,
@@ -685,8 +700,9 @@ void main() {
       expect(_isVisible(_scopeDialog), isFalse);
     });
 
-    testWidgets('as a gesture is for the dialog, not for its page',
-        (widgetTester) async {
+    testWidgets('as a gesture is for the dialog, not for its page', (
+      widgetTester,
+    ) async {
       await _pumpApp(
         widgetTester,
         const SizedBox(),
@@ -741,9 +757,7 @@ void main() {
       const dialogAbove = ValueKey('dialogAbove');
       await _push(
         widgetTester,
-        const FlutterEasyDialogs.scope(
-          child: SizedBox.expand(key: _pageAbove),
-        ),
+        const FlutterEasyDialogs.scope(child: SizedBox.expand(key: _pageAbove)),
       );
       await _show(
         widgetTester,
@@ -759,8 +773,9 @@ void main() {
       expect(_isVisible(_scopeDialog), isTrue);
     });
 
-    testWidgets('is for the popup route above a nested navigator',
-        (widgetTester) async {
+    testWidgets('is for the popup route above a nested navigator', (
+      widgetTester,
+    ) async {
       await _pumpApp(
         widgetTester,
         HeroControllerScope.none(
@@ -805,8 +820,9 @@ void main() {
       expect(_isVisible(_scopeDialog), isTrue);
     });
 
-    testWidgets('is for the dialog, not for the pages inside of the scope',
-        (widgetTester) async {
+    testWidgets('is for the dialog, not for the pages inside of the scope', (
+      widgetTester,
+    ) async {
       await _pumpApp(
         widgetTester,
         FlutterEasyDialogs.scope(
@@ -832,8 +848,9 @@ void main() {
       expect(_isVisible(_pageAbove), isTrue);
     });
 
-    testWidgets('is for the page above the navigator with the scope',
-        (widgetTester) async {
+    testWidgets('is for the page above the navigator with the scope', (
+      widgetTester,
+    ) async {
       await _pumpApp(
         widgetTester,
         HeroControllerScope.none(
@@ -855,8 +872,9 @@ void main() {
       expect(_isVisible(_scopeDialog), isTrue);
     });
 
-    testWidgets('closes the dialogs of two scopes of a page one by one',
-        (widgetTester) async {
+    testWidgets('closes the dialogs of two scopes of a page one by one', (
+      widgetTester,
+    ) async {
       const second = ValueKey('second');
       const secondDialog = ValueKey('secondDialog');
       await _pumpApp(
@@ -915,13 +933,15 @@ void main() {
           return null;
         },
       );
-      widgetTester.binding
-          .handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      widgetTester.binding.handleAppLifecycleStateChanged(
+        AppLifecycleState.resumed,
+      );
       await _pumpApp(widgetTester, home);
     }
 
-    testWidgets('that back is taken when the page above is closed',
-        (widgetTester) async {
+    testWidgets('that back is taken when the page above is closed', (
+      widgetTester,
+    ) async {
       await start(widgetTester, _scope);
       await _show(
         widgetTester,
@@ -938,8 +958,9 @@ void main() {
       expect(sent.last, isFalse);
     });
 
-    testWidgets('the same if the scope is inside of a nested navigator',
-        (widgetTester) async {
+    testWidgets('the same if the scope is inside of a nested navigator', (
+      widgetTester,
+    ) async {
       await start(
         widgetTester,
         HeroControllerScope.none(
@@ -964,8 +985,9 @@ void main() {
       expect(sent.last, isFalse);
     });
 
-    testWidgets('about the page when the dialog above it is hidden',
-        (widgetTester) async {
+    testWidgets('about the page when the dialog above it is hidden', (
+      widgetTester,
+    ) async {
       await start(widgetTester, const SizedBox());
       await _push(widgetTester, _scope);
       await _show(
@@ -981,20 +1003,19 @@ void main() {
     });
 
     final tabs = <String, Widget Function(int index)>{
-      'an IndexedStack': (index) => IndexedStack(
-            index: index,
-            children: const [_scope, SizedBox()],
-          ),
+      'an IndexedStack': (index) =>
+          IndexedStack(index: index, children: const [_scope, SizedBox()]),
       // The same as in a CupertinoTabScaffold.
       'an Offstage': (index) => Offstage(
-            offstage: index != 0,
-            child: TickerMode(enabled: index == 0, child: _scope),
-          ),
+        offstage: index != 0,
+        child: TickerMode(enabled: index == 0, child: _scope),
+      ),
     };
 
     for (final MapEntry(key: name, value: build) in tabs.entries) {
-      testWidgets('about the dialog of the current tab of $name',
-          (widgetTester) async {
+      testWidgets('about the dialog of the current tab of $name', (
+        widgetTester,
+      ) async {
         await start(
           widgetTester,
           ValueListenableBuilder(
@@ -1024,8 +1045,9 @@ void main() {
       });
     }
 
-    testWidgets('that back is free when the scope is removed',
-        (widgetTester) async {
+    testWidgets('that back is free when the scope is removed', (
+      widgetTester,
+    ) async {
       await start(
         widgetTester,
         ValueListenableBuilder(
@@ -1044,8 +1066,9 @@ void main() {
       expect(sent.last, isFalse);
     });
 
-    testWidgets('nothing after the application is removed with a scope',
-        (widgetTester) async {
+    testWidgets('nothing after the application is removed with a scope', (
+      widgetTester,
+    ) async {
       await start(widgetTester, _scope);
       await _show(
         widgetTester,

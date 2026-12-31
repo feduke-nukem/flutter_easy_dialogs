@@ -155,8 +155,8 @@ class AndroidBackHandler with WidgetsBindingObserver {
         StatefulElement(state: final WidgetsBindingObserver state) => state,
         Element(
           widget: Router(
-            backButtonDispatcher: final WidgetsBindingObserver dispatcher
-          )
+            backButtonDispatcher: final WidgetsBindingObserver dispatcher,
+          ),
         ) =>
           dispatcher,
         _ => null,

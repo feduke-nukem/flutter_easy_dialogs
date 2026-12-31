@@ -12,9 +12,7 @@ void main() {
       key: key,
     );
     await widgetTester.pumpWidget(
-      MaterialApp(
-        home: FreePositioned(child: widget),
-      ),
+      MaterialApp(home: FreePositioned(child: widget)),
     );
 
     expect(find.byKey(key), findsOneWidget);

@@ -139,9 +139,7 @@ final class DefaultEasyOverlayBoxInsertion extends EasyOverlayBoxInsertion {
       'only single one $EasyDialogsOverlayEntry with the same $id can be inserted at the same time',
     );
 
-    final entry = EasyDialogsOverlayEntry(
-      builder: (_) => dialog,
-    );
+    final entry = EasyDialogsOverlayEntry(builder: (_) => dialog);
 
     box.put(id, entry);
 

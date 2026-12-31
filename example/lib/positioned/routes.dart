@@ -21,11 +21,10 @@ enum PositionedDialogRoutes {
         return HomeTemplate(
           title: 'Positioned Dialog Manager',
           destinations: {
-            for (var element in PositionedDialogRoutes.values
-                .where(
-                  (element) => element != PositionedDialogRoutes.home,
-                )
-                .toList())
+            for (var element
+                in PositionedDialogRoutes.values
+                    .where((element) => element != PositionedDialogRoutes.home)
+                    .toList())
               (element).name: () => (element).route,
           },
         );

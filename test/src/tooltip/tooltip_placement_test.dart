@@ -24,27 +24,26 @@ Widget _app(Widget home, {GlobalKey<NavigatorState>? navigatorKey}) =>
     );
 
 Widget _positioned({Rect rect = _targetRect, Widget child = _target}) => Stack(
-      children: [Positioned.fromRect(rect: rect, child: child)],
-    );
+  children: [Positioned.fromRect(rect: rect, child: child)],
+);
 
 Widget _aligned(Alignment alignment) => Align(
-      alignment: alignment,
-      child: const SizedBox.square(dimension: 40.0, child: _target),
-    );
+  alignment: alignment,
+  child: const SizedBox.square(dimension: 40.0, child: _target),
+);
 
 TooltipDialog _tooltip({
   Size size = _contentSize,
   Object targetId = _targetId,
   Alignment alignment = TooltipDialog.defaultAlignment,
-}) =>
-    _content(size).tooltip(targetId: targetId, alignment: alignment);
+}) => _content(size).tooltip(targetId: targetId, alignment: alignment);
 
 /// It is visible for `hitTestable`, unlike an empty box.
 Widget _content(Size size) => SizedBox.fromSize(
-      key: dialogKey,
-      size: size,
-      child: const ColoredBox(color: Colors.black),
-    );
+  key: dialogKey,
+  size: size,
+  child: const ColoredBox(color: Colors.black),
+);
 
 /// A tooltip with the content that is changed without the application.
 TooltipDialog _resizable(
@@ -81,13 +80,10 @@ extension on WidgetTester {
 
   /// The part of the tooltip that `expansion` has already revealed.
   Rect get shownClip => getRect(
-        find
-            .ancestor(
-              of: find.byKey(dialogKey),
-              matching: find.byType(ClipRect),
-            )
-            .first,
-      );
+    find
+        .ancestor(of: find.byKey(dialogKey), matching: find.byType(ClipRect))
+        .first,
+  );
 
   void resize(Size size) {
     addTearDown(view.reset);
@@ -241,8 +237,9 @@ void main() {
       expect(widgetTester.shown.bottomCenter, pushedRect.topCenter);
     });
 
-    testWidgets('mounted together with the tooltip it is inside of',
-        (widgetTester) async {
+    testWidgets('mounted together with the tooltip it is inside of', (
+      widgetTester,
+    ) async {
       final isMounted = _notifier(false);
       await widgetTester.pumpWidget(
         _app(
@@ -325,14 +322,15 @@ void main() {
 
   group('the target is not painted', () {
     Widget tabs({required int index}) => _app(
-          IndexedStack(
-            index: index,
-            children: [const SizedBox.expand(), _positioned()],
-          ),
-        );
+      IndexedStack(
+        index: index,
+        children: [const SizedBox.expand(), _positioned()],
+      ),
+    );
 
-    testWidgets('the tooltip is waiting without new frames',
-        (widgetTester) async {
+    testWidgets('the tooltip is waiting without new frames', (
+      widgetTester,
+    ) async {
       await widgetTester.pumpWidget(tabs(index: 0));
       _tooltip().show();
       await widgetTester.pumpAndSettle();
@@ -527,18 +525,21 @@ void main() {
     });
   });
 
-  testWidgets('decorations know the new side after a rotation',
-      (widgetTester) async {
+  testWidgets('decorations know the new side after a rotation', (
+    widgetTester,
+  ) async {
     final alignments = <Alignment>[];
     widgetTester.resize(const Size(400.0, 800.0));
     await widgetTester.pumpWidget(_app(_aligned(const Alignment(0.0, -0.85))));
-    _tooltip().decorate(
-      EasyDialogDecoration<TooltipDialog>.builder((context, dialog) {
-        alignments.add(dialog.alignmentOf(context));
+    _tooltip()
+        .decorate(
+          EasyDialogDecoration<TooltipDialog>.builder((context, dialog) {
+            alignments.add(dialog.alignmentOf(context));
 
-        return dialog.content;
-      }),
-    ).show();
+            return dialog.content;
+          }),
+        )
+        .show();
     await widgetTester.pumpAndSettle();
     expect(alignments.last, Alignment.topCenter);
 
@@ -547,8 +548,9 @@ void main() {
     expect(alignments.last, Alignment.bottomCenter);
   });
 
-  testWidgets('the side does not change with the keyboard',
-      (widgetTester) async {
+  testWidgets('the side does not change with the keyboard', (
+    widgetTester,
+  ) async {
     const target = Rect.fromLTWH(100.0, 60.0, 200.0, 40.0);
     const keyboardHeight = 300.0;
     const bottomPadding = 34.0;
@@ -604,8 +606,9 @@ void main() {
     await widgetTester.pumpAndSettle();
   });
 
-  testWidgets('no target, the application controls the animation',
-      (widgetTester) async {
+  testWidgets('no target, the application controls the animation', (
+    widgetTester,
+  ) async {
     final size = _notifier(_contentSize);
     final animation = AnimationController(vsync: const TestVSync());
     addTearDown(animation.dispose);
@@ -613,8 +616,9 @@ void main() {
 
     _resizable(
       size,
-      animationConfiguration:
-          EasyDialogAnimationConfiguration.withController(animation),
+      animationConfiguration: EasyDialogAnimationConfiguration.withController(
+        animation,
+      ),
     ).show();
     await widgetTester.pump();
     expect(widgetTester.takeException(), isFlutterError);
@@ -633,9 +637,10 @@ void main() {
     await widgetTester.pumpWidget(_app(_positioned()));
 
     for (final (id, targetId) in [('b', _targetId), ('c', 'b')]) {
-      EasyTooltipTarget(id: id, child: const SizedBox.square(dimension: size))
-          .tooltip(targetId: targetId)
-          .show();
+      EasyTooltipTarget(
+        id: id,
+        child: const SizedBox.square(dimension: size),
+      ).tooltip(targetId: targetId).show();
     }
 
     _tooltip(targetId: 'c').show();
@@ -697,8 +702,9 @@ void main() {
       expect(FlutterEasyDialogs.isShown(id: _targetId), isFalse);
     });
 
-    testWidgets('before show, the target is unmounted during hiding',
-        (widgetTester) async {
+    testWidgets('before show, the target is unmounted during hiding', (
+      widgetTester,
+    ) async {
       await showFollowed(widgetTester);
 
       FlutterEasyDialogs.hide(id: _targetId);
@@ -711,8 +717,9 @@ void main() {
       expect(FlutterEasyDialogs.isShown(id: _targetId), isFalse);
     });
 
-    testWidgets('before show inside of a padding, it can be tapped',
-        (widgetTester) async {
+    testWidgets('before show inside of a padding, it can be tapped', (
+      widgetTester,
+    ) async {
       await widgetTester.pumpWidget(_app(_positioned()));
       final tooltip = _tooltip();
       final content = tooltip.follow(tooltip.content);
@@ -733,8 +740,9 @@ void main() {
       expect(find.byKey(dialogKey).hitTestable(), findsOneWidget);
     });
 
-    testWidgets('inside of a padding that leaves less space',
-        (widgetTester) async {
+    testWidgets('inside of a padding that leaves less space', (
+      widgetTester,
+    ) async {
       const target = Rect.fromLTWH(300.0, 240.0, 50.0, 40.0);
       await widgetTester.pumpWidget(_app(_positioned(rect: target)));
       _tooltip(size: const Size(60.0, 260.0))

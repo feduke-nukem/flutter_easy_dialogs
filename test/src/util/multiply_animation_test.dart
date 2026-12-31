@@ -10,8 +10,10 @@ void main() {
       returnsNormally,
     );
 
-    final animation =
-        MultiplyAnimation(first: FakeAnimation(2), next: FakeAnimation(2));
+    final animation = MultiplyAnimation(
+      first: FakeAnimation(2),
+      next: FakeAnimation(2),
+    );
 
     expect(animation.value, 4);
   });

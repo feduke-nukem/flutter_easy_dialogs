@@ -124,9 +124,9 @@ abstract base class EasyDialogDismiss<D extends EasyDialog>
       context.confirmDismiss(willDismiss ?? parent(context)?.willDismiss);
 
   void _finish(EasyDialogContext context) => context.finishDismiss(
-        onDismissed: onDismissed ?? parent(context)?.onDismissed,
-        instantly: instantly,
-      );
+    onDismissed: onDismissed ?? parent(context)?.onDismissed,
+    instantly: instantly,
+  );
 }
 
 /// The way the user dismisses a dialog, with a gesture or the back button:
@@ -287,11 +287,7 @@ class _TapDetector extends StatefulWidget {
 
   final _AnimatedTapBuilder builder;
 
-  const _TapDetector({
-    required this.builder,
-    this.onTap,
-    this.behavior,
-  });
+  const _TapDetector({required this.builder, this.onTap, this.behavior});
 
   @override
   _TapDetectorState createState() => _TapDetectorState();
@@ -302,13 +298,13 @@ class _TapDetectorState extends State<_TapDetector> {
 
   @override
   Widget build(BuildContext context) => GestureDetector(
-        child: widget.builder(_isPressed),
-        onTapDown: (_) => setState(() => _isPressed = true),
-        onTapUp: (_) => setState(() => _isPressed = false),
-        onTap: widget.onTap,
-        onTapCancel: () => setState(() => _isPressed = false),
-        behavior: widget.behavior,
-      );
+    child: widget.builder(_isPressed),
+    onTapDown: (_) => setState(() => _isPressed = true),
+    onTapUp: (_) => setState(() => _isPressed = false),
+    onTap: widget.onTap,
+    onTapCancel: () => setState(() => _isPressed = false),
+    behavior: widget.behavior,
+  );
 }
 
 const _kReferenceScaleIndent = 200;
@@ -327,34 +323,27 @@ final class _Tap<D extends EasyDialog> extends EasyDialogDismiss<D> {
 
   @override
   Widget call(D dialog) => GestureDetector(
-        child: dialog.content,
-        onTap: () => handleDismiss(dialog),
-        behavior: behavior,
-      );
+    child: dialog.content,
+    onTap: () => handleDismiss(dialog),
+    behavior: behavior,
+  );
 }
 
 final class _TapOutside<D extends EasyDialog> extends EasyDialogDismiss<D> {
-  const _TapOutside({
-    super.onDismissed,
-    super.willDismiss,
-    super.instantly,
-  });
+  const _TapOutside({super.onDismissed, super.willDismiss, super.instantly});
 
   @override
   Widget call(D dialog) => _TapOutsideDetector(
-        onTapOutside: () => handleDismiss(dialog),
-        child: dialog.content,
-      );
+    onTapOutside: () => handleDismiss(dialog),
+    child: dialog.content,
+  );
 }
 
 class _TapOutsideDetector extends StatefulWidget {
   final VoidCallback onTapOutside;
   final Widget child;
 
-  const _TapOutsideDetector({
-    required this.onTapOutside,
-    required this.child,
-  });
+  const _TapOutsideDetector({required this.onTapOutside, required this.child});
 
   @override
   State<_TapOutsideDetector> createState() => _TapOutsideDetectorState();

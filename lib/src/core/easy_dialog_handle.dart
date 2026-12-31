@@ -54,22 +54,19 @@ mixin _ResultFuture<T extends Object?> implements EasyDialogHandle<T> {
   Future<T?> catchError(
     Function onError, {
     bool Function(Object error)? test,
-  }) =>
-      result.catchError(onError, test: test);
+  }) => result.catchError(onError, test: test);
 
   @override
   Future<R> then<R>(
     FutureOr<R> Function(T? value) onValue, {
     Function? onError,
-  }) =>
-      result.then(onValue, onError: onError);
+  }) => result.then(onValue, onError: onError);
 
   @override
   Future<T?> timeout(
     Duration timeLimit, {
     FutureOr<T?> Function()? onTimeout,
-  }) =>
-      result.timeout(timeLimit, onTimeout: onTimeout);
+  }) => result.timeout(timeLimit, onTimeout: onTimeout);
 
   @override
   Future<T?> whenComplete(FutureOr<void> Function() action) =>
@@ -84,7 +81,7 @@ class _HiddenHandle<T extends Object?> with _ResultFuture<T> {
   _HiddenHandle([FutureOr<T?> result]) : result = Future.value(result);
 
   _HiddenHandle.error(Object error, StackTrace stackTrace)
-      : result = Future.error(error, stackTrace);
+    : result = Future.error(error, stackTrace);
 
   @override
   bool get isShown => false;

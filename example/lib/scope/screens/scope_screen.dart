@@ -22,9 +22,9 @@ class _ScopePage extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             ElevatedButton(
-              onPressed: () => FlutterEasyDialogs.of(context).show(
-                _banner('Closed with the page'),
-              ),
+              onPressed: () =>
+                  FlutterEasyDialogs.of(context)
+                      .show(_banner('Closed with the page')),
               child: const Text('Show in the page'),
             ),
             ElevatedButton(
@@ -33,15 +33,13 @@ class _ScopePage extends StatelessWidget {
             ),
             ElevatedButton(
               // The same id as the one of the page.
-              onPressed: () => FlutterEasyDialogs.show(
-                _banner('Above all the pages'),
-              ),
+              onPressed: () =>
+                  FlutterEasyDialogs.show(_banner('Above all the pages')),
               child: const Text('Show in the application'),
             ),
             ElevatedButton(
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const _NextPage()),
-              ),
+              onPressed: () => Navigator.of(context)
+                  .push(MaterialPageRoute(builder: (_) => const _NextPage())),
               child: const Text('Open the next page'),
             ),
           ],
@@ -61,16 +59,17 @@ class _ScopePage extends StatelessWidget {
       .slideVertical()
       .tap();
 
-  EasyDialog _modal() => const Text('Close with the back button')
-      .fullScreen(androidWillPop: () => true)
-      .decorate(
-        const FullScreenShell.modalBanner(
-          padding: EdgeInsets.all(20.0),
-          boxDecoration: BoxDecoration(color: Colors.white),
-        ),
-      )
-      .tap()
-      .fadeBackground();
+  EasyDialog _modal() =>
+      const Text('Close with the back button')
+          .fullScreen(androidWillPop: () => true)
+          .decorate(
+            const FullScreenShell.modalBanner(
+              padding: EdgeInsets.all(20.0),
+              boxDecoration: BoxDecoration(color: Colors.white),
+            ),
+          )
+          .tap()
+          .fadeBackground();
 }
 
 class _NextPage extends StatelessWidget {
@@ -78,7 +77,7 @@ class _NextPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('The next page')),
-        body: const Center(child: Text('It covers the dialogs of the page')),
-      );
+    appBar: AppBar(title: const Text('The next page')),
+    body: const Center(child: Text('It covers the dialogs of the page')),
+  );
 }

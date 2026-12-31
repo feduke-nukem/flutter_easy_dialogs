@@ -23,9 +23,9 @@ final class TooltipDialog extends EasyDialog {
   static const defaultAlignment = Alignment.topCenter;
   static const defaultAnimationConfiguration =
       EasyDialogAnimationConfiguration.bounded(
-    duration: Duration(milliseconds: 200),
-    reverseDuration: Duration(milliseconds: 200),
-  );
+        duration: Duration(milliseconds: 200),
+        reverseDuration: Duration(milliseconds: 200),
+      );
 
   /// Minimal distance from the tooltip to the screen edges
   /// (in addition to the safe area).
@@ -112,8 +112,8 @@ final class TooltipDialog extends EasyDialog {
 
   @override
   EasyOverlayBoxInsertion createInsert(Widget decorated) => super.createInsert(
-        _TooltipScope(dialog: this, child: followOnce(decorated)),
-      );
+    _TooltipScope(dialog: this, child: followOnce(decorated)),
+  );
 
   @override
   void init() {
@@ -158,15 +158,12 @@ class _TooltipShared {
   /// until then.
   final bool? _followAppliedBefore;
 
-  _TooltipShared()
-      : followApplied = false,
-        _followAppliedBefore = null;
+  _TooltipShared() : followApplied = false, _followAppliedBefore = null;
 
   _TooltipShared._(this.followApplied) : _followAppliedBefore = followApplied;
 
-  factory _TooltipShared.ofShow(_TooltipShared previous) => _TooltipShared._(
-        previous._followAppliedBefore ?? previous.followApplied,
-      );
+  factory _TooltipShared.ofShow(_TooltipShared previous) =>
+      _TooltipShared._(previous._followAppliedBefore ?? previous.followApplied);
 }
 
 /// Provides the dialog that is shown: [TooltipDialog.follow] can be called on

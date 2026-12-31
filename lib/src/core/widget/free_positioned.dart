@@ -6,11 +6,7 @@ class FreePositioned extends StatefulWidget {
   final Widget child;
   final Rect? bounds;
 
-  const FreePositioned({
-    required this.child,
-    this.bounds,
-    super.key,
-  });
+  const FreePositioned({required this.child, this.bounds, super.key});
 
   @override
   State<FreePositioned> createState() => _FreePositionedState();
@@ -88,9 +84,11 @@ class _FreePositionedState extends State<FreePositioned> {
 
     final childSize = renderBox.size;
 
-    final inBoundsX = newGlobalX >= bounds.left &&
+    final inBoundsX =
+        newGlobalX >= bounds.left &&
         newGlobalX + childSize.width <= bounds.right;
-    final inBoundsY = newGlobalY >= bounds.top &&
+    final inBoundsY =
+        newGlobalY >= bounds.top &&
         newGlobalY + childSize.height <= bounds.bottom;
 
     if (inBoundsX) {

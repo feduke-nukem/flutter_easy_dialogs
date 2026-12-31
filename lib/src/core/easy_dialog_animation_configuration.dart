@@ -101,10 +101,10 @@ final class AnimationConfigurationBounded
     Duration? reverseDuration,
     this.lowerBound = 0.0,
     this.upperBound = 1.0,
-  })  : this.startValue = startValue ?? lowerBound,
-        this.duration = duration,
-        this.reverseDuration = reverseDuration ?? duration,
-        assert(upperBound >= lowerBound);
+  }) : this.startValue = startValue ?? lowerBound,
+       this.duration = duration,
+       this.reverseDuration = reverseDuration ?? duration,
+       assert(upperBound >= lowerBound);
 
   @override
   AnimationController createController(TickerProvider vsync) =>
@@ -128,8 +128,8 @@ final class AnimationConfigurationUnbounded
     this.startValue = 0.0,
     Duration duration = const Duration(milliseconds: 350),
     Duration? reverseDuration,
-  })  : this.duration = duration,
-        this.reverseDuration = reverseDuration ?? duration;
+  }) : this.duration = duration,
+       this.reverseDuration = reverseDuration ?? duration;
 
   @override
   AnimationController createController(TickerProvider vsync) =>

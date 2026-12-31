@@ -16,10 +16,10 @@ abstract class OverlayHostState<T extends StatefulWidget> extends State<T>
   /// The [content] is what the dialogs are shown above.
   @protected
   Widget buildOverlay({required OverlayEntry content}) => OverlayHostScope(
-        controller: controller,
-        backHandler: backHandler,
-        child: Overlay(key: _overlayKey, initialEntries: [content]),
-      );
+    controller: controller,
+    backHandler: backHandler,
+    child: Overlay(key: _overlayKey, initialEntries: [content]),
+  );
 
   @override
   void insertDialog(EasyOverlayBoxInsertion insertion) =>

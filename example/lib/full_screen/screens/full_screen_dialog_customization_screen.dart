@@ -8,12 +8,7 @@ import 'package:flutter_easy_dialogs/flutter_easy_dialogs.dart';
 
 const _content = SizedBox.square(
   dimension: 200.0,
-  child: Center(
-    child: Text(
-      'Custom',
-      style: TextStyle(fontSize: 30),
-    ),
-  ),
+  child: Center(child: Text('Custom', style: TextStyle(fontSize: 30))),
 );
 
 class FullScreenDialogCustomizationScreen extends StatelessWidget {
@@ -22,9 +17,7 @@ class FullScreenDialogCustomizationScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Customization'),
-      ),
+      appBar: AppBar(title: const Text('Customization')),
       body: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -55,8 +48,8 @@ class FullScreenDialogCustomizationScreen extends StatelessWidget {
                     .fullScreen(
                       animationConfiguration:
                           const EasyDialogAnimationConfiguration.bounded(
-                        reverseDuration: Duration(milliseconds: 50),
-                      ),
+                            reverseDuration: Duration(milliseconds: 50),
+                          ),
                     )
                     .decorate(const FullScreenShell.modalBanner())
                     .decorate(const CustomAnimation())
@@ -157,9 +150,7 @@ final class CustomAnimation extends EasyDialogAnimation<FullScreenDialog> {
       end: const Offset(0.0, 0.0),
     );
 
-    final blur = animation.drive(
-      Tween<double>(begin: 0.0, end: 7.0),
-    );
+    final blur = animation.drive(Tween<double>(begin: 0.0, end: 7.0));
 
     return Stack(
       children: [
@@ -167,19 +158,14 @@ final class CustomAnimation extends EasyDialogAnimation<FullScreenDialog> {
           child: AnimatedBuilder(
             animation: animation,
             builder: (_, __) => BackdropFilter(
-              filter: ImageFilter.blur(
-                sigmaX: blur.value,
-                sigmaY: blur.value,
-              ),
+              filter: ImageFilter.blur(sigmaX: blur.value, sigmaY: blur.value),
               child: const ColoredBox(color: Colors.transparent),
             ),
           ),
         ),
         SlideTransition(
           position: animation.drive(
-            offset.chain(
-              CurveTween(curve: Curves.fastOutSlowIn),
-            ),
+            offset.chain(CurveTween(curve: Curves.fastOutSlowIn)),
           ),
           child: Container(
             color: Colors.black.withValues(alpha: 0.3),

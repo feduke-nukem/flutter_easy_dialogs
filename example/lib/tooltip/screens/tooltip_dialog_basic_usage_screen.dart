@@ -64,10 +64,8 @@ class _TooltipDialogBasicUsageScreenState
                 value: _alignment,
                 items: _alignments.entries
                     .map(
-                      (e) => DropdownMenuItem(
-                        value: e.value,
-                        child: Text(e.key),
-                      ),
+                      (e) =>
+                          DropdownMenuItem(value: e.value, child: Text(e.key)),
                     )
                     .toList(),
                 onChanged: (value) => setState(() => _alignment = value!),
@@ -76,10 +74,8 @@ class _TooltipDialogBasicUsageScreenState
                 value: _animation,
                 items: _animations.entries
                     .map(
-                      (e) => DropdownMenuItem(
-                        value: e.value,
-                        child: Text(e.key),
-                      ),
+                      (e) =>
+                          DropdownMenuItem(value: e.value, child: Text(e.key)),
                     )
                     .toList(),
                 onChanged: (value) => setState(() => _animation = value!),
@@ -163,36 +159,33 @@ class _TooltipDialogBasicUsageScreenState
     final content = switch (_content) {
       _Content.short => Text(text),
       _Content.long => Text(
-          '$text. Long text wraps to fit the screen, and the tooltip '
-          'is shifted so it does not go beyond the screen edges.',
-        ),
+        '$text. Long text wraps to fit the screen, and the tooltip '
+        'is shifted so it does not go beyond the screen edges.',
+      ),
       _Content.rich => Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(Icons.lightbulb, color: Colors.amber),
-            const SizedBox(width: 8.0),
-            Flexible(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    text,
-                    style: const TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                  const Text('Any widget can be shown.'),
-                ],
-              ),
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(Icons.lightbulb, color: Colors.amber),
+          const SizedBox(width: 8.0),
+          Flexible(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(text, style: const TextStyle(fontWeight: FontWeight.bold)),
+                const Text('Any widget can be shown.'),
+              ],
             ),
-            TextButton(
-              onPressed: () => FlutterEasyDialogs.hide(id: targetId),
-              style: TextButton.styleFrom(
-                foregroundColor: Theme.of(context).colorScheme.inversePrimary,
-              ),
-              child: const Text('Got it'),
+          ),
+          TextButton(
+            onPressed: () => FlutterEasyDialogs.hide(id: targetId),
+            style: TextButton.styleFrom(
+              foregroundColor: Theme.of(context).colorScheme.inversePrimary,
             ),
-          ],
-        ),
+            child: const Text('Got it'),
+          ),
+        ],
+      ),
     };
 
     var dialog = content

@@ -10,9 +10,9 @@ final class FullScreenDialog extends EasyDialog implements AndroidBackTarget {
 
   static const defaultAnimationConfiguration =
       EasyDialogAnimationConfiguration.bounded(
-    duration: const Duration(milliseconds: 300),
-    reverseDuration: const Duration(milliseconds: 300),
-  );
+        duration: const Duration(milliseconds: 300),
+        reverseDuration: const Duration(milliseconds: 300),
+      );
 
   /// Callback that is invoked when the user presses the back button or makes
   /// the back gesture on Android.
@@ -42,8 +42,9 @@ final class FullScreenDialog extends EasyDialog implements AndroidBackTarget {
     }
 
     context.finishDismiss(
-      onDismissed:
-          context.getDecorationOfExactType<EasyDialogDismiss>()?.onDismissed,
+      onDismissed: context
+          .getDecorationOfExactType<EasyDialogDismiss>()
+          ?.onDismissed,
     );
   }
 

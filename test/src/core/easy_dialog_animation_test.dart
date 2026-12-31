@@ -17,15 +17,11 @@ final _animations = [
   EasyDialogAnimation.slideVertical(),
   EasyDialogAnimation.expansion().interval(0.0, 1.0),
   EasyDialogAnimation.expansion().reversed(),
-  EasyDialogAnimation.expansion().tweenSequence(TweenSequence([
-    TweenSequenceItem(
-      tween: Tween(
-        begin: 0.0,
-        end: 0.9,
-      ),
-      weight: 0.3,
-    )
-  ])),
+  EasyDialogAnimation.expansion().tweenSequence(
+    TweenSequence([
+      TweenSequenceItem(tween: Tween(begin: 0.0, end: 0.9), weight: 0.3),
+    ]),
+  ),
 ];
 
 final _combined = EasyDialogDecoration.combine(_animations);
@@ -39,39 +35,33 @@ void main() {
       });
     });
 
-    testWidgets(
-      'show and hide positioned',
-      (widgetTester) async {
-        for (var element in animations) {
-          await showAndHide(
-            widgetTester,
-            EasyDialog.positioned(
-              id: EasyDialogPosition.top,
-              autoHideDuration: null,
-              decoration: element,
-              content: SizedBox(key: dialogKey),
-            ),
-            pumpAndSettleDuration: const Duration(seconds: 3),
-          );
-        }
-      },
-    );
+    testWidgets('show and hide positioned', (widgetTester) async {
+      for (var element in animations) {
+        await showAndHide(
+          widgetTester,
+          EasyDialog.positioned(
+            id: EasyDialogPosition.top,
+            autoHideDuration: null,
+            decoration: element,
+            content: SizedBox(key: dialogKey),
+          ),
+          pumpAndSettleDuration: const Duration(seconds: 3),
+        );
+      }
+    });
 
-    testWidgets(
-      'show and hide full screen',
-      (widgetTester) async {
-        for (var element in animations) {
-          await showAndHide(
-            widgetTester,
-            EasyDialog.fullScreen(
-              decoration: element,
-              content: SizedBox(key: dialogKey),
-            ),
-            pumpAndSettleDuration: const Duration(seconds: 3),
-          );
-        }
-      },
-    );
+    testWidgets('show and hide full screen', (widgetTester) async {
+      for (var element in animations) {
+        await showAndHide(
+          widgetTester,
+          EasyDialog.fullScreen(
+            decoration: element,
+            content: SizedBox(key: dialogKey),
+          ),
+          pumpAndSettleDuration: const Duration(seconds: 3),
+        );
+      }
+    });
   });
 
   group('progress beyond 0..1', () {
@@ -192,8 +182,8 @@ void main() {
             autoHideDuration: null,
             animationConfiguration:
                 const EasyDialogAnimationConfiguration.bounded(
-              duration: Duration(milliseconds: 100),
-            ),
+                  duration: Duration(milliseconds: 100),
+                ),
             decoration: animation,
           ),
         );
@@ -218,7 +208,9 @@ void main() {
         await widgetTester.pumpWidget(app());
         easyOverlayState.controller.show(
           _content.positioned(
-              autoHideDuration: null, decoration: create(curve)),
+            autoHideDuration: null,
+            decoration: create(curve),
+          ),
         );
         await widgetTester.pump();
         await widgetTester.pump(const Duration(milliseconds: 100));
@@ -246,8 +238,9 @@ void main() {
     });
   }
 
-  testWidgets('nothing listens to a controller after the dialog is hidden',
-      (widgetTester) async {
+  testWidgets('nothing listens to a controller after the dialog is hidden', (
+    widgetTester,
+  ) async {
     final controller = _CountingController(vsync: widgetTester);
     addTearDown(controller.dispose);
     await widgetTester.pumpWidget(app());
@@ -293,7 +286,9 @@ void main() {
         easyOverlayState.controller.show(dialog);
         await widgetTester.pumpAndSettle();
         expect(
-            EasyDialogDecoration.of<_LogAnimation>(dialog.context), animation);
+          EasyDialogDecoration.of<_LogAnimation>(dialog.context),
+          animation,
+        );
 
         easyOverlayState.controller.hide(id: dialog.id);
         await widgetTester.pumpAndSettle();
@@ -313,13 +308,13 @@ void main() {
 }
 
 Object? _valueOf(Widget widget) => switch (widget) {
-      FadeTransition(:final opacity) => opacity.value,
-      ScaleTransition(:final scale) => scale.value,
-      SlideTransition(:final position) => position.value,
-      Align(:final heightFactor) => heightFactor,
-      EasyFullScreenBlur(:final blur, :final opacity) => (blur, opacity),
-      _ => null,
-    };
+  FadeTransition(:final opacity) => opacity.value,
+  ScaleTransition(:final scale) => scale.value,
+  SlideTransition(:final position) => position.value,
+  Align(:final heightFactor) => heightFactor,
+  EasyFullScreenBlur(:final blur, :final opacity) => (blur, opacity),
+  _ => null,
+};
 
 const _content = SizedBox.square(key: dialogKey, dimension: 50.0);
 
@@ -337,7 +332,7 @@ final _curved = <String, EasyDialogAnimation Function(Curve curve)>{
 const _overshoots = [
   Curves.elasticInOut,
   Curves.easeInBack,
-  Curves.easeOutBack
+  Curves.easeOutBack,
 ];
 
 final _overshootSequence = TweenSequence([
@@ -385,7 +380,7 @@ class _CountingController extends AnimationController {
   var listeners = 0;
 
   _CountingController({required super.vsync})
-      : super(duration: const Duration(milliseconds: 100));
+    : super(duration: const Duration(milliseconds: 100));
 
   @override
   void addListener(VoidCallback listener) {

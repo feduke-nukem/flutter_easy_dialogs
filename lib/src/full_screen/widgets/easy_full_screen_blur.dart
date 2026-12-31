@@ -36,10 +36,7 @@ class EasyFullScreenBlur extends StatelessWidget {
           child: Opacity(
             opacity: opacity,
             child: BackdropFilter(
-              filter: ImageFilter.blur(
-                sigmaX: sigmaX,
-                sigmaY: sigmaY,
-              ),
+              filter: ImageFilter.blur(sigmaX: sigmaX, sigmaY: sigmaY),
               child: backgroundColor != null
                   ? ColoredBox(color: backgroundColor!)
                   : null,

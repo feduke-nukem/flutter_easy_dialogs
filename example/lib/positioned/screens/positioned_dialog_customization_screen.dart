@@ -9,17 +9,12 @@ class PositionedDialogManagerCustomizationScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Positioned dialog customization'),
-      ),
+      appBar: AppBar(title: const Text('Positioned dialog customization')),
       body: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            ElevatedButton(
-              onPressed: _show,
-              child: const Text('show'),
-            ),
+            ElevatedButton(onPressed: _show, child: const Text('show')),
           ],
         ),
       ),
@@ -27,26 +22,18 @@ class PositionedDialogManagerCustomizationScreen extends StatelessWidget {
   }
 
   void _show() => EasyDialog.positioned(
-        animationConfiguration: const EasyDialogAnimationConfiguration.bounded(
-          duration: Duration(milliseconds: 400),
-        ),
-        position: EasyDialogPosition.bottom,
-        decoration: const _CustomPositionedShell()
-            .chained(_CustomPositionedAnimation())
-            .chained(
-              _CustomPositionedDismiss(
-                onDismissed: () => 6,
-              ),
-            ),
-        content: const SizedBox.square(
-          dimension: 250,
-          child: Center(
-            child: Text(
-              'custom banner',
-            ),
-          ),
-        ),
-      ).show().then((value) => print('dismissed with $value'));
+    animationConfiguration: const EasyDialogAnimationConfiguration.bounded(
+      duration: Duration(milliseconds: 400),
+    ),
+    position: EasyDialogPosition.bottom,
+    decoration: const _CustomPositionedShell()
+        .chained(_CustomPositionedAnimation())
+        .chained(_CustomPositionedDismiss(onDismissed: () => 6)),
+    content: const SizedBox.square(
+      dimension: 250,
+      child: Center(child: Text('custom banner')),
+    ),
+  ).show().then((value) => print('dismissed with $value'));
 }
 
 final class _CustomPositionedShell extends PositionedShell {
@@ -57,10 +44,7 @@ final class _CustomPositionedShell extends PositionedShell {
     return SizedBox(
       width: double.infinity,
       height: 200.0,
-      child: ColoredBox(
-        color: Colors.amber,
-        child: dialog.content,
-      ),
+      child: ColoredBox(color: Colors.amber, child: dialog.content),
     );
   }
 }
@@ -98,9 +82,7 @@ final class _CustomPositionedAnimation
 
 final class _CustomPositionedDismiss
     extends EasyDialogDismiss<PositionedDialog> {
-  const _CustomPositionedDismiss({
-    required super.onDismissed,
-  });
+  const _CustomPositionedDismiss({required super.onDismissed});
 
   @override
   Widget call(PositionedDialog dialog) {

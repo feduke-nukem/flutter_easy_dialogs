@@ -23,22 +23,23 @@ const _alignments = [
 ];
 
 Widget _app({Widget? target}) => MaterialApp(
-      builder: FlutterEasyDialogs.builder(),
-      home: Scaffold(
-        body: Stack(
-          children: [
-            Positioned.fromRect(
-              rect: _targetRect,
-              child: target ??
-                  const EasyTooltipTarget(
-                    id: _targetId,
-                    child: SizedBox.expand(key: _targetKey),
-                  ),
-            ),
-          ],
+  builder: FlutterEasyDialogs.builder(),
+  home: Scaffold(
+    body: Stack(
+      children: [
+        Positioned.fromRect(
+          rect: _targetRect,
+          child:
+              target ??
+              const EasyTooltipTarget(
+                id: _targetId,
+                child: SizedBox.expand(key: _targetKey),
+              ),
         ),
-      ),
-    );
+      ],
+    ),
+  ),
+);
 
 TooltipDialog _tooltip({
   Alignment alignment = TooltipDialog.defaultAlignment,
@@ -77,8 +78,9 @@ void main() {
     expect(FlutterEasyDialogs.isShown(id: _targetId), isFalse);
   });
 
-  testWidgets('follows the target when it is shown again',
-      (widgetTester) async {
+  testWidgets('follows the target when it is shown again', (
+    widgetTester,
+  ) async {
     final expected = _expectedTopLeft(TooltipDialog.defaultAlignment);
 
     Future<void> showAndHide(EasyDialog dialog) async {
@@ -99,8 +101,9 @@ void main() {
     await showAndHide(dialog.fadeBackground());
   });
 
-  testWidgets('positioned relative to target for each alignment',
-      (widgetTester) async {
+  testWidgets('positioned relative to target for each alignment', (
+    widgetTester,
+  ) async {
     await widgetTester.pumpWidget(_app());
 
     for (final alignment in _alignments) {
@@ -166,8 +169,9 @@ void main() {
     expect(widgetTester.getTopLeft(find.byKey(dialogKey)).dy, lessThan(350.0));
   });
 
-  testWidgets('scrolling does not dismiss on tap outside',
-      (widgetTester) async {
+  testWidgets('scrolling does not dismiss on tap outside', (
+    widgetTester,
+  ) async {
     await widgetTester.pumpWidget(
       MaterialApp(
         builder: FlutterEasyDialogs.builder(),
@@ -240,8 +244,9 @@ void main() {
     }
   });
 
-  testWidgets('tap dismiss on tooltip, outside taps pass through',
-      (widgetTester) async {
+  testWidgets('tap dismiss on tooltip, outside taps pass through', (
+    widgetTester,
+  ) async {
     var targetTaps = 0;
     await widgetTester.pumpWidget(
       _app(
@@ -257,9 +262,7 @@ void main() {
     );
 
     final result = FlutterEasyDialogs.show<int>(
-      _tooltip(
-        decoration: EasyDialogDismiss.tap(onDismissed: () => 1),
-      ),
+      _tooltip(decoration: EasyDialogDismiss.tap(onDismissed: () => 1)),
     );
     await widgetTester.pumpAndSettle();
 
@@ -274,8 +277,9 @@ void main() {
     expect(find.byKey(dialogKey), findsNothing);
   });
 
-  testWidgets('tap outside dismisses, tap passes through to target',
-      (widgetTester) async {
+  testWidgets('tap outside dismisses, tap passes through to target', (
+    widgetTester,
+  ) async {
     var targetTaps = 0;
     await widgetTester.pumpWidget(
       _app(
@@ -311,8 +315,9 @@ void main() {
     expect(find.byKey(dialogKey), findsNothing);
   });
 
-  testWidgets('target is not mounted - throws assertion error',
-      (widgetTester) async {
+  testWidgets('target is not mounted - throws assertion error', (
+    widgetTester,
+  ) async {
     await widgetTester.pumpWidget(app());
 
     easyOverlayState.controller.show(_tooltip());
@@ -340,9 +345,10 @@ void main() {
   testWidgets('target is inside another tooltip', (widgetTester) async {
     await widgetTester.pumpWidget(_app());
 
-    const EasyTooltipTarget(id: 'inner', child: SizedBox.square(dimension: 9.0))
-        .tooltip(targetId: _targetId)
-        .show();
+    const EasyTooltipTarget(
+      id: 'inner',
+      child: SizedBox.square(dimension: 9.0),
+    ).tooltip(targetId: _targetId).show();
     const SizedBox(key: dialogKey).tooltip(targetId: 'inner').show();
     await widgetTester.pumpAndSettle();
 
@@ -382,8 +388,9 @@ void main() {
     }
   });
 
-  testWidgets('a decoration follows the target from onInit',
-      (widgetTester) async {
+  testWidgets('a decoration follows the target from onInit', (
+    widgetTester,
+  ) async {
     await widgetTester.pumpWidget(_app());
     late final EasyDialog dialog;
     late final Widget content;
@@ -401,8 +408,9 @@ void main() {
     expect(widgetTester.getRect(find.byKey(const ValueKey(0))), _screen);
   });
 
-  testWidgets('target without FlutterEasyDialogs - throws',
-      (widgetTester) async {
+  testWidgets('target without FlutterEasyDialogs - throws', (
+    widgetTester,
+  ) async {
     await widgetTester.pumpWidget(
       const EasyTooltipTarget(id: _targetId, child: SizedBox()),
     );
@@ -419,9 +427,7 @@ void main() {
     await widgetTester.pumpAndSettle();
     expect(FlutterEasyDialogs.isShown(id: _targetId), isTrue);
 
-    await widgetTester.pumpWidget(
-      _app(target: const SizedBox.expand()),
-    );
+    await widgetTester.pumpWidget(_app(target: const SizedBox.expand()));
     await widgetTester.pumpAndSettle();
 
     expect(FlutterEasyDialogs.isShown(id: _targetId), isFalse);
@@ -459,8 +465,9 @@ void main() {
     );
   });
 
-  testWidgets('width is limited by the space next to the target',
-      (widgetTester) async {
+  testWidgets('width is limited by the space next to the target', (
+    widgetTester,
+  ) async {
     await widgetTester.pumpWidget(_app());
 
     FlutterEasyDialogs.show(
@@ -477,16 +484,17 @@ void main() {
     expect(rect.right, _targetRect.left);
   });
 
-  testWidgets('the last mounted target with the same id is used',
-      (widgetTester) async {
+  testWidgets('the last mounted target with the same id is used', (
+    widgetTester,
+  ) async {
     Widget target(double left) => Positioned(
-          left: left,
-          top: 0.0,
-          child: const EasyTooltipTarget(
-            id: _targetId,
-            child: SizedBox.square(dimension: 10.0),
-          ),
-        );
+      left: left,
+      top: 0.0,
+      child: const EasyTooltipTarget(
+        id: _targetId,
+        child: SizedBox.square(dimension: 10.0),
+      ),
+    );
 
     await widgetTester.pumpWidget(_app());
     await widgetTester.pumpWidget(
@@ -562,10 +570,7 @@ void main() {
       ),
     );
     // Arrow tip touches the target.
-    expect(
-      widgetTester.getBottomLeft(bubble).dy,
-      _targetRect.top,
-    );
+    expect(widgetTester.getBottomLeft(bubble).dy, _targetRect.top);
   });
 
   group('one template is shown several times', () {
@@ -577,8 +582,9 @@ void main() {
       await widgetTester.pumpAndSettle();
     }
 
-    testWidgets('every tooltip is hidden with its target',
-        (widgetTester) async {
+    testWidgets('every tooltip is hidden with its target', (
+      widgetTester,
+    ) async {
       await widgetTester.pumpWidget(_app());
       final tooltip = template();
 
@@ -594,8 +600,9 @@ void main() {
       expect(FlutterEasyDialogs.isShown(id: _targetId), isFalse);
     });
 
-    testWidgets('a background does not affect the next tooltip',
-        (widgetTester) async {
+    testWidgets('a background does not affect the next tooltip', (
+      widgetTester,
+    ) async {
       await widgetTester.pumpWidget(_app());
       final tooltip = template();
 
@@ -613,8 +620,9 @@ void main() {
     });
   });
 
-  testWidgets('several backgrounds cover the whole screen',
-      (widgetTester) async {
+  testWidgets('several backgrounds cover the whole screen', (
+    widgetTester,
+  ) async {
     await widgetTester.pumpWidget(_app());
 
     _tooltip().blurBackground().fadeBackground().show();
@@ -634,8 +642,9 @@ void main() {
     );
   });
 
-  testWidgets('a background is animated together with the tooltip',
-      (widgetTester) async {
+  testWidgets('a background is animated together with the tooltip', (
+    widgetTester,
+  ) async {
     await widgetTester.pumpWidget(_app());
 
     for (final animation in const <EasyDialogAnimation>[
@@ -667,8 +676,9 @@ void main() {
     }
   });
 
-  testWidgets('a background fades out without the target',
-      (widgetTester) async {
+  testWidgets('a background fades out without the target', (
+    widgetTester,
+  ) async {
     await widgetTester.pumpWidget(_app());
 
     _tooltip().fadeBackground().show();
@@ -711,12 +721,11 @@ void main() {
       Alignment alignment = TooltipDialog.defaultAlignment,
       Offset offset = Offset.zero,
       Widget? child,
-    }) =>
-        SizedBox.fromSize(key: dialogKey, size: size, child: child).tooltip(
-          targetId: _targetId,
-          alignment: alignment,
-          offset: offset,
-        );
+    }) => SizedBox.fromSize(
+      key: dialogKey,
+      size: size,
+      child: child,
+    ).tooltip(targetId: _targetId, alignment: alignment, offset: offset);
 
     Rect shown(WidgetTester widgetTester) =>
         widgetTester.getRect(find.byKey(dialogKey));
@@ -798,8 +807,9 @@ void main() {
       expect(bubble.first, paints..path(includes: [const Offset(34.0, 2.0)]));
     });
 
-    testWidgets('the side does not change while the tooltip is animated',
-        (widgetTester) async {
+    testWidgets('the side does not change while the tooltip is animated', (
+      widgetTester,
+    ) async {
       for (final animation in const <EasyDialogAnimation>[
         EasyDialogAnimation.expansion(),
         EasyDialogAnimation.expansion(curve: Curves.elasticOut),
@@ -833,8 +843,9 @@ void main() {
       }
     });
 
-    testWidgets('the side does not change with the content',
-        (widgetTester) async {
+    testWidgets('the side does not change with the content', (
+      widgetTester,
+    ) async {
       const target = Rect.fromLTWH(300.0, 60.0, 50.0, 40.0);
       final height = ValueNotifier(80.0);
       addTearDown(height.dispose);
@@ -853,8 +864,9 @@ void main() {
       expect(shown(widgetTester).top, target.bottom);
     });
 
-    testWidgets('chosen again when the screen is resized',
-        (widgetTester) async {
+    testWidgets('chosen again when the screen is resized', (
+      widgetTester,
+    ) async {
       addTearDown(widgetTester.view.reset);
       widgetTester.view.devicePixelRatio = 1.0;
       widgetTester.view.physicalSize = const Size(800.0, 600.0);
@@ -874,9 +886,9 @@ void main() {
       var inits = 0;
       var builds = 0;
 
-      tooltip(child: _Probe(onInit: () => inits++, onBuild: () => builds++))
-          .decorate(const TooltipShell.bubble())
-          .show();
+      tooltip(
+        child: _Probe(onInit: () => inits++, onBuild: () => builds++),
+      ).decorate(const TooltipShell.bubble()).show();
       await widgetTester.pumpAndSettle();
 
       expect((inits, builds), (1, 1));
@@ -886,12 +898,12 @@ void main() {
       final alignments = <Alignment>[];
 
       EasyDialog shell(EasyDialog dialog) => dialog.decorate(
-            EasyDialogDecoration<TooltipDialog>.builder((context, dialog) {
-              alignments.add(dialog.alignmentOf(context));
+        EasyDialogDecoration<TooltipDialog>.builder((context, dialog) {
+          alignments.add(dialog.alignmentOf(context));
 
-              return dialog.content;
-            }),
-          );
+          return dialog.content;
+        }),
+      );
 
       await widgetTester.pumpWidget(appWith(top));
       shell(tooltip()).show();
@@ -970,10 +982,7 @@ void main() {
 
   test('id defaults to targetId', () {
     expect(_tooltip().id, _targetId);
-    expect(
-      const SizedBox().tooltip(targetId: _targetId, id: 'id').id,
-      'id',
-    );
+    expect(const SizedBox().tooltip(targetId: _targetId, id: 'id').id, 'id');
     expect(
       EasyDialog.tooltip(content: const SizedBox(), targetId: _targetId).id,
       _targetId,

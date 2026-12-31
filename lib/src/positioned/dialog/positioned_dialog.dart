@@ -7,9 +7,9 @@ final class PositionedDialog extends EasyDialog {
   static const defaultPosition = EasyDialogPosition.top;
   static const defaultAnimationConfiguration =
       const EasyDialogAnimationConfiguration.bounded(
-    duration: Duration(milliseconds: 500),
-    reverseDuration: Duration(milliseconds: 500),
-  );
+        duration: Duration(milliseconds: 500),
+        reverseDuration: Duration(milliseconds: 500),
+      );
   static const defaultAutoHideDuration = Duration(seconds: 3);
 
   /// The position where the dialog will be shown.
@@ -32,10 +32,7 @@ final class PositionedDialog extends EasyDialog {
   EasyOverlayBoxInsertion createInsert(Widget decorated) {
     return super.createInsert(
       _PositionedDialogScope(
-        child: Align(
-          alignment: position.alignment,
-          child: decorated,
-        ),
+        child: Align(alignment: position.alignment, child: decorated),
         position: position,
       ),
     );
@@ -67,10 +64,7 @@ enum EasyDialogPosition {
 
 class _PositionedDialogScope extends InheritedWidget {
   final EasyDialogPosition position;
-  const _PositionedDialogScope({
-    required super.child,
-    required this.position,
-  });
+  const _PositionedDialogScope({required super.child, required this.position});
 
   static _PositionedDialogScope? maybeOf(BuildContext context) {
     return context.dependOnInheritedWidgetOfExactType<_PositionedDialogScope>();

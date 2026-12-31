@@ -77,9 +77,9 @@ final class _Fade<D extends EasyDialog> extends EasyDialogAnimation<D> {
 
   @override
   Widget call(D dialog) => FadeTransition(
-        opacity: dialog.context.animation.bounded(curve),
-        child: dialog.content,
-      );
+    opacity: dialog.context.animation.bounded(curve),
+    child: dialog.content,
+  );
 }
 
 final class _Expansion<D extends EasyDialog> extends EasyDialogAnimation<D> {
@@ -130,7 +130,9 @@ final class _BlurBackground<D extends EasyDialog>
     final opacity = animation.bounded(
       const Interval(0.0, 0.35, curve: Curves.easeInOut),
     );
-    final blur = animation.bounded(curve).drive(
+    final blur = animation
+        .bounded(curve)
+        .drive(
           TweenSequence([
             TweenSequenceItem(
               tween: Tween<double>(begin: 0.0, end: amount),
@@ -158,13 +160,13 @@ final class _BlurBackground<D extends EasyDialog>
 
 /// Keeps the dialog's own placement inside a full screen decoration.
 Widget _fullScreenContent(EasyDialog dialog) => switch (dialog) {
-      PositionedDialog d => Align(
-          alignment: d.position.alignment,
-          child: d._place(d.content),
-        ),
-      TooltipDialog d => d.followOnce(d.content),
-      _ => dialog._place(dialog.content),
-    };
+  PositionedDialog d => Align(
+    alignment: d.position.alignment,
+    child: d._place(d.content),
+  ),
+  TooltipDialog d => d.followOnce(d.content),
+  _ => dialog._place(dialog.content),
+};
 
 final class _FadeBackground<D extends EasyDialog>
     extends EasyDialogAnimation<D> {
@@ -224,10 +226,7 @@ final class _Bounce<D extends EasyDialog> extends EasyDialogAnimation<D> {
   }
 }
 
-enum HorizontalSlideDirection {
-  rightToLeft,
-  leftToRight,
-}
+enum HorizontalSlideDirection { rightToLeft, leftToRight }
 
 final class _SlideHorizontal<D extends EasyDialog>
     extends EasyDialogAnimation<D> {
@@ -257,10 +256,7 @@ final class _SlideHorizontal<D extends EasyDialog>
   }
 }
 
-enum VerticalSlideDirection {
-  up,
-  down,
-}
+enum VerticalSlideDirection { up, down }
 
 final class _SlideVertical<D extends EasyDialog>
     extends EasyDialogAnimation<D> {
@@ -296,10 +292,8 @@ extension EasyDialogAnimationX<D extends EasyDialog> on EasyDialogAnimation<D> {
         drive: (animation) => animation.curved(Interval(begin, end)),
       );
 
-  EasyDialogAnimation<D> reversed() => _DrivenAnimation<D>(
-        target: this,
-        drive: ReverseAnimation.new,
-      );
+  EasyDialogAnimation<D> reversed() =>
+      _DrivenAnimation<D>(target: this, drive: ReverseAnimation.new);
 
   EasyDialogAnimation<D> tweenSequence(TweenSequence<double> sequence) =>
       _DrivenAnimation<D>(
@@ -310,7 +304,8 @@ extension EasyDialogAnimationX<D extends EasyDialog> on EasyDialogAnimation<D> {
 
 /// Gives another animation to the [target].
 final class _DrivenAnimation<D extends EasyDialog>
-    extends EasyDialogAnimation<D> with _DecorationGroup<D> {
+    extends EasyDialogAnimation<D>
+    with _DecorationGroup<D> {
   final EasyDialogAnimation<D> target;
   final Animation<double> Function(Animation<double> animation) drive;
 
@@ -332,15 +327,14 @@ final class _DrivenAnimation<D extends EasyDialog>
 extension _AnimationX on Animation<double> {
   /// A [curve] is defined only for 0..1, other values are left as they are.
   Animation<double> curved(Curve curve) => drive(
-        Animatable.fromCallback((value) {
-          final isBeyond = value < 0.0 || value > 1.0;
+    Animatable.fromCallback((value) {
+      final isBeyond = value < 0.0 || value > 1.0;
 
-          return isBeyond ? value : curve.transform(value);
-        }),
-      );
+      return isBeyond ? value : curve.transform(value);
+    }),
+  );
 
   /// For the ones that accept only 0..1, e.g. an opacity or [TweenSequence].
-  Animation<double> bounded(Curve curve) => curved(curve).drive(
-        Animatable.fromCallback((value) => clampDouble(value, 0.0, 1.0)),
-      );
+  Animation<double> bounded(Curve curve) => curved(curve)
+      .drive(Animatable.fromCallback((value) => clampDouble(value, 0.0, 1.0)));
 }

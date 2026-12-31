@@ -8,10 +8,7 @@ class OverlayProvider extends StatefulWidget {
 
   final Widget child;
 
-  const OverlayProvider({
-    required this.child,
-    super.key,
-  });
+  const OverlayProvider({required this.child, super.key});
 
   @override
   State<OverlayProvider> createState() => OverlayProviderState();

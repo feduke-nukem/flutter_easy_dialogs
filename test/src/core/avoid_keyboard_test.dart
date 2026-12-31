@@ -52,8 +52,8 @@ EasyDialog _shell(EasyDialog dialog) => dialog is FullScreenDialog
 EasyDialog _fadeBackground(EasyDialog dialog) => dialog.fadeBackground();
 
 EasyDialog _fadeBackgroundInInterval(EasyDialog dialog) => dialog.decorate(
-      const EasyDialogAnimation.fadeBackground().interval(0.0, 0.5),
-    );
+  const EasyDialogAnimation.fadeBackground().interval(0.0, 0.5),
+);
 
 EasyDialog _blurBackground(EasyDialog dialog) => dialog.blurBackground();
 
@@ -62,9 +62,9 @@ EasyDialog _draggable(EasyDialog dialog) => dialog.draggable();
 EasyDialog _avoidKeyboard(EasyDialog dialog) => dialog.avoidKeyboard();
 
 Widget _content() => Material(
-      key: dialogKey,
-      child: SizedBox.fromSize(size: _contentSize, child: const TextField()),
-    );
+  key: dialogKey,
+  child: SizedBox.fromSize(size: _contentSize, child: const TextField()),
+);
 
 EasyDialog _positioned(EasyDialogPosition position) =>
     _content().positioned(position: position, autoHideDuration: null);
@@ -262,13 +262,14 @@ void main() {
     );
   });
 
-  testWidgets('higher content takes the space above the keyboard',
-      (widgetTester) async {
+  testWidgets('higher content takes the space above the keyboard', (
+    widgetTester,
+  ) async {
     await widgetTester.showInNewApp(
       const SingleChildScrollView(
-        key: dialogKey,
-        child: SizedBox(width: 300.0, height: 600.0),
-      )
+            key: dialogKey,
+            child: SizedBox(width: 300.0, height: 600.0),
+          )
           .positioned(
             position: EasyDialogPosition.bottom,
             autoHideDuration: null,
@@ -290,10 +291,10 @@ void main() {
     }
 
     EasyDialog create() => const SizedBox(
-          key: dialogKey,
-          width: 60.0,
-          height: 40.0,
-        ).tooltip(targetId: _targetId);
+      key: dialogKey,
+      width: 60.0,
+      height: 40.0,
+    ).tooltip(targetId: _targetId);
 
     testWidgets('without a background', (widgetTester) async {
       final usual = await show(widgetTester, create());
@@ -311,8 +312,9 @@ void main() {
     });
   });
 
-  testWidgets('is dragged above the keyboard within the bounds',
-      (widgetTester) async {
+  testWidgets('is dragged above the keyboard within the bounds', (
+    widgetTester,
+  ) async {
     const duration = Duration(seconds: 1);
     final content = find.byKey(dialogKey);
     await widgetTester.showInNewApp(
@@ -356,10 +358,10 @@ class _Geometry {
       listEquals(other.backgrounds, backgrounds);
 
   _Geometry lifted(double height) => _Geometry(
-        content: content.translate(0.0, -height),
-        shell: shell.translate(0.0, -height),
-        backgrounds: backgrounds,
-      );
+    content: content.translate(0.0, -height),
+    shell: shell.translate(0.0, -height),
+    backgrounds: backgrounds,
+  );
 
   @override
   String toString() =>
