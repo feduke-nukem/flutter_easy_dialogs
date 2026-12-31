@@ -799,9 +799,7 @@ void main() {
   });
 }
 
-class _KeptAlive extends StatefulWidget {
-  const _KeptAlive();
-
+class const _KeptAlive() extends StatefulWidget {
   @override
   State<_KeptAlive> createState() => _KeptAliveState();
 }
@@ -819,11 +817,8 @@ class _KeptAliveState extends State<_KeptAlive>
   }
 }
 
-class _LayoutProbe extends SingleChildLayoutDelegate {
-  final VoidCallback onLayout;
-
-  _LayoutProbe({required this.onLayout});
-
+class _LayoutProbe({required final VoidCallback onLayout})
+    extends SingleChildLayoutDelegate {
   @override
   Size getSize(BoxConstraints constraints) {
     onLayout();

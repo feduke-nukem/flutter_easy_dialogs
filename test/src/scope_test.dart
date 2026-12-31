@@ -31,9 +31,7 @@ EasyDialog _fullScreen(Key key) =>
     SizedBox.expand(key: key).fullScreen(androidWillPop: () => true);
 
 /// A page that creates its scope with its own controller.
-class _ControllerPage extends StatefulWidget {
-  const _ControllerPage({super.key});
-
+class const _ControllerPage({super.key}) extends StatefulWidget {
   @override
   State<_ControllerPage> createState() => _ControllerPageState();
 }

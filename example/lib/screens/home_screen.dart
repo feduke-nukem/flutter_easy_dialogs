@@ -4,9 +4,7 @@ import 'package:example/scope/screens/scope_screen.dart';
 import 'package:example/tooltip/screens/tooltip_dialog_basic_usage_screen.dart';
 import 'package:flutter/material.dart';
 
-class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key});
-
+class const HomeScreen({super.key}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(

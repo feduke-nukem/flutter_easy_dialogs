@@ -4,14 +4,10 @@ import 'package:flutter/material.dart';
 
 import 'screens/screens.dart';
 
-enum FullScreenDialogRoutes {
+enum FullScreenDialogRoutes({required final String name}) {
   basicUsage(name: 'basic usage'),
   home(name: 'full screen dialog manager home'),
   customization(name: 'customization');
-
-  final String name;
-
-  const FullScreenDialogRoutes({required this.name});
 
   Widget get screen {
     switch (this) {

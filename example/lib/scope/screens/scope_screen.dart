@@ -2,17 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_easy_dialogs/flutter_easy_dialogs.dart';
 
 /// A page with its own dialogs.
-class ScopeScreen extends StatelessWidget {
-  const ScopeScreen({super.key});
-
+class const ScopeScreen({super.key}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) =>
       const FlutterEasyDialogs.scope(child: _ScopePage());
 }
 
-class _ScopePage extends StatelessWidget {
-  const _ScopePage();
-
+class const _ScopePage() extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -72,9 +68,7 @@ class _ScopePage extends StatelessWidget {
           .fadeBackground();
 }
 
-class _NextPage extends StatelessWidget {
-  const _NextPage();
-
+class const _NextPage() extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: const Text('The next page')),

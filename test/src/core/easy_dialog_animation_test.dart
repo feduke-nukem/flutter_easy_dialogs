@@ -376,11 +376,10 @@ final class _LogAnimation extends EasyDialogAnimation<EasyDialog> {
   void dispose() => log.add('dispose');
 }
 
-class _CountingController extends AnimationController {
+class _CountingController({required super.vsync}) extends AnimationController {
   var listeners = 0;
 
-  _CountingController({required super.vsync})
-    : super(duration: const Duration(milliseconds: 100));
+  this : super(duration: const Duration(milliseconds: 100));
 
   @override
   void addListener(VoidCallback listener) {

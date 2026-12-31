@@ -47,8 +47,7 @@ void main() {
 const _callbackError = 'error of a callback';
 const _resultError = 'error of a result';
 
-class _Scenario {
-  final WidgetTester tester;
+class _Scenario(final WidgetTester tester, int seed) {
   final Random random;
   final log = <String>[];
   final broken = <String>{};
@@ -68,7 +67,7 @@ class _Scenario {
 
   late EasyDialogsController controller;
 
-  _Scenario(this.tester, int seed) : random = Random(seed);
+  this : random = Random(seed);
 
   bool chance(int percents) => random.nextInt(100) < percents;
   T pick<T>(List<T> values) => values[random.nextInt(values.length)];
@@ -450,11 +449,10 @@ class _Scenario {
 }
 
 /// It fails if it is used or disposed after it was disposed.
-class _ReusedController extends AnimationController {
+class _ReusedController({required super.duration}) extends AnimationController {
   bool isDisposed = false;
 
-  _ReusedController({required super.duration})
-    : super(vsync: const TestVSync());
+  this : super(vsync: const TestVSync());
 
   @override
   void dispose() {
@@ -475,14 +473,11 @@ class _Application with WidgetsBindingObserver {
   }
 }
 
-class _Show {
-  final String name;
+class _Show(final String name) {
   final callbacks = <String>[];
   late final EasyDialog dialog;
   int completions = 0;
   bool isHiddenItself = false;
-
-  _Show(this.name);
 
   int count(String callback) => callbacks.where((e) => e == callback).length;
 }
@@ -497,11 +492,8 @@ const _callbacks = [
   'dispose',
 ];
 
-final class _LifecycleDecoration extends EasyDialogDecoration<EasyDialog> {
-  final ValueChanged<String> onCall;
-
-  const _LifecycleDecoration(this.onCall);
-
+final class const _LifecycleDecoration(final ValueChanged<String> onCall)
+    extends EasyDialogDecoration<EasyDialog> {
   @override
   Widget call(EasyDialog dialog) {
     onCall('call');

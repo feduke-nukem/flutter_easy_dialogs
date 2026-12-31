@@ -26,9 +26,8 @@ extension on EasyDialogPosition {
   };
 }
 
-class PositionedDialogManagerBasicUsageScreen extends StatefulWidget {
-  const PositionedDialogManagerBasicUsageScreen({Key? key}) : super(key: key);
-
+class const PositionedDialogManagerBasicUsageScreen({super.key})
+    extends StatefulWidget {
   @override
   State<PositionedDialogManagerBasicUsageScreen> createState() =>
       _PositionedDialogManagerBasicUsageScreenState();

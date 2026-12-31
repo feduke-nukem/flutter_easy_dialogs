@@ -7,11 +7,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../helper.dart';
 
-final class _CallbackDecoration extends EasyDialogDecoration<EasyDialog> {
-  final ValueChanged<String> onCall;
-
-  const _CallbackDecoration(this.onCall);
-
+final class const _CallbackDecoration(final ValueChanged<String> onCall)
+    extends EasyDialogDecoration<EasyDialog> {
   @override
   Widget call(EasyDialog dialog) {
     onCall('call');
@@ -1713,9 +1710,7 @@ void main() {
 }
 
 /// It asks its content for the intrinsic width.
-final class _AlertDecoration extends EasyDialogDecoration<EasyDialog> {
-  const _AlertDecoration();
-
+final class const _AlertDecoration() extends EasyDialogDecoration<EasyDialog> {
   @override
   Widget call(EasyDialog dialog) => AlertDialog(content: dialog.content);
 }

@@ -41,9 +41,8 @@ final _backgroundAnimations = <String, EasyDialogAnimation<FullScreenDialog>>{
   ),
 };
 
-class FullScreenDialogManagerBasicUsageScreen extends StatefulWidget {
-  const FullScreenDialogManagerBasicUsageScreen({Key? key}) : super(key: key);
-
+class const FullScreenDialogManagerBasicUsageScreen({super.key})
+    extends StatefulWidget {
   @override
   State<FullScreenDialogManagerBasicUsageScreen> createState() =>
       _FullScreenDialogManagerBasicUsageScreenState();

@@ -3,9 +3,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_easy_dialogs/flutter_easy_dialogs.dart';
 
-class PositionedDialogManagerCustomizationScreen extends StatelessWidget {
-  const PositionedDialogManagerCustomizationScreen({super.key});
-
+class const PositionedDialogManagerCustomizationScreen({super.key})
+    extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -36,9 +35,7 @@ class PositionedDialogManagerCustomizationScreen extends StatelessWidget {
   ).show().then((value) => print('dismissed with $value'));
 }
 
-final class _CustomPositionedShell extends PositionedShell {
-  const _CustomPositionedShell();
-
+final class const _CustomPositionedShell() extends PositionedShell {
   @override
   Widget call(PositionedDialog dialog) {
     return SizedBox(
@@ -80,10 +77,8 @@ final class _CustomPositionedAnimation
   }
 }
 
-final class _CustomPositionedDismiss
+final class const _CustomPositionedDismiss({required super.onDismissed})
     extends EasyDialogDismiss<PositionedDialog> {
-  const _CustomPositionedDismiss({required super.onDismissed});
-
   @override
   Widget call(PositionedDialog dialog) {
     return GestureDetector(

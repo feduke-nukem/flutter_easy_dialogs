@@ -11,9 +11,8 @@ const _content = SizedBox.square(
   child: Center(child: Text('Custom', style: TextStyle(fontSize: 30))),
 );
 
-class FullScreenDialogCustomizationScreen extends StatelessWidget {
-  const FullScreenDialogCustomizationScreen({super.key});
-
+class const FullScreenDialogCustomizationScreen({super.key})
+    extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -65,9 +64,7 @@ class FullScreenDialogCustomizationScreen extends StatelessWidget {
   }
 }
 
-final class _Dismissible extends EasyDialogDismiss<FullScreenDialog> {
-  const _Dismissible();
-
+final class const _Dismissible() extends EasyDialogDismiss<FullScreenDialog> {
   @override
   Widget call(FullScreenDialog dialog) {
     return Dismissible(
@@ -87,9 +84,8 @@ final class _Dismissible extends EasyDialogDismiss<FullScreenDialog> {
   }
 }
 
-final class _ForegroundAnimation extends EasyDialogAnimation<FullScreenDialog> {
-  const _ForegroundAnimation();
-
+final class const _ForegroundAnimation()
+    extends EasyDialogAnimation<FullScreenDialog> {
   @override
   Widget call(FullScreenDialog dialog) {
     final animation = dialog.context.animation;
@@ -111,9 +107,8 @@ final class _ForegroundAnimation extends EasyDialogAnimation<FullScreenDialog> {
   }
 }
 
-final class _BackgroundAnimation extends EasyDialogAnimation<FullScreenDialog> {
-  const _BackgroundAnimation();
-
+final class const _BackgroundAnimation()
+    extends EasyDialogAnimation<FullScreenDialog> {
   @override
   Widget call(FullScreenDialog dialog) {
     final animation = dialog.context.animation;
@@ -138,9 +133,8 @@ final class _BackgroundAnimation extends EasyDialogAnimation<FullScreenDialog> {
 }
 
 /// You can provide custom animation
-final class CustomAnimation extends EasyDialogAnimation<FullScreenDialog> {
-  const CustomAnimation();
-
+final class const CustomAnimation()
+    extends EasyDialogAnimation<FullScreenDialog> {
   @override
   Widget call(FullScreenDialog dialog) {
     final animation = dialog.context.animation;
@@ -179,9 +173,7 @@ final class CustomAnimation extends EasyDialogAnimation<FullScreenDialog> {
   }
 }
 
-final class _Shell extends EasyDialogDecoration<FullScreenDialog> {
-  const _Shell();
-
+final class const _Shell() extends EasyDialogDecoration<FullScreenDialog> {
   @override
   Widget call(FullScreenDialog dialog) {
     return Container(

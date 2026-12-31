@@ -10,6 +10,4 @@ void main() {
   });
 }
 
-final class _DummyEntry extends EasyOverlayEntry {
-  _DummyEntry({required super.builder});
-}
+final class _DummyEntry({required super.builder}) extends EasyOverlayEntry;

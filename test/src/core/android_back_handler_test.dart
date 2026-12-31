@@ -39,9 +39,8 @@ final predictiveBackTheme = ThemeData(
   ),
 );
 
-final class _FailingDecoration extends EasyDialogDecoration<EasyDialog> {
-  const _FailingDecoration();
-
+final class const _FailingDecoration()
+    extends EasyDialogDecoration<EasyDialog> {
   @override
   Widget call(EasyDialog dialog) => throw 'failed';
 }
@@ -54,17 +53,11 @@ class _Overlay extends TestVSync implements IEasyOverlay {
   void removeDialog(EasyOverlayBoxRemoval removal) {}
 }
 
-class _BackListener extends StatefulWidget {
-  final VoidCallback onBack;
-  final bool isRegistered;
-  final Widget child;
-
-  const _BackListener({
-    required this.onBack,
-    required this.child,
-    this.isRegistered = true,
-  });
-
+class const _BackListener({
+  required final VoidCallback onBack,
+  required final Widget child,
+  final bool isRegistered = true,
+}) extends StatefulWidget {
   @override
   State<_BackListener> createState() => _BackListenerState();
 }
@@ -99,14 +92,11 @@ class _BackListenerState extends State<_BackListener>
   Widget build(BuildContext context) => widget.child;
 }
 
-class _RouterDelegate extends RouterDelegate<Object>
+class _RouterDelegate({required final List<Widget> pages})
+    extends RouterDelegate<Object>
     with ChangeNotifier, PopNavigatorRouterDelegateMixin<Object> {
-  final List<Widget> pages;
-
   @override
   final navigatorKey = GlobalKey<NavigatorState>();
-
-  _RouterDelegate({required this.pages});
 
   @override
   Future<void> setNewRoutePath(Object configuration) async {}

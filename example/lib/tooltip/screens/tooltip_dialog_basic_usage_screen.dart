@@ -23,9 +23,7 @@ const _animations = <String, EasyDialogAnimation<TooltipDialog>>{
 
 enum _Content { short, long, rich }
 
-class TooltipDialogBasicUsageScreen extends StatefulWidget {
-  const TooltipDialogBasicUsageScreen({super.key});
-
+class const TooltipDialogBasicUsageScreen({super.key}) extends StatefulWidget {
   @override
   State<TooltipDialogBasicUsageScreen> createState() =>
       _TooltipDialogBasicUsageScreenState();

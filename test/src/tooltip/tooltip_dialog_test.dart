@@ -990,12 +990,10 @@ void main() {
   });
 }
 
-class _Probe extends StatefulWidget {
-  final VoidCallback onInit;
-  final VoidCallback onBuild;
-
-  const _Probe({required this.onInit, required this.onBuild});
-
+class const _Probe({
+  required final VoidCallback onInit,
+  required final VoidCallback onBuild,
+}) extends StatefulWidget {
   @override
   State<_Probe> createState() => _ProbeState();
 }

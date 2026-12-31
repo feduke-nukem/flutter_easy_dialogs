@@ -336,17 +336,11 @@ void main() {
 
 /// Where the parts of a dialog are on the screen.
 @immutable
-class _Geometry {
-  final Rect content;
-  final Rect shell;
-  final List<Rect> backgrounds;
-
-  const _Geometry({
-    required this.content,
-    required this.shell,
-    required this.backgrounds,
-  });
-
+class const _Geometry({
+  required final Rect content,
+  required final Rect shell,
+  required final List<Rect> backgrounds,
+}) {
   @override
   int get hashCode => Object.hash(content, shell, Object.hashAll(backgrounds));
 
