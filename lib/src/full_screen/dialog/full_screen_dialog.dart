@@ -34,6 +34,9 @@ final class FullScreenDialog extends EasyDialog implements AndroidBackTarget {
       return;
     }
 
+    // The same dialog could be shown again before the answer.
+    final context = this.context;
+
     if (!await context.confirmDismiss(androidWillPop)) {
       return;
     }

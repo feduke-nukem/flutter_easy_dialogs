@@ -502,6 +502,41 @@ void main() {
     expect(log, ['result: 7']);
   });
 
+  testWidgets('swipe does not hide the dialog that is shown again',
+      (widgetTester) async {
+    var isResizing = false;
+    await widgetTester.pumpWidget(app());
+    final dialog = const ColoredBox(
+      key: dialogKey,
+      color: Colors.red,
+      child: SizedBox(height: 100.0, width: 100.0),
+    ).positioned(
+      autoHideDuration: null,
+      decoration: EasyDialogDismiss.swipe(
+        resizeDuration: const Duration(milliseconds: 300),
+        onResize: () => isResizing = true,
+      ),
+    );
+    final controller = easyOverlayState.controller;
+    controller.show(dialog);
+    await widgetTester.pumpAndSettle();
+    await _swipe(widgetTester);
+
+    for (var i = 0; i < 100 && !isResizing; i++) {
+      await widgetTester.pump(const Duration(milliseconds: 10));
+    }
+    expect(isResizing, isTrue);
+
+    // The resize ends in the same frame that replaces the dialog.
+    controller.hide(id: dialog.id, instantly: true);
+    controller.show(dialog);
+    await widgetTester.pump(const Duration(seconds: 1));
+    await widgetTester.pumpAndSettle();
+
+    expect(dialog.isShown, isTrue);
+    expect(find.byKey(dialogKey), findsOneWidget);
+  });
+
   testWidgets('swipe takes willDismiss of the parent', (widgetTester) async {
     await widgetTester.pumpWidget(app());
     easyOverlayState.controller.show(

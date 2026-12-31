@@ -77,6 +77,28 @@ void main() {
     expect(FlutterEasyDialogs.isShown(id: _targetId), isFalse);
   });
 
+  testWidgets('follows the target when it is shown again',
+      (widgetTester) async {
+    final expected = _expectedTopLeft(TooltipDialog.defaultAlignment);
+
+    Future<void> showAndHide(EasyDialog dialog) async {
+      dialog.show();
+      await widgetTester.pumpAndSettle();
+      expect(widgetTester.getTopLeft(find.byKey(dialogKey)), expected);
+
+      dialog.hide();
+      await widgetTester.pumpAndSettle();
+      expect(find.byKey(dialogKey), findsNothing);
+    }
+
+    await widgetTester.pumpWidget(_app());
+    final dialog = _tooltip();
+    await showAndHide(dialog);
+    await showAndHide(dialog);
+    await showAndHide(dialog.fade());
+    await showAndHide(dialog.fadeBackground());
+  });
+
   testWidgets('positioned relative to target for each alignment',
       (widgetTester) async {
     await widgetTester.pumpWidget(_app());

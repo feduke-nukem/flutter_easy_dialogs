@@ -110,18 +110,21 @@ abstract base class EasyDialogDismiss<D extends EasyDialog>
   /// [EasyDialogDismiss] of the dialog.
   @protected
   Future<void> handleDismiss(D dialog) async {
-    if (!await _confirm(dialog)) {
+    // The same dialog could be shown again before the answer.
+    final context = dialog.context;
+
+    if (!await _confirm(context)) {
       return;
     }
 
-    _finish(dialog);
+    _finish(context);
   }
 
-  Future<bool> _confirm(D dialog) => dialog.context
-      .confirmDismiss(willDismiss ?? parent(dialog.context)?.willDismiss);
+  Future<bool> _confirm(EasyDialogContext context) =>
+      context.confirmDismiss(willDismiss ?? parent(context)?.willDismiss);
 
-  void _finish(D dialog) => dialog.context.finishDismiss(
-        onDismissed: onDismissed ?? parent(dialog.context)?.onDismissed,
+  void _finish(EasyDialogContext context) => context.finishDismiss(
+        onDismissed: onDismissed ?? parent(context)?.onDismissed,
         instantly: instantly,
       );
 }
@@ -419,15 +422,17 @@ final class _Swipe<D extends EasyDialog> extends EasyDialogDismiss<D> {
 
   @override
   Widget call(D dialog) {
+    final context = dialog.context;
+
     return Dismissible(
       key: UniqueKey(),
       child: dialog.content,
       background: background,
       secondaryBackground: secondaryBackground,
-      confirmDismiss: (_) => _confirmSwipe(dialog),
+      confirmDismiss: (_) => _confirmSwipe(context),
       onResize: onResize,
       onUpdate: onUpdate,
-      onDismissed: (_) => _finish(dialog),
+      onDismissed: (_) => _finish(context),
       direction: direction,
       resizeDuration: resizeDuration,
       dismissThresholds: dismissThresholds,
@@ -439,9 +444,9 @@ final class _Swipe<D extends EasyDialog> extends EasyDialogDismiss<D> {
   }
 
   /// [Dismissible] stays off the screen without an answer.
-  Future<bool> _confirmSwipe(D dialog) async {
+  Future<bool> _confirmSwipe(EasyDialogContext context) async {
     try {
-      return await _confirm(dialog);
+      return await _confirm(context);
     } catch (error, stackTrace) {
       Zone.current.handleUncaughtError(error, stackTrace);
 

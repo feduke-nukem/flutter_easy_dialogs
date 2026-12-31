@@ -284,6 +284,46 @@ void main() {
       expect(_isVisible(_scopeDialog), isTrue);
     });
 
+    testWidgets('a dialog of the previous scope does not hide the new one',
+        (widgetTester) async {
+      await _pumpApp(widgetTester, _ControllerPage(key: page));
+      final dialogsController = page.currentState!.dialogsController;
+      final previous = _top(_rootDialog);
+      await _show(widgetTester, dialogsController, previous);
+
+      page.currentState!.toggleScope();
+      await widgetTester.pumpAndSettle();
+      page.currentState!.toggleScope();
+      await widgetTester.pumpAndSettle();
+      final next = _top(_scopeDialog);
+      await _show(widgetTester, dialogsController, next);
+      expect([previous.isShown, next.isShown], [false, true]);
+
+      await previous.hide();
+      await widgetTester.pumpAndSettle();
+      expect(next.isShown, isTrue);
+      expect(_isVisible(_scopeDialog), isTrue);
+    });
+
+    testWidgets('the same dialog is shown in the application and in the scope',
+        (widgetTester) async {
+      await _pumpApp(widgetTester, _ControllerPage(key: page));
+      final dialog = _top(_scopeDialog);
+
+      for (final controller in [
+        FlutterEasyDialogs.controller,
+        page.currentState!.dialogsController,
+      ]) {
+        await _show(widgetTester, controller, dialog);
+        expect(controller.isShown(id: dialog.id), isTrue);
+        expect(dialog.isShown, isTrue);
+
+        dialog.hide();
+        await widgetTester.pumpAndSettle();
+        expect(controller.isShown(id: dialog.id), isFalse);
+      }
+    });
+
     // The order in which Flutter replaces the scopes depends on their parent.
     final parents = <String, Widget Function(Widget scope)>{
       'a single child': (scope) => Center(child: scope),

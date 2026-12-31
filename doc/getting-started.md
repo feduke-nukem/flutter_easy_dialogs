@@ -76,10 +76,10 @@ Or to hide with the help of specific dialog `id`:
 FlutterEasyDialogs.hide(id: EasyDialogPosition.top);
 ```
 
-You can finish dialog showing with some result and await it. `show` completes only when the dialog is hidden, so do not await it before calling `hide`:
+**Since version 5.0.0** `show` returns an [EasyDialogHandle](https://pub.dev/documentation/flutter_easy_dialogs/latest/flutter_easy_dialogs/EasyDialogHandle-class.html). It hides this very dialog, even if another one with the same `id` is shown later, and it is a `Future` of the result:
 
 ```dart
-final future = FlutterEasyDialogs.show<int>(
+final handle = FlutterEasyDialogs.show<int>(
   EasyDialog.positioned(
     content: Container(
       height: 150.0,
@@ -92,15 +92,14 @@ final future = FlutterEasyDialogs.show<int>(
 );
 
 // Somewhere else, e.g. when a button of the dialog is pressed.
-FlutterEasyDialogs.hide(
-  id: EasyDialogPosition.bottom,
-  result: 5,
-);
+handle.hide(result: 5);
 
-final result = await future; // 5
+final result = await handle; // 5
 ```
 
-Or:
+It completes only when the dialog is hidden, so do not await it before calling `hide`.
+
+If there is no handle at hand, use the `id`:
 
 ```dart
 final future = Container(
@@ -118,6 +117,8 @@ FlutterEasyDialogs.hide(
 
 final result = await future; // 5
 ```
+
+In your tests a mocked `EasyDialogsController` returns `EasyDialogHandle.value(5)`.
 
 If needed, there is an option to hide multiple dialogs at once.
 
@@ -230,6 +231,10 @@ dialog.hide(result: 5);
 
 final result = await future; // 5
 ```
+
+`dialog.hide()` and `dialog.isShown` are about the last show of this very dialog. If it was never shown, they look for its `id` among the dialogs of the application.
+
+The same dialog could be shown again after it is hidden.
 
 ![ezgif-5-c6586e94c5](https://github.com/feduke-nukem/flutter_easy_dialogs/assets/72284940/5969da40-0d3f-4cb0-8aa3-e166bbe11b6d)
 
