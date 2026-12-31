@@ -1,3 +1,7 @@
+## 5.1.0
+* **CHORE:** Minimum Flutter version is now 3.47.0, minimum Dart version is 3.13.0. The public API and the behavior are the same as in 5.0.0.
+* **DOCS:** The examples and the skills for AI agents use dot shorthands and primary constructors. They need `sdk: ^3.13.0` in the application.
+
 ## 5.0.0
 See the [migration guide](https://pub.dev/documentation/flutter_easy_dialogs/latest/topics/Migration%20guide%20from%204.x%20to%205.x-topic.html).
 * **BREAKING:** `show` of `FlutterEasyDialogs`, `EasyDialogsController` and `EasyDialog` returns `EasyDialogHandle`. It is a `Future` of the result, so `await` works as before, and it hides only its own dialog. A mock of the controller has to return `EasyDialogHandle.value`.

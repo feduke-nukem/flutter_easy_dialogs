@@ -11,6 +11,10 @@ metadata:
 
 # Decorations of flutter_easy_dialogs
 
+The examples need `sdk: ^3.13.0` in the `pubspec.yaml` of the application. With a lower one write `EasyDialogPosition.bottom` instead of `.bottom` and declare the constructors in the body of a class.
+
+`fade`, `swipe` and `banner` have no shorthand: they belong to `EasyDialogAnimation`, `EasyDialogDismiss` and `PositionedShell`, not to `EasyDialogDecoration`.
+
 A decoration wraps the content of a dialog. Every next one wraps the result of the previous ones, so the order matters.
 
 ## Order
@@ -24,7 +28,7 @@ Apply them from the content to the screen:
 
 ```dart
 final result = await const Text('Dialog')
-    .positioned(position: EasyDialogPosition.bottom, autoHideDuration: null)
+    .positioned(position: .bottom, autoHideDuration: null)
     .decorate(const PositionedShell.banner())
     .tapOutside(onDismissed: () => 0)
     .swipe(onDismissed: () => 1, instantly: false)
@@ -42,7 +46,7 @@ final result = await const Text('Dialog')
 ```dart
 EasyDialog.fullScreen(
   content: const Text('Dialog'),
-  decoration: const EasyDialogDecoration.combine([
+  decoration: const .combine([
     FullScreenShell.modalBanner(),
     EasyDialogAnimation.bounce(),
     EasyDialogAnimation.fadeBackground(),
@@ -67,7 +71,7 @@ Use `EasyDialogDecoration.builder` for a single place:
 ```dart
 EasyDialog.positioned(
   content: const Text('Dialog'),
-  decoration: EasyDialogDecoration.builder(
+  decoration: .builder(
     (context, dialog) => ScaleTransition(
       scale: dialog.context.animation,
       child: dialog.content,
@@ -79,9 +83,8 @@ EasyDialog.positioned(
 Extend the class to reuse it. It has to be `final` or `base`:
 
 ```dart
-final class RotationDecoration extends EasyDialogDecoration<EasyDialog> {
-  const RotationDecoration();
-
+final class const RotationDecoration()
+    extends EasyDialogDecoration<EasyDialog> {
   @override
   Widget call(EasyDialog dialog) => RotationTransition(
         turns: dialog.context.animation,
@@ -111,7 +114,7 @@ Pass `willForward: true, willReverse: true` unless the application drives the an
 ```dart
 EasyDialog slowBanner(AnimationController controller) =>
     const Text('Dialog').positioned(
-      animationConfiguration: EasyDialogAnimationConfiguration.withController(
+      animationConfiguration: .withController(
         controller,
         willForward: true,
         willReverse: true,
@@ -127,7 +130,7 @@ EasyDialog slowBanner(AnimationController controller) =>
 
 ```dart
 const SingleChildScrollView(child: TextField())
-    .positioned(position: EasyDialogPosition.bottom, autoHideDuration: null)
+    .positioned(position: .bottom, autoHideDuration: null)
     .decorate(const PositionedShell.banner())
     .fadeBackground()
     .avoidKeyboard()

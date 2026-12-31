@@ -38,7 +38,7 @@ typedef EasyDialogDecorationBuilder<Dialog extends EasyDialog> =
 ///           ),
 ///         ),
 ///         Align(
-///           alignment: Alignment.bottomCenter,
+///           alignment: .bottomCenter,
 ///           child: SlideTransition(position: offset, child: dialog.content),
 ///         ),
 ///       ],

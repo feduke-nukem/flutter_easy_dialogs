@@ -2,6 +2,8 @@
 
 This class is intended to add specific look or behavior to the dialog content.
 
+The examples use dot shorthands and primary constructors, they need `sdk: ^3.13.0` in the `pubspec.yaml` of your application.
+
 There are several approaches to applying decoration to the dialog:
 
 - **[Combine](https://pub.dev/documentation/flutter_easy_dialogs/latest/flutter_easy_dialogs/EasyDialogDecoration/EasyDialogDecoration.combine.html)**
@@ -17,7 +19,7 @@ It always happens that there are multiple decorations intended to be applied to 
 ```dart
 FlutterEasyDialogs.show(
   EasyDialog.positioned(
-    decoration: const EasyDialogDecoration.combine([
+    decoration: const .combine([
       EasyDialogAnimation.fade(),
       EasyDialogAnimation.expansion(),
       EasyDialogDismiss.animatedTap(),
@@ -25,7 +27,7 @@ FlutterEasyDialogs.show(
     content: Container(
       height: 150.0,
       color: Colors.blue[900],
-      alignment: Alignment.center,
+      alignment: .center,
       child: const Text(
         'Dialog',
         style: TextStyle(
@@ -48,7 +50,7 @@ FlutterEasyDialogs.show(
     content: Container(
       height: 150.0,
       color: Colors.blue[900],
-      alignment: Alignment.center,
+      alignment: .center,
       child: const Text(
         'Dialog',
         style: TextStyle(
@@ -70,14 +72,14 @@ You can chain two decorations one after another:
 ```dart
 FlutterEasyDialogs.show(
   EasyDialog.positioned(
-    decoration: const EasyDialogDecoration.chain(
+    decoration: const .chain(
       EasyDialogAnimation.fade(),
       EasyDialogDismiss.swipe(),
     ),
     content: Container(
       height: 150.0,
       color: Colors.blue[900],
-      alignment: Alignment.center,
+      alignment: .center,
       child: const Text(
         'Dialog',
         style: TextStyle(
@@ -104,7 +106,7 @@ FlutterEasyDialogs.show(
     content: Container(
       height: 150.0,
       color: Colors.blue[900],
-      alignment: Alignment.center,
+      alignment: .center,
       child: const Text(
         'Dialog',
         style: TextStyle(
@@ -125,7 +127,7 @@ You are able to define your custom decoration using `builder` constructor:
 ```dart
 FlutterEasyDialogs.show(
   EasyDialog.positioned(
-    decoration: EasyDialogDecoration.builder(
+    decoration: .builder(
       (context, dialog) => ScaleTransition(
         scale: dialog.context.animation,
         child: dialog.content,
@@ -134,7 +136,7 @@ FlutterEasyDialogs.show(
     content: Container(
       height: 150.0,
       color: Colors.blue[900],
-      alignment: Alignment.center,
+      alignment: .center,
       child: const Text(
         'Dialog',
         style: TextStyle(
@@ -155,12 +157,11 @@ You can achieve cool behaviors with this one. For example, you can use other pac
 ```dart
 FlutterEasyDialogs.show(
   EasyDialog.positioned(
-    animationConfiguration:
-        EasyDialogAnimationConfiguration.withController(
+    animationConfiguration: .withController(
       _controller,
       willReverse: true,
     ),
-    decoration: EasyDialogDecoration.builder(
+    decoration: .builder(
       (context, dialog) => dialog.content
           .animate(controller: _controller)
           .scale(curve: Curves.fastOutSlowIn)
@@ -172,7 +173,7 @@ FlutterEasyDialogs.show(
     content: Container(
       height: 150.0,
       color: Colors.blue[900],
-      alignment: Alignment.center,
+      alignment: .center,
       child: const Text(
         'Dialog',
         style: TextStyle(
@@ -193,12 +194,11 @@ Here is a more complex example:
 FlutterEasyDialogs.show(
   EasyDialog.fullScreen(
     autoHideDuration: const Duration(seconds: 1),
-    animationConfiguration:
-        EasyDialogAnimationConfiguration.withController(
+    animationConfiguration: .withController(
       _controller,
       willReverse: true,
     ),
-    decoration: EasyDialogDecoration.builder(
+    decoration: .builder(
       (context, dialog) => AnimatedBuilder(
         animation: dialog.context.animation,
         builder: (context, child) => ColoredBox(
@@ -224,7 +224,7 @@ FlutterEasyDialogs.show(
       height: 150.0,
       width: 150.0,
       color: Colors.blue[900],
-      alignment: Alignment.center,
+      alignment: .center,
       child: const Text(
         'Dialog',
         style: TextStyle(
@@ -245,12 +245,12 @@ That's it, you can provide only a single decoration.
 ```dart
 FlutterEasyDialogs.show(
   EasyDialog.positioned(
-    position: EasyDialogPosition.bottom,
+    position: .bottom,
     decoration: const EasyDialogAnimation.bounce(),
     content: Container(
       height: 150.0,
       color: Colors.blue[900],
-      alignment: Alignment.center,
+      alignment: .center,
       child: const Text(
         'Dialog',
         style: TextStyle(
@@ -274,7 +274,7 @@ Blur background and slide from top:
 FlutterEasyDialogs.show(
   EasyDialog.positioned(
     autoHideDuration: const Duration(milliseconds: 500),
-    decoration: EasyDialogDecoration.combine([
+    decoration: .combine([
       const EasyDialogAnimation.slideVertical(),
       const EasyDialogAnimation.fade(),
       EasyDialogAnimation.blurBackground(
@@ -284,7 +284,7 @@ FlutterEasyDialogs.show(
     content: Container(
       height: 150.0,
       color: Colors.blue[900],
-      alignment: Alignment.center,
+      alignment: .center,
       child: const Text(
         'Dialog',
         style: TextStyle(
@@ -305,7 +305,7 @@ Full screen fade background and bounce:
 FlutterEasyDialogs.show(
   EasyDialog.fullScreen(
     autoHideDuration: const Duration(milliseconds: 500),
-    decoration: EasyDialogDecoration.combine([
+    decoration: .combine([
       const EasyDialogAnimation.bounce(),
       EasyDialogAnimation.fadeBackground(
         backgroundColor: Colors.black.withOpacity(0.2),
@@ -315,7 +315,7 @@ FlutterEasyDialogs.show(
       child: Container(
         height: 150.0,
         color: Colors.blue[900],
-        alignment: Alignment.center,
+        alignment: .center,
         child: const Text(
           'Dialog',
           style: TextStyle(
@@ -343,7 +343,7 @@ A bit of fun:
 FlutterEasyDialogs.show(
   EasyDialog.positioned(
     autoHideDuration: const Duration(milliseconds: 500),
-    decoration: EasyDialogDecoration.combine([
+    decoration: .combine([
       const EasyDialogAnimation.fade().interval(0.0, 0.5),
       const EasyDialogAnimation.expansion().reversed(),
       EasyDialogAnimation.fadeBackground(
@@ -372,13 +372,13 @@ final res = await FlutterEasyDialogs.show<int>(
     decoration: const EasyDialogAnimation.fade().chained(
       EasyDialogDismiss.swipe(
         onDismissed: () => 5,
-        direction: DismissDirection.vertical,
+        direction: .vertical,
       ),
     ),
     content: Container(
       height: 150.0,
       color: Colors.blue[900],
-      alignment: Alignment.center,
+      alignment: .center,
       child: const Text(
         'Dialog',
         style: TextStyle(
@@ -397,7 +397,7 @@ Or:
 final content = Container(
   height: 150.0,
   color: Colors.blue[900],
-  alignment: Alignment.center,
+  alignment: .center,
   child: const Text(
     'Dialog',
     style: TextStyle(
@@ -411,7 +411,7 @@ final res = await content
     .positioned()
     .fade()
     .swipe(
-      direction: DismissDirection.vertical,
+      direction: .vertical,
       onDismissed: () => 5,
     )
     .show<int>();
@@ -436,7 +436,7 @@ You can achieve fascinating results; you are only limited by your imagination!
 ```dart
 FlutterEasyDialogs.show(
   EasyDialog.positioned(
-    decoration: EasyDialogDecoration.combine([
+    decoration: .combine([
       const EasyDialogAnimation.fade(),
       const EasyDialogAnimation.expansion(),
       const EasyDialogDismiss.animatedTap(),
@@ -448,7 +448,7 @@ FlutterEasyDialogs.show(
     content: Container(
       height: 150.0,
       color: Colors.blue[900],
-      alignment: Alignment.center,
+      alignment: .center,
       child: const Text(
         'Dialog',
         style: TextStyle(
@@ -467,7 +467,7 @@ Or:
 final content = Container(
   height: 150.0,
   color: Colors.blue[900],
-  alignment: Alignment.center,
+  alignment: .center,
   child: const Text(
     'Dialog',
     style: TextStyle(
@@ -501,7 +501,7 @@ final name = await TextField(
 )
     .positioned(
       id: 'name',
-      position: EasyDialogPosition.bottom,
+      position: .bottom,
       autoHideDuration: null,
     )
     .decorate(const PositionedShell.banner())
@@ -522,7 +522,7 @@ EasyDialogDecoration.builder(
     children: [
       const Positioned.fill(child: ColoredBox(color: Colors.black54)),
       Align(
-        alignment: Alignment.bottomCenter,
+        alignment: .bottomCenter,
         child: Padding(
           padding: MediaQuery.viewInsetsOf(context),
           // Otherwise a Scaffold inside of the dialog is lifted twice.
