@@ -11,23 +11,21 @@ const _dismissibleVerticalSwipe = 'swipeVertical';
 const _dismissibleAnimatedTap = 'animatedTap';
 
 const _animations = <String, EasyDialogAnimation<PositionedDialog>>{
-  _expansionAnimation: EasyDialogAnimation.expansion(),
-  _fadeAnimation: EasyDialogAnimation.fade(),
-  _verticalSlideAnimation:
-      EasyDialogAnimation.slideVertical(direction: VerticalSlideDirection.down),
+  _expansionAnimation: .expansion(),
+  _fadeAnimation: .fade(),
+  _verticalSlideAnimation: .slideVertical(direction: .down),
 };
 
 extension on EasyDialogPosition {
   String get name => switch (this) {
-        EasyDialogPosition.top => 'top',
-        EasyDialogPosition.bottom => 'bottom',
-        EasyDialogPosition.center => 'center',
-      };
+    .top => 'top',
+    .bottom => 'bottom',
+    .center => 'center',
+  };
 }
 
-class PositionedDialogManagerBasicUsageScreen extends StatefulWidget {
-  const PositionedDialogManagerBasicUsageScreen({Key? key}) : super(key: key);
-
+class const PositionedDialogManagerBasicUsageScreen({super.key})
+    extends StatefulWidget {
   @override
   State<PositionedDialogManagerBasicUsageScreen> createState() =>
       _PositionedDialogManagerBasicUsageScreenState();
@@ -37,24 +35,24 @@ class _PositionedDialogManagerBasicUsageScreenState
     extends State<PositionedDialogManagerBasicUsageScreen> {
   var _count = 0;
   late final _dismissibles = <String, EasyDialogDismiss<PositionedDialog>>{
-    _dismissibleTap: EasyDialogDismiss.tap(
+    _dismissibleTap: .tap(
       onDismissed: () => _count++,
       willDismiss: () => true,
-      behavior: HitTestBehavior.deferToChild,
+      behavior: .deferToChild,
     ),
-    _dismissibleHorizontalSwipe: EasyDialogDismiss.swipe(
+    _dismissibleHorizontalSwipe: .swipe(
       onDismissed: () => _count++,
       willDismiss: () => true,
     ),
-    _dismissibleVerticalSwipe: EasyDialogDismiss.swipe(
+    _dismissibleVerticalSwipe: .swipe(
       onDismissed: () => _count++,
       willDismiss: () => true,
-      direction: DismissDirection.vertical,
+      direction: .vertical,
     ),
-    _dismissibleAnimatedTap: EasyDialogDismiss.animatedTap(
+    _dismissibleAnimatedTap: .animatedTap(
       onDismissed: () => _count++,
       willDismiss: () => true,
-      behavior: HitTestBehavior.translucent,
+      behavior: .translucent,
     ),
   };
   final _animatorsDropDownItems = _animations.entries
@@ -65,16 +63,10 @@ class _PositionedDialogManagerBasicUsageScreenState
         ),
       )
       .toList();
-  final _positionDropDownItems = <EasyDialogPosition>[
-    EasyDialogPosition.top,
-    EasyDialogPosition.bottom,
-    EasyDialogPosition.center,
-  ]
+  final _positionDropDownItems = <EasyDialogPosition>[.top, .bottom, .center]
       .map(
-        (e) => DropdownMenuItem<EasyDialogPosition>(
-          value: e,
-          child: Text(e.name),
-        ),
+        (e) =>
+            DropdownMenuItem<EasyDialogPosition>(value: e, child: Text(e.name)),
       )
       .toList();
   late final _dismissibleDropDownItems = _dismissibles.entries
@@ -87,7 +79,7 @@ class _PositionedDialogManagerBasicUsageScreenState
       .toList();
 
   var _selectedAnimation = _animations.values.first;
-  EasyDialogPosition _selectedPosition = EasyDialogPosition.top;
+  EasyDialogPosition _selectedPosition = .top;
   late var _selectedDismissible = _dismissibles.values.first;
   var _isAutoHide = false;
   var _isDraggable = false;
@@ -96,18 +88,16 @@ class _PositionedDialogManagerBasicUsageScreenState
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Positioned dialogs'),
-      ),
+      appBar: AppBar(title: const Text('Positioned dialogs')),
       body: Center(
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisAlignment: .center,
           children: <Widget>[
             Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              mainAxisAlignment: .spaceEvenly,
               children: [
                 Column(
-                  mainAxisSize: MainAxisSize.min,
+                  mainAxisSize: .min,
                   children: [
                     const Text('Animation type'),
                     DropdownButton<EasyDialogAnimation<PositionedDialog>>(
@@ -119,7 +109,7 @@ class _PositionedDialogManagerBasicUsageScreenState
                   ],
                 ),
                 Column(
-                  mainAxisSize: MainAxisSize.min,
+                  mainAxisSize: .min,
                   children: [
                     const Text('Position'),
                     DropdownButton<EasyDialogPosition>(
@@ -131,7 +121,7 @@ class _PositionedDialogManagerBasicUsageScreenState
                   ],
                 ),
                 Column(
-                  mainAxisSize: MainAxisSize.min,
+                  mainAxisSize: .min,
                   children: [
                     const Text('Dismissible type'),
                     DropdownButton<EasyDialogDismiss<PositionedDialog>>(
@@ -145,10 +135,7 @@ class _PositionedDialogManagerBasicUsageScreenState
               ],
             ),
             CheckboxListTile(
-              contentPadding: const EdgeInsets.symmetric(
-                horizontal: 20.0,
-                vertical: 5.0,
-              ),
+              contentPadding: const .symmetric(horizontal: 20.0, vertical: 5.0),
               title: const Text('Auto hide'),
               value: _isAutoHide,
               onChanged: (value) => setState(() => _isAutoHide = value!),
@@ -162,18 +149,12 @@ class _PositionedDialogManagerBasicUsageScreenState
               ),
             ],
             CheckboxListTile(
-              contentPadding: const EdgeInsets.symmetric(
-                horizontal: 20.0,
-                vertical: 5.0,
-              ),
+              contentPadding: const .symmetric(horizontal: 20.0, vertical: 5.0),
               title: const Text('Draggable'),
               value: _isDraggable,
               onChanged: (value) => setState(() => _isDraggable = value!),
             ),
-            ElevatedButton(
-              onPressed: _show,
-              child: const Text('Show'),
-            ),
+            ElevatedButton(onPressed: _show, child: const Text('Show')),
             ElevatedButton(
               onPressed: () =>
                   FlutterEasyDialogs.hideWhere<PositionedDialog>((_) => true),
@@ -201,10 +182,7 @@ class _PositionedDialogManagerBasicUsageScreenState
         width: 50,
         child: Text(
           _selectedPosition.name,
-          style: const TextStyle(
-            color: Colors.white,
-            fontSize: 30.0,
-          ),
+          style: const TextStyle(color: Colors.white, fontSize: 30.0),
         ),
       ),
     );
@@ -221,12 +199,7 @@ class _PositionedDialogManagerBasicUsageScreenState
     if (_isDraggable) {
       final screenSize = MediaQuery.sizeOf(context);
       dialog = dialog.draggable(
-        bounds: Rect.fromLTWH(
-          0,
-          0,
-          screenSize.width,
-          screenSize.height,
-        ),
+        bounds: .fromLTWH(0, 0, screenSize.width, screenSize.height),
       );
     }
 
@@ -237,10 +210,6 @@ class _PositionedDialogManagerBasicUsageScreenState
     if (result == null) return;
     messenger
       ..clearSnackBars()
-      ..showSnackBar(
-        SnackBar(
-          content: Text('Result: $result'),
-        ),
-      );
+      ..showSnackBar(SnackBar(content: Text('Result: $result')));
   }
 }

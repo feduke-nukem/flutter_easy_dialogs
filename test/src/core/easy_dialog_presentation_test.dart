@@ -47,8 +47,7 @@ void main() {
 const _callbackError = 'error of a callback';
 const _resultError = 'error of a result';
 
-class _Scenario {
-  final WidgetTester tester;
+class _Scenario(final WidgetTester tester, int seed) {
   final Random random;
   final log = <String>[];
   final broken = <String>{};
@@ -68,7 +67,7 @@ class _Scenario {
 
   late EasyDialogsController controller;
 
-  _Scenario(this.tester, int seed) : random = Random(seed);
+  this : random = Random(seed);
 
   bool chance(int percents) => random.nextInt(100) < percents;
   T pick<T>(List<T> values) => values[random.nextInt(values.length)];
@@ -197,8 +196,9 @@ class _Scenario {
     });
     final content = Text(show.name);
     final configuration = createConfiguration(id);
-    final autoHideDuration =
-        chance(20) ? const Duration(milliseconds: 200) : null;
+    final autoHideDuration = chance(20)
+        ? const Duration(milliseconds: 200)
+        : null;
     show.isHiddenItself |= autoHideDuration != null;
 
     show.dialog = chance(50)
@@ -237,23 +237,25 @@ class _Scenario {
       );
     }
 
-    controller.show<int>(show.dialog).then<void>(
-      (_) => complete(),
-      onError: (Object error) {
-        complete();
-        check(
-          'show fails only with its own errors',
-          error == _callbackError ||
-              error == _resultError ||
-              error is TypeError,
+    controller
+        .show<int>(show.dialog)
+        .then<void>(
+          (_) => complete(),
+          onError: (Object error) {
+            complete();
+            check(
+              'show fails only with its own errors',
+              error == _callbackError ||
+                  error == _resultError ||
+                  error is TypeError,
+            );
+          },
         );
-      },
-    );
   }
 
   EasyDialogAnimationConfiguration createConfiguration(Object id) {
     if (chance(30)) {
-      return EasyDialogAnimationConfiguration.withController(
+      return .withController(
         createReused(id),
         willForward: true,
         willReverse: true,
@@ -266,7 +268,7 @@ class _Scenario {
     final lowerBound = pick([-1.0, 0.0, 0.0]);
 
     if (chance(75)) {
-      return EasyDialogAnimationConfiguration.bounded(
+      return .bounded(
         duration: duration,
         reverseDuration: reverseDuration,
         lowerBound: lowerBound,
@@ -277,7 +279,7 @@ class _Scenario {
     final willDispose = chance(50);
     final external = createExternal(willDispose: willDispose);
 
-    return EasyDialogAnimationConfiguration.withController(
+    return .withController(
       external,
       willForward: chance(80),
       willReverse: true,
@@ -317,16 +319,16 @@ class _Scenario {
   }
 
   Object? createResult() => switch (random.nextInt(8)) {
-        0 => 5,
-        1 => 'not int',
-        2 => Future<int>.value(5),
-        3 => Future<Object?>.delayed(const Duration(seconds: 1), () => 5),
-        4 => Future<int>.delayed(
-            Duration(milliseconds: pick([0, 1000])),
-            () => throw _resultError,
-          )..ignore(),
-        _ => null,
-      };
+    0 => 5,
+    1 => 'not int',
+    2 => Future<int>.value(5),
+    3 => Future<Object?>.delayed(const Duration(seconds: 1), () => 5),
+    4 => Future<int>.delayed(
+      Duration(milliseconds: pick([0, 1000])),
+      () => throw _resultError,
+    )..ignore(),
+    _ => null,
+  };
 
   void hide(Object id) {
     if (!controller.isShown(id: id)) {
@@ -389,10 +391,9 @@ class _Scenario {
 
   /// Whether a dialog takes the back button.
   bool get isBackTaken => shows.any(
-        (e) =>
-            e.dialog is FullScreenDialog &&
-            e.count('init') != e.count('dispose'),
-      );
+    (e) =>
+        e.dialog is FullScreenDialog && e.count('init') != e.count('dispose'),
+  );
 
   /// The application is asked only if there is no dialog to ask.
   Future<void> sendBack(
@@ -448,11 +449,10 @@ class _Scenario {
 }
 
 /// It fails if it is used or disposed after it was disposed.
-class _ReusedController extends AnimationController {
+class _ReusedController({required super.duration}) extends AnimationController {
   bool isDisposed = false;
 
-  _ReusedController({required super.duration})
-      : super(vsync: const TestVSync());
+  this : super(vsync: const TestVSync());
 
   @override
   void dispose() {
@@ -473,14 +473,11 @@ class _Application with WidgetsBindingObserver {
   }
 }
 
-class _Show {
-  final String name;
+class _Show(final String name) {
   final callbacks = <String>[];
   late final EasyDialog dialog;
   int completions = 0;
   bool isHiddenItself = false;
-
-  _Show(this.name);
 
   int count(String callback) => callbacks.where((e) => e == callback).length;
 }
@@ -492,14 +489,11 @@ const _callbacks = [
   'onShown',
   'onHide',
   'onHidden',
-  'dispose'
+  'dispose',
 ];
 
-final class _LifecycleDecoration extends EasyDialogDecoration<EasyDialog> {
-  final ValueChanged<String> onCall;
-
-  const _LifecycleDecoration(this.onCall);
-
+final class const _LifecycleDecoration(final ValueChanged<String> onCall)
+    extends EasyDialogDecoration<EasyDialog> {
   @override
   Widget call(EasyDialog dialog) {
     onCall('call');

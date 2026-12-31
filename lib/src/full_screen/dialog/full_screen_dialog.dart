@@ -5,28 +5,27 @@ import 'package:flutter_easy_dialogs/src/core/core.dart';
 typedef FullScreenWillPopCallback = FutureOr<bool> Function();
 
 /// Dialog that is intended to cover the entire screen.
-final class FullScreenDialog extends EasyDialog implements AndroidBackTarget {
+final class FullScreenDialog({
+  required super.content,
+  super.id = defaultId,
+
+  /// Callback that is invoked when the user presses the back button or makes
+  /// the back gesture on Android.
+  final FullScreenWillPopCallback? androidWillPop,
+  super.animationConfiguration = defaultAnimationConfiguration,
+  super.decoration,
+  super.autoHideDuration,
+}) extends EasyDialog implements AndroidBackTarget {
   static const defaultId = '\$fullScreenDialog';
 
   static const defaultAnimationConfiguration =
       EasyDialogAnimationConfiguration.bounded(
-    duration: const Duration(milliseconds: 300),
-    reverseDuration: const Duration(milliseconds: 300),
-  );
-
-  /// Callback that is invoked when the user presses the back button or makes
-  /// the back gesture on Android.
-  final FullScreenWillPopCallback? androidWillPop;
+        duration: const Duration(milliseconds: 300),
+        reverseDuration: const Duration(milliseconds: 300),
+      );
 
   /// Creates an instance of [FullScreenDialog].
-  FullScreenDialog({
-    required super.content,
-    super.id = defaultId,
-    this.androidWillPop,
-    super.animationConfiguration = defaultAnimationConfiguration,
-    super.decoration,
-    super.autoHideDuration,
-  });
+  this;
 
   @override
   Future<void> onAndroidPop() async {
@@ -42,8 +41,9 @@ final class FullScreenDialog extends EasyDialog implements AndroidBackTarget {
     }
 
     context.finishDismiss(
-      onDismissed:
-          context.getDecorationOfExactType<EasyDialogDismiss>()?.onDismissed,
+      onDismissed: context
+          .getDecorationOfExactType<EasyDialogDismiss>()
+          ?.onDismissed,
     );
   }
 

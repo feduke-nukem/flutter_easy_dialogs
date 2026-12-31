@@ -26,23 +26,18 @@ typedef EasyWillDismiss = FutureOr<bool> Function();
 ///
 /// See also:
 /// * [EasyDialogAnimation] for providing animations to the dialog.
-abstract base class EasyDialogDismiss<D extends EasyDialog>
-    extends EasyDialogDecoration<D> {
+abstract base class const EasyDialogDismiss<D extends EasyDialog>({
   /// {@macro easy_dialog_dismiss.on_easy_dismiss}
-  final OnEasyDismissed? onDismissed;
+  final OnEasyDismissed? onDismissed,
 
   /// {@macro easy_dialog_dismiss.easy_will_dismiss}
-  final EasyWillDismiss? willDismiss;
+  final EasyWillDismiss? willDismiss,
 
   /// If `true`, the dialog will be dismissed instantly without any animation.
-  final bool instantly;
-
+  final bool instantly = false,
+}) extends EasyDialogDecoration<D> {
   /// Creates an instance of [EasyDialogDismiss].
-  const EasyDialogDismiss({
-    this.onDismissed,
-    this.willDismiss,
-    this.instantly = false,
-  });
+  this;
 
   /// {@template easy_dialog_dismiss.animatedTap}
   /// Tap gesture but with extra `scale in` on tap down animation.
@@ -124,9 +119,9 @@ abstract base class EasyDialogDismiss<D extends EasyDialog>
       context.confirmDismiss(willDismiss ?? parent(context)?.willDismiss);
 
   void _finish(EasyDialogContext context) => context.finishDismiss(
-        onDismissed: onDismissed ?? parent(context)?.onDismissed,
-        instantly: instantly,
-      );
+    onDismissed: onDismissed ?? parent(context)?.onDismissed,
+    instantly: instantly,
+  );
 }
 
 /// The way the user dismisses a dialog, with a gesture or the back button:
@@ -177,26 +172,19 @@ extension EasyDialogDismissX on EasyDialogDismiss {
 
 typedef _AnimatedTapBuilder = Widget Function(bool isPressed);
 
-final class _AnimatedTap<D extends EasyDialog> extends EasyDialogDismiss<D> {
+final class const _AnimatedTap<D extends EasyDialog>({
+  final Duration duration = _defaultDuration,
+  super.onDismissed,
+  super.willDismiss,
+  final double pressScale = _defaultPressScale,
+  final Curve curve = _defaultCurve,
+  final HitTestBehavior? behavior = _defaultBehavior,
+  super.instantly,
+}) extends EasyDialogDismiss<D> {
   static const _defaultDuration = Duration(milliseconds: 200);
   static const _defaultPressScale = 0.95;
   static const _defaultCurve = Curves.easeOutCubic;
   static const _defaultBehavior = HitTestBehavior.opaque;
-
-  final Duration duration;
-  final Curve curve;
-  final double pressScale;
-  final HitTestBehavior? behavior;
-
-  const _AnimatedTap({
-    this.duration = _defaultDuration,
-    super.onDismissed,
-    super.willDismiss,
-    this.pressScale = _defaultPressScale,
-    this.curve = _defaultCurve,
-    this.behavior = _defaultBehavior,
-    super.instantly,
-  });
 
   @override
   Widget call(D dialog) {
@@ -211,23 +199,14 @@ final class _AnimatedTap<D extends EasyDialog> extends EasyDialogDismiss<D> {
   }
 }
 
-class _AnimatedTapAnimation extends StatefulWidget {
-  final double pressScale;
-  final GestureTapCallback? onTap;
-  final Widget child;
-  final Duration duration;
-  final Curve curve;
-  final HitTestBehavior? behavior;
-
-  const _AnimatedTapAnimation({
-    required this.child,
-    required this.duration,
-    required this.pressScale,
-    required this.curve,
-    this.onTap,
-    this.behavior,
-  });
-
+class const _AnimatedTapAnimation({
+  required final Widget child,
+  required final Duration duration,
+  required final double pressScale,
+  required final Curve curve,
+  final GestureTapCallback? onTap,
+  final HitTestBehavior? behavior,
+}) extends StatefulWidget {
   @override
   State<_AnimatedTapAnimation> createState() => _AnimatedTapAnimationState();
 }
@@ -281,18 +260,11 @@ class _AnimatedTapAnimationState extends State<_AnimatedTapAnimation> {
   }
 }
 
-class _TapDetector extends StatefulWidget {
-  final VoidCallback? onTap;
-  final HitTestBehavior? behavior;
-
-  final _AnimatedTapBuilder builder;
-
-  const _TapDetector({
-    required this.builder,
-    this.onTap,
-    this.behavior,
-  });
-
+class const _TapDetector({
+  required final _AnimatedTapBuilder builder,
+  final VoidCallback? onTap,
+  final HitTestBehavior? behavior,
+}) extends StatefulWidget {
   @override
   _TapDetectorState createState() => _TapDetectorState();
 }
@@ -302,60 +274,49 @@ class _TapDetectorState extends State<_TapDetector> {
 
   @override
   Widget build(BuildContext context) => GestureDetector(
-        child: widget.builder(_isPressed),
-        onTapDown: (_) => setState(() => _isPressed = true),
-        onTapUp: (_) => setState(() => _isPressed = false),
-        onTap: widget.onTap,
-        onTapCancel: () => setState(() => _isPressed = false),
-        behavior: widget.behavior,
-      );
+    child: widget.builder(_isPressed),
+    onTapDown: (_) => setState(() => _isPressed = true),
+    onTapUp: (_) => setState(() => _isPressed = false),
+    onTap: widget.onTap,
+    onTapCancel: () => setState(() => _isPressed = false),
+    behavior: widget.behavior,
+  );
 }
 
 const _kReferenceScaleIndent = 200;
 
-final class _Tap<D extends EasyDialog> extends EasyDialogDismiss<D> {
+final class const _Tap<D extends EasyDialog>({
+  final HitTestBehavior behavior = _defaultBehavior,
+  super.onDismissed,
+  super.willDismiss,
+  super.instantly,
+}) extends EasyDialogDismiss<D> {
   static const _defaultBehavior = HitTestBehavior.opaque;
-
-  final HitTestBehavior behavior;
-
-  const _Tap({
-    this.behavior = _defaultBehavior,
-    super.onDismissed,
-    super.willDismiss,
-    super.instantly,
-  });
 
   @override
   Widget call(D dialog) => GestureDetector(
-        child: dialog.content,
-        onTap: () => handleDismiss(dialog),
-        behavior: behavior,
-      );
+    child: dialog.content,
+    onTap: () => handleDismiss(dialog),
+    behavior: behavior,
+  );
 }
 
-final class _TapOutside<D extends EasyDialog> extends EasyDialogDismiss<D> {
-  const _TapOutside({
-    super.onDismissed,
-    super.willDismiss,
-    super.instantly,
-  });
-
+final class const _TapOutside<D extends EasyDialog>({
+  super.onDismissed,
+  super.willDismiss,
+  super.instantly,
+}) extends EasyDialogDismiss<D> {
   @override
   Widget call(D dialog) => _TapOutsideDetector(
-        onTapOutside: () => handleDismiss(dialog),
-        child: dialog.content,
-      );
+    onTapOutside: () => handleDismiss(dialog),
+    child: dialog.content,
+  );
 }
 
-class _TapOutsideDetector extends StatefulWidget {
-  final VoidCallback onTapOutside;
-  final Widget child;
-
-  const _TapOutsideDetector({
-    required this.onTapOutside,
-    required this.child,
-  });
-
+class const _TapOutsideDetector({
+  required final VoidCallback onTapOutside,
+  required final Widget child,
+}) extends StatefulWidget {
   @override
   State<_TapOutsideDetector> createState() => _TapOutsideDetectorState();
 }
@@ -383,42 +344,29 @@ class _TapOutsideDetectorState extends State<_TapOutsideDetector> {
   }
 }
 
-final class _Swipe<D extends EasyDialog> extends EasyDialogDismiss<D> {
+final class const _Swipe<D extends EasyDialog>({
+  final DismissDirection direction = _defaultDirection,
+  super.onDismissed,
+  final Widget? background,
+  final HitTestBehavior behavior = _defaultBehavior,
+  final double crossAxisEndOffset = _defaultCrossAxisEndOffset,
+  final Map<DismissDirection, double> dismissThresholds =
+      _defaultDismissThresholds,
+  final DragStartBehavior dragStartBehavior = _defaultDragStartBehavior,
+  final Duration movementDuration = _defaultMovementDuration,
+  final VoidCallback? onResize,
+  final DismissUpdateCallback? onUpdate,
+  final Duration? resizeDuration,
+  final Widget? secondaryBackground,
+  super.willDismiss,
+  super.instantly = true,
+}) extends EasyDialogDismiss<D> {
   static const _defaultDirection = DismissDirection.horizontal;
   static const _defaultBehavior = HitTestBehavior.deferToChild;
   static const _defaultCrossAxisEndOffset = 0.0;
   static const _defaultDismissThresholds = <DismissDirection, double>{};
   static const _defaultDragStartBehavior = DragStartBehavior.start;
   static const _defaultMovementDuration = Duration(milliseconds: 200);
-
-  final Widget? background;
-  final Widget? secondaryBackground;
-  final VoidCallback? onResize;
-  final Duration? resizeDuration;
-  final Map<DismissDirection, double> dismissThresholds;
-  final Duration movementDuration;
-  final double crossAxisEndOffset;
-  final DragStartBehavior dragStartBehavior;
-  final HitTestBehavior behavior;
-  final DismissUpdateCallback? onUpdate;
-  final DismissDirection direction;
-
-  const _Swipe({
-    this.direction = _defaultDirection,
-    super.onDismissed,
-    this.background,
-    this.behavior = _defaultBehavior,
-    this.crossAxisEndOffset = _defaultCrossAxisEndOffset,
-    this.dismissThresholds = _defaultDismissThresholds,
-    this.dragStartBehavior = _defaultDragStartBehavior,
-    this.movementDuration = _defaultMovementDuration,
-    this.onResize,
-    this.onUpdate,
-    this.resizeDuration,
-    this.secondaryBackground,
-    super.willDismiss,
-    super.instantly = true,
-  });
 
   @override
   Widget call(D dialog) {

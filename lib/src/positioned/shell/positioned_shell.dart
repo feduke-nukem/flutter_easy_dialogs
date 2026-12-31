@@ -4,10 +4,10 @@ import 'package:flutter_easy_dialogs/flutter_easy_dialogs.dart';
 part 'banner.dart';
 
 /// An [EasyDialogDecoration] specific to the [PositionedDialog].
-abstract base class PositionedShell
+abstract base class const PositionedShell()
     extends EasyDialogDecoration<PositionedDialog> {
   /// @nodoc
-  const PositionedShell();
+  this;
 
   /// Provide some sort of shape to the dialog.
   const factory PositionedShell.banner({

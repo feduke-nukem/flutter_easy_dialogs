@@ -7,6 +7,8 @@ dependencies:
   flutter_easy_dialogs: <latest_version>
 ```
 
+The examples use primary constructors and dot shorthands, set `sdk: ^3.13.0` in the `pubspec.yaml` of your application. Dot shorthands alone need `^3.10.0`.
+
 In your library add the following import:
 
 ```dart
@@ -18,9 +20,7 @@ import 'package:flutter_easy_dialogs/flutter_easy_dialogs.dart';
 Wrap your MaterialApp with [FlutterEasyDialogs.builder()](https://pub.dev/documentation/flutter_easy_dialogs/latest/flutter_easy_dialogs/FlutterEasyDialogs/builder-constant.html) and you are ready to go.
 
 ```dart
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
-
+class const MyApp({super.key}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
@@ -38,7 +38,7 @@ FlutterEasyDialogs.show(
     content: Container(
       height: 150.0,
       color: Colors.blue[900],
-      alignment: Alignment.center,
+      alignment: .center,
       child: const Text(
         'Dialog',
         style: TextStyle(
@@ -57,7 +57,7 @@ Or:
 Container(
   height: 150.0,
   color: Colors.blue[900],
-  alignment: Alignment.center,
+  alignment: .center,
   child: const Text(
     'Dialog',
     style: TextStyle(
@@ -84,10 +84,10 @@ final handle = FlutterEasyDialogs.show<int>(
     content: Container(
       height: 150.0,
       color: Colors.amber[900],
-      alignment: Alignment.center,
+      alignment: .center,
       child: const Text('Dialog'),
     ),
-    position: EasyDialogPosition.bottom,
+    position: .bottom,
   ),
 );
 
@@ -105,9 +105,9 @@ If there is no handle at hand, use the `id`:
 final future = Container(
   height: 150.0,
   color: Colors.amber[900],
-  alignment: Alignment.center,
+  alignment: .center,
   child: const Text('Dialog'),
-).positioned(position: EasyDialogPosition.bottom).show<int>();
+).positioned(position: .bottom).show<int>();
 
 // Somewhere else, e.g. when a button of the dialog is pressed.
 FlutterEasyDialogs.hide(
@@ -125,8 +125,8 @@ If needed, there is an option to hide multiple dialogs at once.
 ```dart
 FlutterEasyDialogs.hideWhere<PositionedDialog>(
   (dialog) =>
-      dialog.position == EasyDialogPosition.bottom ||
-      dialog.position == EasyDialogPosition.top,
+      dialog.position == .bottom ||
+      dialog.position == .top,
 );
 ```
 
@@ -207,7 +207,7 @@ There is an [extension](https://pub.dev/documentation/flutter_easy_dialogs/lates
 final dialog = Container(
   height: 150.0,
   color: Colors.blue[900],
-  alignment: Alignment.center,
+  alignment: .center,
   child: Text(
     'bottom',
     style: const TextStyle(
@@ -216,7 +216,7 @@ final dialog = Container(
     ),
   ),
 )
-    .positioned(position: EasyDialogPosition.bottom)
+    .positioned(position: .bottom)
     .fade()
     .swipe(instantly: false)
     .animatedTap()

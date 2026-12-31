@@ -11,30 +11,21 @@ const _error = 'failed';
 
 EasyDialog _dialog(
   String text, {
-  EasyDialogDecoration decoration = const EasyDialogDecoration.none(),
+  EasyDialogDecoration decoration = const .none(),
 }) =>
-    Text(text).positioned(
-      id: _id,
-      autoHideDuration: null,
-      decoration: decoration,
-    );
+    Text(text)
+        .positioned(id: _id, autoHideDuration: null, decoration: decoration);
 
 EasyDialog _failingDialog({required VoidCallback onInit}) => _dialog(
-      'failing',
-      decoration: EasyDialogDecoration.builder(
-        (_, dialog) => dialog.content,
-        onInit: onInit,
-      ),
-    );
+  'failing',
+  decoration: .builder((_, dialog) => dialog.content, onInit: onInit),
+);
 
 bool _isVisible(String text) => find.text(text).evaluate().isNotEmpty;
 
 Future<void> _pumpApp(WidgetTester widgetTester) => widgetTester.pumpWidget(
-      MaterialApp(
-        builder: FlutterEasyDialogs.builder(),
-        home: const SizedBox(),
-      ),
-    );
+  MaterialApp(builder: FlutterEasyDialogs.builder(), home: const SizedBox()),
+);
 
 /// The simplest replacement of the controller in the tests of an application.
 class _FakeController extends Fake implements EasyDialogsController {
@@ -80,8 +71,9 @@ void main() {
       await widgetTester.pumpAndSettle();
     }
 
-    testWidgets('that is awaited, returned and stored as before',
-        (widgetTester) async {
+    testWidgets('that is awaited, returned and stored as before', (
+      widgetTester,
+    ) async {
       await showAndHide(widgetTester, result: 5);
       final Future<int?> stored = handle;
       Future<int?> returned() async => handle;
@@ -160,8 +152,9 @@ void main() {
       expect(_isVisible('second'), isFalse);
     });
 
-    testWidgets('is shown until the end of the animation',
-        (widgetTester) async {
+    testWidgets('is shown until the end of the animation', (
+      widgetTester,
+    ) async {
       await _pumpApp(widgetTester);
       final handle = _dialog('dialog').show<int>();
       await widgetTester.pumpAndSettle();
@@ -244,12 +237,9 @@ void main() {
       await _pumpApp(widgetTester);
       final errors = <Object>[];
 
-      runZonedGuarded(
-        () {
-          _failingDialog(onInit: () => throw _error).show<int>();
-        },
-        (error, _) => errors.add(error),
-      );
+      runZonedGuarded(() {
+        _failingDialog(onInit: () => throw _error).show<int>();
+      }, (error, _) => errors.add(error));
       await widgetTester.pumpAndSettle();
 
       expect(errors, [_error]);
@@ -312,8 +302,9 @@ void main() {
       expect(await handle, 1);
     });
 
-    testWidgets('of a dialog that was not shown looks for the id',
-        (widgetTester) async {
+    testWidgets('of a dialog that was not shown looks for the id', (
+      widgetTester,
+    ) async {
       await _pumpApp(widgetTester);
       final handle = _dialog('dialog').show<int>();
       await widgetTester.pumpAndSettle();
@@ -372,8 +363,9 @@ void main() {
       expect(results, [1, 2]);
     });
 
-    testWidgets('and the previous handle does not hide it',
-        (widgetTester) async {
+    testWidgets('and the previous handle does not hide it', (
+      widgetTester,
+    ) async {
       await _pumpApp(widgetTester);
       final dialog = _dialog('dialog');
       final previous = dialog.show<int>();
@@ -392,9 +384,8 @@ void main() {
 
     testWidgets('and hides automatically', (widgetTester) async {
       await _pumpApp(widgetTester);
-      final dialog = const Text('dialog').positioned(
-        autoHideDuration: const Duration(seconds: 1),
-      );
+      final dialog = const Text('dialog')
+          .positioned(autoHideDuration: const Duration(seconds: 1));
 
       for (var i = 0; i < 2; i++) {
         dialog.show();
@@ -407,13 +398,14 @@ void main() {
       }
     });
 
-    testWidgets('with the whole lifecycle of the decoration',
-        (widgetTester) async {
+    testWidgets('with the whole lifecycle of the decoration', (
+      widgetTester,
+    ) async {
       await _pumpApp(widgetTester);
       final log = <String>[];
       final dialog = _dialog(
         'dialog',
-        decoration: EasyDialogDecoration.builder(
+        decoration: .builder(
           (_, dialog) => dialog.content,
           onInit: () => log.add('init'),
           onShow: () => log.add('show'),
@@ -464,7 +456,7 @@ void main() {
       addTearDown(controller.dispose);
       final dialog = const Text('dialog').positioned(
         autoHideDuration: null,
-        animationConfiguration: EasyDialogAnimationConfiguration.withController(
+        animationConfiguration: .withController(
           controller,
           willForward: true,
           willReverse: true,
@@ -488,14 +480,15 @@ void main() {
       'the back button': (answer) =>
           const Text('dialog').fullScreen(androidWillPop: answer),
       'a tap': (answer) => _dialog(
-            'dialog',
-            decoration: EasyDialogDismiss.tap(willDismiss: answer),
-          ),
+        'dialog',
+        decoration: EasyDialogDismiss.tap(willDismiss: answer),
+      ),
     };
 
     for (final MapEntry(key: name, value: createDialog) in answers.entries) {
-      testWidgets('and a late answer to $name does not hide it',
-          (widgetTester) async {
+      testWidgets('and a late answer to $name does not hide it', (
+        widgetTester,
+      ) async {
         await _pumpApp(widgetTester);
         final answer = Completer<bool>();
         var questions = 0;
@@ -503,8 +496,7 @@ void main() {
           questions++;
 
           return answer.future;
-        })
-          ..show();
+        })..show();
         await widgetTester.pumpAndSettle();
         name == 'a tap'
             ? await widgetTester.tap(find.text('dialog'))
@@ -529,7 +521,7 @@ void main() {
       final errors = <Object>[];
       late final EasyDialog dialog;
       dialog = _dialog('dialog').decorate(
-        EasyDialogDecoration.builder(
+        .builder(
           (_, dialog) => dialog.content,
           onInit: () => log.add('init'),
           onDispose: () {

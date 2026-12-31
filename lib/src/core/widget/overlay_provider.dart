@@ -3,15 +3,9 @@ import 'package:flutter_easy_dialogs/src/core/core.dart';
 import 'package:flutter_easy_dialogs/src/core/widget/overlay_host.dart';
 
 /// Shows the dialogs of the whole application.
-class OverlayProvider extends StatefulWidget {
+class const OverlayProvider({required final Widget child, super.key})
+    extends StatefulWidget {
   static final stateKey = GlobalKey<OverlayProviderState>();
-
-  final Widget child;
-
-  const OverlayProvider({
-    required this.child,
-    super.key,
-  });
 
   @override
   State<OverlayProvider> createState() => OverlayProviderState();

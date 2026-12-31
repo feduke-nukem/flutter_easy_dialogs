@@ -24,7 +24,10 @@ part 'easy_dialog_presentation.dart';
 /// {@category Migration guide from 2.x to 3.x}
 /// {@category Dialogs}
 /// Core class for manipulating dialogs.
-class EasyDialogsController {
+class EasyDialogsController([
+  /// It is `null` until the controller is used by a scope.
+  var IEasyOverlay? _overlay,
+]) {
   /// The dialogs that are shown by their ids.
   @visibleForTesting
   final entries = <Object, _Presentation>{};
@@ -40,9 +43,6 @@ class EasyDialogsController {
   @visibleForTesting
   IEasyOverlay get overlay => _overlay!;
 
-  /// It is `null` until the controller is used by a scope.
-  IEasyOverlay? _overlay;
-
   /// The last shown dialog that takes the back button.
   final _backTarget = ValueNotifier<AndroidBackTarget?>(null);
 
@@ -53,7 +53,7 @@ class EasyDialogsController {
   ///
   /// Pass it to [FlutterEasyDialogs.scope] to show the dialogs of a page
   /// without a [BuildContext]. The one who created it has to [dispose] it.
-  EasyDialogsController([this._overlay]);
+  this;
 
   /// {@template easy_dialogs_controller.show}
   /// The [show] method is used to display a dialog.
@@ -81,15 +81,16 @@ class EasyDialogsController {
 
   EasyDialogHandle<T> _show<T extends Object?>(EasyDialog dialog) {
     // It is still being removed if it is shown from its own `dispose`.
-    final isHidden = dialog.state == EasyDialogLifecycleState.disposed &&
+    final isHidden =
+        dialog.state == .disposed &&
         !_presentations.any((other) => other.dialog == dialog);
 
     if (isHidden) {
-      dialog._state = EasyDialogLifecycleState.created;
+      dialog._state = .created;
     }
 
     assert(
-      dialog.state == EasyDialogLifecycleState.created,
+      dialog.state == .created,
       'The dialog is still shown, wait until it is hidden or create another one',
     );
 
@@ -216,9 +217,8 @@ class EasyDialogsController {
     _updateBackTarget();
   }
 
-  void _unregister(_Presentation presentation) => entries.removeWhere(
-        (_, registered) => registered == presentation,
-      );
+  void _unregister(_Presentation presentation) =>
+      entries.removeWhere((_, registered) => registered == presentation);
 
   /// Gives the id of the removed [presentation] to the waiting one.
   void _release(_Presentation presentation) {
@@ -285,11 +285,30 @@ abstract mixin class EasyDialogLifecycle {
 ///
 /// It is useful when there is a need to describe a dialog, its properties,
 /// and behaviors.
-abstract base class EasyDialog with EasyDialogLifecycle {
-  var _state = EasyDialogLifecycleState.created;
+abstract base class EasyDialog({
+  required var Widget _content,
+
+  /// Identifier of the dialog.
+  ///
+  /// If the dialog with the same [id] will be requested to show - the previous one will be hidden.
+  ///
+  /// [id] could be any unique value.
+  required final Object id,
+
+  /// The duration until the dialog will be hidden automatically.
+  ///
+  /// If this is `null`, the dialog will not be automatically hidden.
+  final Duration? autoHideDuration,
 
   /// {@macro easy_dialog_decoration}
-  EasyDialogDecoration _decoration;
+  var EasyDialogDecoration _decoration = const .none(),
+
+  /// {@macro easy_dialog_animation_configuration}
+  final EasyDialogAnimationConfiguration animationConfiguration =
+      const .bounded(),
+}) with EasyDialogLifecycle {
+  var _state = EasyDialogLifecycleState.created;
+
   EasyDialogDecoration get decoration => _decoration;
 
   EasyDialogLifecycleState get state => _state;
@@ -297,34 +316,10 @@ abstract base class EasyDialog with EasyDialogLifecycle {
   EasyDialogContext? _context;
   EasyDialogContext get context => _context!;
 
-  Widget _content;
   Widget get content => _content;
 
-  /// {@macro easy_dialog_animation_configuration}
-  final EasyDialogAnimationConfiguration animationConfiguration;
-
-  /// The duration until the dialog will be hidden automatically.
-  ///
-  /// If this is `null`, the dialog will not be automatically hidden.
-  final Duration? autoHideDuration;
-
-  /// Identifier of the dialog.
-  ///
-  /// If the dialog with the same [id] will be requested to show - the previous one will be hidden.
-  ///
-  /// [id] could be any unique value.
-  final Object id;
-
   /// Creates an instance of [EasyDialog].
-  EasyDialog({
-    required Widget content,
-    required this.id,
-    this.autoHideDuration,
-    EasyDialogDecoration decoration = const EasyDialogDecoration.none(),
-    this.animationConfiguration =
-        const EasyDialogAnimationConfiguration.bounded(),
-  })  : _content = content,
-        _decoration = decoration;
+  this;
 
   /// Shortcut for [FullScreenDialog].
   factory EasyDialog.fullScreen({
@@ -391,8 +386,8 @@ abstract base class EasyDialog with EasyDialogLifecycle {
   @mustCallSuper
   @protected
   void init() {
-    assert(_state == EasyDialogLifecycleState.created);
-    _state = EasyDialogLifecycleState.initialized;
+    assert(_state == .created);
+    _state = .initialized;
     decoration.init();
   }
 
@@ -400,8 +395,8 @@ abstract base class EasyDialog with EasyDialogLifecycle {
   @mustCallSuper
   @protected
   void onShow() {
-    assert(_state == EasyDialogLifecycleState.initialized);
-    _state = EasyDialogLifecycleState.showing;
+    assert(_state == .initialized);
+    _state = .showing;
     decoration.onShow();
   }
 
@@ -409,7 +404,7 @@ abstract base class EasyDialog with EasyDialogLifecycle {
   @mustCallSuper
   @protected
   void onShown() {
-    _state = EasyDialogLifecycleState.shown;
+    _state = .shown;
     decoration.onShown();
   }
 
@@ -417,7 +412,7 @@ abstract base class EasyDialog with EasyDialogLifecycle {
   @mustCallSuper
   @protected
   void onHide() {
-    _state = EasyDialogLifecycleState.hiding;
+    _state = .hiding;
     decoration.onHide();
   }
 
@@ -425,7 +420,7 @@ abstract base class EasyDialog with EasyDialogLifecycle {
   @mustCallSuper
   @protected
   void onHidden() {
-    _state = EasyDialogLifecycleState.hidden;
+    _state = .hidden;
     decoration.onHidden();
   }
 
@@ -433,7 +428,7 @@ abstract base class EasyDialog with EasyDialogLifecycle {
   @mustCallSuper
   @protected
   void dispose() {
-    _state = EasyDialogLifecycleState.disposed;
+    _state = .disposed;
     decoration.dispose();
   }
 
@@ -492,19 +487,13 @@ enum EasyDialogLifecycleState {
 /// {@category Getting started}
 /// Context that provides some useful methods and properties that are
 /// associated with specific [EasyDialog].
-final class EasyDialogContext {
-  final List<EasyDialogDecoration> _decorations;
-  final _Presentation _presentation;
-  final Animation<double>? _animation;
-
+final class EasyDialogContext._({
+  required final _Presentation _presentation,
+  required final List<EasyDialogDecoration> _decorations,
+  final Animation<double>? _animation,
+}) {
   /// @nodoc
-  EasyDialogContext._({
-    required _Presentation presentation,
-    required List<EasyDialogDecoration> decorations,
-    Animation<double>? animation,
-  })  : _presentation = presentation,
-        _decorations = decorations,
-        _animation = animation;
+  this;
 
   /// @nodoc
   TickerProvider get vsync => _presentation.controller.overlay;
@@ -513,10 +502,7 @@ final class EasyDialogContext {
   Animation<double> get animation => _animation ?? _presentation.animation;
 
   /// Hide associated dialog.
-  Future<void> hideDialog({
-    bool instantly = false,
-    Object? result,
-  }) =>
+  Future<void> hideDialog({bool instantly = false, Object? result}) =>
       _presentation.dismiss(instantly: instantly, result: result);
 
   /// Get decoration of exact type.
@@ -590,10 +576,7 @@ extension EasyDialogsX on EasyDialog {
   ///
   /// If it was never shown, hides the dialog of the application with the same
   /// [EasyDialog.id], see [FlutterEasyDialogs.hide].
-  Future<void> hide({
-    bool instantly = false,
-    Object? result,
-  }) {
+  Future<void> hide({bool instantly = false, Object? result}) {
     final lastShow = _context?._presentation;
 
     if (lastShow == null) {
@@ -621,24 +604,19 @@ extension EasyDialogsX on EasyDialog {
   EasyDialog decorate(EasyDialogDecoration decoration) =>
       _copyWith(decoration: this.decoration.chained(decoration))
         .._context = null
-        .._state = EasyDialogLifecycleState.created;
+        .._state = .created;
 
   /// {@macro easy_dialog_animation.fade}
-  EasyDialog fade({Curve curve = EasyDialogAnimation.defaultCurve}) => decorate(
-        EasyDialogAnimation.fade(curve: curve),
-      );
+  EasyDialog fade({Curve curve = EasyDialogAnimation.defaultCurve}) =>
+      decorate(EasyDialogAnimation.fade(curve: curve));
 
   /// {@macro easy_dialog_animation.expansion}
   EasyDialog expansion({Curve curve = EasyDialogAnimation.defaultCurve}) =>
-      decorate(
-        EasyDialogAnimation.expansion(curve: curve),
-      );
+      decorate(EasyDialogAnimation.expansion(curve: curve));
 
   /// {@macro easy_dialog_animation.bounce}
   EasyDialog bounce({Curve curve = EasyDialogAnimation.defaultCurve}) =>
-      decorate(
-        EasyDialogAnimation.bounce(curve: curve),
-      );
+      decorate(EasyDialogAnimation.bounce(curve: curve));
 
   /// {@macro easy_dialog_animation.slideHorizontal}
   EasyDialog slideHorizontal({
@@ -646,10 +624,7 @@ extension EasyDialogsX on EasyDialog {
     HorizontalSlideDirection direction = _SlideHorizontal._defaultDirection,
   }) {
     return decorate(
-      EasyDialogAnimation.slideHorizontal(
-        curve: curve,
-        direction: direction,
-      ),
+      EasyDialogAnimation.slideHorizontal(curve: curve, direction: direction),
     );
   }
 
@@ -659,10 +634,7 @@ extension EasyDialogsX on EasyDialog {
     VerticalSlideDirection direction = _SlideVertical._defaultDirection,
   }) {
     return decorate(
-      EasyDialogAnimation.slideVertical(
-        curve: curve,
-        direction: direction,
-      ),
+      EasyDialogAnimation.slideVertical(curve: curve, direction: direction),
     );
   }
 
@@ -789,15 +761,12 @@ extension EasyDialogsX on EasyDialog {
     );
   }
 
-  EasyDialog draggable({
-    Rect? bounds,
-  }) {
+  EasyDialog draggable({Rect? bounds}) {
     return decorate(_Draggable(bounds: bounds));
   }
 
   /// {@macro easy_dialog_decoration.avoidKeyboard}
-  EasyDialog avoidKeyboard() =>
-      decorate(const EasyDialogDecoration.avoidKeyboard());
+  EasyDialog avoidKeyboard() => decorate(const .avoidKeyboard());
 }
 
 /// {@category Getting started}
@@ -808,7 +777,7 @@ extension EasyDialogWidgetX on Widget {
     EasyDialogAnimationConfiguration animationConfiguration =
         PositionedDialog.defaultAnimationConfiguration,
     Duration? autoHideDuration = PositionedDialog.defaultAutoHideDuration,
-    EasyDialogDecoration decoration = const EasyDialogDecoration.none(),
+    EasyDialogDecoration decoration = const .none(),
     Object? id,
   }) {
     return PositionedDialog(
@@ -824,11 +793,11 @@ extension EasyDialogWidgetX on Widget {
   TooltipDialog tooltip({
     required Object targetId,
     Alignment alignment = TooltipDialog.defaultAlignment,
-    Offset offset = Offset.zero,
+    Offset offset = .zero,
     EasyDialogAnimationConfiguration animationConfiguration =
         TooltipDialog.defaultAnimationConfiguration,
     Duration? autoHideDuration,
-    EasyDialogDecoration decoration = const EasyDialogDecoration.none(),
+    EasyDialogDecoration decoration = const .none(),
     Object? id,
   }) {
     return TooltipDialog(
@@ -848,7 +817,7 @@ extension EasyDialogWidgetX on Widget {
         FullScreenDialog.defaultAnimationConfiguration,
     Duration? autoHideDuration,
     FullScreenWillPopCallback? androidWillPop,
-    EasyDialogDecoration decoration = const EasyDialogDecoration.none(),
+    EasyDialogDecoration decoration = const .none(),
     Object id = FullScreenDialog.defaultId,
   }) {
     return FullScreenDialog(

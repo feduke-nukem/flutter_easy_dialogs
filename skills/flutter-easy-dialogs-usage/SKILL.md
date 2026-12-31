@@ -10,6 +10,8 @@ metadata:
 
 # Dialogs with flutter_easy_dialogs
 
+The examples use dot shorthands, they need `sdk: ^3.10.0` or higher in the `pubspec.yaml` of the application. With a lower one write `EasyDialogPosition.bottom` instead of `.bottom`.
+
 ## Setup
 
 Add the builder once. Dialogs do not need a `BuildContext` after that.
@@ -37,13 +39,13 @@ Both forms are the same, prefer the one that the project already uses:
 FlutterEasyDialogs.show(
   EasyDialog.positioned(
     content: const Text('Saved'),
-    position: EasyDialogPosition.bottom,
+    position: .bottom,
     decoration: const EasyDialogAnimation.fade(),
   ),
 );
 
 const Text('Saved')
-    .positioned(position: EasyDialogPosition.bottom)
+    .positioned(position: .bottom)
     .fade()
     .show();
 ```
@@ -112,7 +114,7 @@ Column(
     ),
     TextButton(
       onPressed: () => const Text('Your profile')
-          .tooltip(targetId: 'profile', alignment: Alignment.bottomCenter)
+          .tooltip(targetId: 'profile', alignment: .bottomCenter)
           .decorate(const TooltipShell.bubble())
           .tapOutside()
           .fade()

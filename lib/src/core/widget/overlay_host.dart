@@ -16,10 +16,10 @@ abstract class OverlayHostState<T extends StatefulWidget> extends State<T>
   /// The [content] is what the dialogs are shown above.
   @protected
   Widget buildOverlay({required OverlayEntry content}) => OverlayHostScope(
-        controller: controller,
-        backHandler: backHandler,
-        child: Overlay(key: _overlayKey, initialEntries: [content]),
-      );
+    controller: controller,
+    backHandler: backHandler,
+    child: Overlay(key: _overlayKey, initialEntries: [content]),
+  );
 
   @override
   void insertDialog(EasyOverlayBoxInsertion insertion) =>
@@ -30,17 +30,12 @@ abstract class OverlayHostState<T extends StatefulWidget> extends State<T>
 }
 
 /// Provides the closest host to its subtree, the dialogs included.
-class OverlayHostScope extends InheritedWidget {
-  final EasyDialogsController controller;
-  final AndroidBackHandler backHandler;
-
-  const OverlayHostScope({
-    required this.controller,
-    required this.backHandler,
-    required super.child,
-    super.key,
-  });
-
+class const OverlayHostScope({
+  required final EasyDialogsController controller,
+  required final AndroidBackHandler backHandler,
+  required super.child,
+  super.key,
+}) extends InheritedWidget {
   static OverlayHostScope? maybeOf(BuildContext context) =>
       context.getInheritedWidgetOfExactType<OverlayHostScope>();
 

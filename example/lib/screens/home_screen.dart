@@ -4,18 +4,14 @@ import 'package:example/scope/screens/scope_screen.dart';
 import 'package:example/tooltip/screens/tooltip_dialog_basic_usage_screen.dart';
 import 'package:flutter/material.dart';
 
-class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key});
-
+class const HomeScreen({super.key}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Easy Dialogs Example'),
-      ),
+      appBar: AppBar(title: const Text('Easy Dialogs Example')),
       body: Center(
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisAlignment: .center,
           children: [
             ElevatedButton(
               onPressed: () =>
@@ -36,9 +32,8 @@ class HomeScreen extends StatelessWidget {
               child: const Text('Tooltip dialogs example'),
             ),
             ElevatedButton(
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const ScopeScreen()),
-              ),
+              onPressed: () => Navigator.of(context)
+                  .push(MaterialPageRoute(builder: (_) => const ScopeScreen())),
               child: const Text('Dialogs of a page example'),
             ),
           ],

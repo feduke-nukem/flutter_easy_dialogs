@@ -2,30 +2,28 @@ import 'package:flutter/material.dart';
 import 'package:flutter_easy_dialogs/flutter_easy_dialogs.dart';
 
 const _alignments = <String, Alignment>{
-  'topCenter': Alignment.topCenter,
-  'bottomCenter': Alignment.bottomCenter,
-  'centerLeft': Alignment.centerLeft,
-  'centerRight': Alignment.centerRight,
-  'topLeft': Alignment.topLeft,
-  'topRight': Alignment.topRight,
-  'bottomLeft': Alignment.bottomLeft,
-  'bottomRight': Alignment.bottomRight,
+  'topCenter': .topCenter,
+  'bottomCenter': .bottomCenter,
+  'centerLeft': .centerLeft,
+  'centerRight': .centerRight,
+  'topLeft': .topLeft,
+  'topRight': .topRight,
+  'bottomLeft': .bottomLeft,
+  'bottomRight': .bottomRight,
 };
 
 const _animations = <String, EasyDialogAnimation<TooltipDialog>>{
-  'fade': EasyDialogAnimation.fade(),
-  'bounce': EasyDialogAnimation.bounce(curve: Curves.easeOut),
-  'expansion': EasyDialogAnimation.expansion(),
-  'slideVertical': EasyDialogAnimation.slideVertical(),
-  'blurBackground': EasyDialogAnimation.blurBackground(),
-  'fadeBackground': EasyDialogAnimation.fadeBackground(),
+  'fade': .fade(),
+  'bounce': .bounce(curve: Curves.easeOut),
+  'expansion': .expansion(),
+  'slideVertical': .slideVertical(),
+  'blurBackground': .blurBackground(),
+  'fadeBackground': .fadeBackground(),
 };
 
 enum _Content { short, long, rich }
 
-class TooltipDialogBasicUsageScreen extends StatefulWidget {
-  const TooltipDialogBasicUsageScreen({super.key});
-
+class const TooltipDialogBasicUsageScreen({super.key}) extends StatefulWidget {
   @override
   State<TooltipDialogBasicUsageScreen> createState() =>
       _TooltipDialogBasicUsageScreenState();
@@ -58,16 +56,14 @@ class _TooltipDialogBasicUsageScreenState
         children: [
           Wrap(
             spacing: 16.0,
-            crossAxisAlignment: WrapCrossAlignment.center,
+            crossAxisAlignment: .center,
             children: [
               DropdownButton<Alignment>(
                 value: _alignment,
                 items: _alignments.entries
                     .map(
-                      (e) => DropdownMenuItem(
-                        value: e.value,
-                        child: Text(e.key),
-                      ),
+                      (e) =>
+                          DropdownMenuItem(value: e.value, child: Text(e.key)),
                     )
                     .toList(),
                 onChanged: (value) => setState(() => _alignment = value!),
@@ -76,10 +72,8 @@ class _TooltipDialogBasicUsageScreenState
                 value: _animation,
                 items: _animations.entries
                     .map(
-                      (e) => DropdownMenuItem(
-                        value: e.value,
-                        child: Text(e.key),
-                      ),
+                      (e) =>
+                          DropdownMenuItem(value: e.value, child: Text(e.key)),
                     )
                     .toList(),
                 onChanged: (value) => setState(() => _animation = value!),
@@ -99,7 +93,7 @@ class _TooltipDialogBasicUsageScreenState
               InkWell(
                 onTap: () => setState(() => _isAutoHide = !_isAutoHide),
                 child: Row(
-                  mainAxisSize: MainAxisSize.min,
+                  mainAxisSize: .min,
                   children: [
                     IgnorePointer(
                       child: Checkbox(value: _isAutoHide, onChanged: (_) {}),
@@ -111,7 +105,7 @@ class _TooltipDialogBasicUsageScreenState
               InkWell(
                 onTap: () => setState(() => _isTapOutside = !_isTapOutside),
                 child: Row(
-                  mainAxisSize: MainAxisSize.min,
+                  mainAxisSize: .min,
                   children: [
                     IgnorePointer(
                       child: Checkbox(value: _isTapOutside, onChanged: (_) {}),
@@ -131,11 +125,11 @@ class _TooltipDialogBasicUsageScreenState
           const Text('Tap an item. Tooltips follow items while scrolling.'),
           Expanded(
             child: ListView.builder(
-              padding: const EdgeInsets.symmetric(vertical: 80.0),
+              padding: const .symmetric(vertical: 80.0),
               itemCount: 30,
               itemBuilder: (context, index) => Center(
                 child: Padding(
-                  padding: const EdgeInsets.all(24.0),
+                  padding: const .all(24.0),
                   child: EasyTooltipTarget(
                     id: index,
                     child: FilledButton(
@@ -163,36 +157,33 @@ class _TooltipDialogBasicUsageScreenState
     final content = switch (_content) {
       _Content.short => Text(text),
       _Content.long => Text(
-          '$text. Long text wraps to fit the screen, and the tooltip '
-          'is shifted so it does not go beyond the screen edges.',
-        ),
+        '$text. Long text wraps to fit the screen, and the tooltip '
+        'is shifted so it does not go beyond the screen edges.',
+      ),
       _Content.rich => Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(Icons.lightbulb, color: Colors.amber),
-            const SizedBox(width: 8.0),
-            Flexible(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    text,
-                    style: const TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                  const Text('Any widget can be shown.'),
-                ],
-              ),
+        mainAxisSize: .min,
+        children: [
+          const Icon(Icons.lightbulb, color: Colors.amber),
+          const SizedBox(width: 8.0),
+          Flexible(
+            child: Column(
+              mainAxisSize: .min,
+              crossAxisAlignment: .start,
+              children: [
+                Text(text, style: const TextStyle(fontWeight: .bold)),
+                const Text('Any widget can be shown.'),
+              ],
             ),
-            TextButton(
-              onPressed: () => FlutterEasyDialogs.hide(id: targetId),
-              style: TextButton.styleFrom(
-                foregroundColor: Theme.of(context).colorScheme.inversePrimary,
-              ),
-              child: const Text('Got it'),
+          ),
+          TextButton(
+            onPressed: () => FlutterEasyDialogs.hide(id: targetId),
+            style: TextButton.styleFrom(
+              foregroundColor: Theme.of(context).colorScheme.inversePrimary,
             ),
-          ],
-        ),
+            child: const Text('Got it'),
+          ),
+        ],
+      ),
     };
 
     var dialog = content

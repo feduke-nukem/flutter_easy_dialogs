@@ -8,28 +8,14 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../helper.dart';
 
 void main() {
-  test(
-    'create all',
-    () {
-      expect(() => EasyDialogDismiss.animatedTap(), returnsNormally);
-      expect(
-        () => EasyDialogDismiss.tap(),
-        returnsNormally,
-      );
-      expect(
-        () => EasyDialogDismiss.swipe(),
-        returnsNormally,
-      );
-      expect(
-        () => EasyDialogDismiss.tapOutside(),
-        returnsNormally,
-      );
-    },
-  );
+  test('create all', () {
+    expect(() => EasyDialogDismiss.animatedTap(), returnsNormally);
+    expect(() => EasyDialogDismiss.tap(), returnsNormally);
+    expect(() => EasyDialogDismiss.swipe(), returnsNormally);
+    expect(() => EasyDialogDismiss.tapOutside(), returnsNormally);
+  });
   testWidgets('show, tap, dismissed, animated tap', (widgetTester) async {
-    await widgetTester.pumpWidget(
-      app(),
-    );
+    await widgetTester.pumpWidget(app());
     const position = EasyDialogPosition.top;
 
     unawaited(
@@ -61,9 +47,7 @@ void main() {
   });
 
   testWidgets('show, tap dismissible', (widgetTester) async {
-    await widgetTester.pumpWidget(
-      app(),
-    );
+    await widgetTester.pumpWidget(app());
     const position = EasyDialogPosition.top;
 
     unawaited(
@@ -92,24 +76,17 @@ void main() {
 
     expect(find.byKey(dialogKey), findsNothing);
   });
-  testWidgets('show, tap gesture dismissible, but did not dismiss',
-      (widgetTester) async {
-    await widgetTester.pumpWidget(
-      app(),
-    );
+  testWidgets('show, tap gesture dismissible, but did not dismiss', (
+    widgetTester,
+  ) async {
+    await widgetTester.pumpWidget(app());
     const position = EasyDialogPosition.top;
 
     easyOverlayState.controller.show(
       EasyDialog.positioned(
         autoHideDuration: null,
-        decoration: EasyDialogDismiss.tap(
-          willDismiss: () => false,
-        ),
-        content: Text(
-          'BANNER',
-          key: dialogKey,
-          style: TextStyle(fontSize: 30),
-        ),
+        decoration: EasyDialogDismiss.tap(willDismiss: () => false),
+        content: Text('BANNER', key: dialogKey, style: TextStyle(fontSize: 30)),
         position: position,
       ),
     );
@@ -134,14 +111,11 @@ void main() {
       await widgetTester.pumpWidget(app());
       final result = easyOverlayState.controller.show(
         const ColoredBox(
-          key: dialogKey,
-          color: Colors.red,
-          child: SizedBox.square(dimension: 50.0),
-        )
-            .positioned(
-              position: EasyDialogPosition.center,
-              autoHideDuration: null,
+              key: dialogKey,
+              color: Colors.red,
+              child: SizedBox.square(dimension: 50.0),
             )
+            .positioned(position: .center, autoHideDuration: null)
             .tapOutside(onDismissed: () => 1, willDismiss: willDismiss),
       );
       await widgetTester.pumpAndSettle();
@@ -161,7 +135,7 @@ void main() {
     testWidgets('tap outside - dismissed with result', (widgetTester) async {
       final result = await show(widgetTester);
 
-      await widgetTester.tapAt(Offset.zero);
+      await widgetTester.tapAt(.zero);
       await widgetTester.pumpAndSettle();
 
       expect(find.byKey(dialogKey), findsNothing);
@@ -171,17 +145,18 @@ void main() {
     testWidgets('drag outside - not dismissed', (widgetTester) async {
       await show(widgetTester);
 
-      await widgetTester.dragFrom(Offset.zero, const Offset(0.0, 100.0));
+      await widgetTester.dragFrom(.zero, const Offset(0.0, 100.0));
       await widgetTester.pumpAndSettle();
 
       expect(find.byKey(dialogKey), findsOneWidget);
     });
 
-    testWidgets('tap outside, will dismiss false - not dismissed',
-        (widgetTester) async {
+    testWidgets('tap outside, will dismiss false - not dismissed', (
+      widgetTester,
+    ) async {
       await show(widgetTester, willDismiss: () => false);
 
-      await widgetTester.tapAt(Offset.zero);
+      await widgetTester.tapAt(.zero);
       await widgetTester.pumpAndSettle();
 
       expect(find.byKey(dialogKey), findsOneWidget);
@@ -189,11 +164,10 @@ void main() {
   });
 
   group('swipe', () {
-    testWidgets('show, tap, dismissed, horizontal swipe dismissible',
-        (widgetTester) async {
-      await widgetTester.pumpWidget(
-        app(),
-      );
+    testWidgets('show, tap, dismissed, horizontal swipe dismissible', (
+      widgetTester,
+    ) async {
+      await widgetTester.pumpWidget(app());
       const position = EasyDialogPosition.top;
 
       unawaited(
@@ -223,20 +197,17 @@ void main() {
       expect(find.byKey(dialogKey), findsNothing);
     });
 
-    testWidgets('show, tap, dismissed, vertical swipe dismissible',
-        (widgetTester) async {
-      await widgetTester.pumpWidget(
-        app(),
-      );
+    testWidgets('show, tap, dismissed, vertical swipe dismissible', (
+      widgetTester,
+    ) async {
+      await widgetTester.pumpWidget(app());
       const position = EasyDialogPosition.top;
 
       unawaited(
         easyOverlayState.controller.show(
           EasyDialog.positioned(
             autoHideDuration: null,
-            decoration: EasyDialogDismiss.swipe(
-              direction: DismissDirection.vertical,
-            ),
+            decoration: EasyDialogDismiss.swipe(direction: .vertical),
             content: Text(
               'BANNER',
               key: dialogKey,
@@ -283,7 +254,9 @@ void main() {
           },
         );
         await widgetTester.pumpWidget(app());
-        easyOverlayState.controller.show<Object>(dialog).then(
+        easyOverlayState.controller
+            .show<Object>(dialog)
+            .then(
               (value) => log.add('result: $value'),
               onError: (Object error) => log.add('error: $error'),
             );
@@ -367,9 +340,9 @@ void main() {
     var dismissed = 0;
     await widgetTester.pumpWidget(app());
     easyOverlayState.controller.show(
-      _content.positioned(autoHideDuration: null).tap(
-            onDismissed: () => dismissed++,
-          ),
+      _content
+          .positioned(autoHideDuration: null)
+          .tap(onDismissed: () => dismissed++),
     );
     await widgetTester.pumpAndSettle();
 
@@ -395,8 +368,9 @@ void main() {
     expect(find.byKey(dialogKey), findsNothing);
   });
 
-  testWidgets('back button does not hide a dialog without androidWillPop',
-      (widgetTester) async {
+  testWidgets('back button does not hide a dialog without androidWillPop', (
+    widgetTester,
+  ) async {
     await widgetTester.pumpWidget(app());
     easyOverlayState.controller.show(_content.fullScreen());
     await widgetTester.pumpAndSettle();
@@ -407,8 +381,9 @@ void main() {
     expect(find.byKey(dialogKey), findsOneWidget);
   });
 
-  testWidgets('a dialog could be dismissed after willDismiss failed',
-      (widgetTester) async {
+  testWidgets('a dialog could be dismissed after willDismiss failed', (
+    widgetTester,
+  ) async {
     final dialog = _content.fullScreen(androidWillPop: () => true);
     await widgetTester.pumpWidget(app());
     easyOverlayState.controller.show(dialog);
@@ -427,8 +402,7 @@ void main() {
   });
 
   for (final isParent in [false, true]) {
-    testWidgets(
-        'swipe returns the dialog if willDismiss fails, '
+    testWidgets('swipe returns the dialog if willDismiss fails, '
         'it is of the parent: $isParent', (widgetTester) async {
       final errors = <Object>[];
       final places = <Rect>[];
@@ -439,32 +413,24 @@ void main() {
         return asked == 1 ? throw 'failed' : true;
       }
 
-      await runZonedGuarded(
-        () async {
-          final dialog = _positioned;
-          await widgetTester.pumpWidget(app());
-          easyOverlayState.controller.show(
-            isParent
-                ? dialog
-                    .tap(willDismiss: ask)
-                    .swipe(direction: DismissDirection.horizontal)
-                : dialog.swipe(
-                    direction: DismissDirection.horizontal,
-                    willDismiss: ask,
-                  ),
-          );
-          await widgetTester.pumpAndSettle();
-          places.add(widgetTester.getRect(find.byKey(dialogKey)));
+      await runZonedGuarded(() async {
+        final dialog = _positioned;
+        await widgetTester.pumpWidget(app());
+        easyOverlayState.controller.show(
+          isParent
+              ? dialog.tap(willDismiss: ask).swipe(direction: .horizontal)
+              : dialog.swipe(direction: .horizontal, willDismiss: ask),
+        );
+        await widgetTester.pumpAndSettle();
+        places.add(widgetTester.getRect(find.byKey(dialogKey)));
 
-          await _swipe(widgetTester);
-          await widgetTester.pumpAndSettle();
-          places.add(widgetTester.getRect(find.byKey(dialogKey)));
+        await _swipe(widgetTester);
+        await widgetTester.pumpAndSettle();
+        places.add(widgetTester.getRect(find.byKey(dialogKey)));
 
-          await _swipe(widgetTester);
-          await widgetTester.pumpAndSettle();
-        },
-        (error, _) => errors.add(error),
-      );
+        await _swipe(widgetTester);
+        await widgetTester.pumpAndSettle();
+      }, (error, _) => errors.add(error));
 
       expect(errors, ['failed']);
       expect(places.last, places.first);
@@ -472,13 +438,14 @@ void main() {
     });
   }
 
-  testWidgets('swipe does not call onDismissed after the dialog is removed',
-      (widgetTester) async {
+  testWidgets('swipe does not call onDismissed after the dialog is removed', (
+    widgetTester,
+  ) async {
     final log = <String>[];
     var isResizing = false;
     await widgetTester.pumpWidget(app());
     final dialog = _positioned.swipe(
-      direction: DismissDirection.horizontal,
+      direction: .horizontal,
       resizeDuration: const Duration(milliseconds: 300),
       onResize: () => isResizing = true,
       onDismissed: () => log.add('dismissed'),
@@ -502,21 +469,23 @@ void main() {
     expect(log, ['result: 7']);
   });
 
-  testWidgets('swipe does not hide the dialog that is shown again',
-      (widgetTester) async {
+  testWidgets('swipe does not hide the dialog that is shown again', (
+    widgetTester,
+  ) async {
     var isResizing = false;
     await widgetTester.pumpWidget(app());
-    final dialog = const ColoredBox(
-      key: dialogKey,
-      color: Colors.red,
-      child: SizedBox(height: 100.0, width: 100.0),
-    ).positioned(
-      autoHideDuration: null,
-      decoration: EasyDialogDismiss.swipe(
-        resizeDuration: const Duration(milliseconds: 300),
-        onResize: () => isResizing = true,
-      ),
-    );
+    final dialog =
+        const ColoredBox(
+          key: dialogKey,
+          color: Colors.red,
+          child: SizedBox(height: 100.0, width: 100.0),
+        ).positioned(
+          autoHideDuration: null,
+          decoration: EasyDialogDismiss.swipe(
+            resizeDuration: const Duration(milliseconds: 300),
+            onResize: () => isResizing = true,
+          ),
+        );
     final controller = easyOverlayState.controller;
     controller.show(dialog);
     await widgetTester.pumpAndSettle();
@@ -570,7 +539,7 @@ typedef _DismissWay = ({
 });
 
 final _positioned = _content.positioned(
-  position: EasyDialogPosition.center,
+  position: .center,
   autoHideDuration: null,
 );
 
@@ -584,28 +553,28 @@ final _ways = <_DismissWay>[
   (
     name: 'animated tap',
     createDialog: (willDismiss, onDismissed) => _positioned.animatedTap(
-          willDismiss: willDismiss,
-          onDismissed: onDismissed,
-        ),
+      willDismiss: willDismiss,
+      onDismissed: onDismissed,
+    ),
     dismiss: _tap,
   ),
   (
     name: 'tap outside',
     createDialog: (willDismiss, onDismissed) => _positioned.tapOutside(
-          willDismiss: willDismiss,
-          onDismissed: onDismissed,
-        ),
-    dismiss: (widgetTester) => widgetTester.tapAt(Offset.zero),
+      willDismiss: willDismiss,
+      onDismissed: onDismissed,
+    ),
+    dismiss: (widgetTester) => widgetTester.tapAt(.zero),
   ),
   (
     name: 'swipe',
     createDialog: (willDismiss, onDismissed) =>
         _positioned.swipe(willDismiss: willDismiss, onDismissed: onDismissed),
     dismiss: (widgetTester) => widgetTester.drag(
-          find.byKey(dialogKey),
-          const Offset(500.0, 0.0),
-          warnIfMissed: false,
-        ),
+      find.byKey(dialogKey),
+      const Offset(500.0, 0.0),
+      warnIfMissed: false,
+    ),
   ),
   (
     name: 'back button',
@@ -616,11 +585,8 @@ final _ways = <_DismissWay>[
   ),
 ];
 
-Future<void> _swipe(WidgetTester widgetTester) => widgetTester.fling(
-      find.byKey(dialogKey),
-      const Offset(500.0, 0.0),
-      2000.0,
-    );
+Future<void> _swipe(WidgetTester widgetTester) =>
+    widgetTester.fling(find.byKey(dialogKey), const Offset(500.0, 0.0), 2000.0);
 
 Future<void> _tap(WidgetTester widgetTester) =>
     widgetTester.tap(find.byKey(dialogKey));

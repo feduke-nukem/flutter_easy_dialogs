@@ -1,9 +1,10 @@
 import 'package:flutter/widgets.dart';
 
 /// [CompoundAnimation] for multiplying two provided animations.
-class MultiplyAnimation extends CompoundAnimation<double> {
+class MultiplyAnimation({required super.first, required super.next})
+    extends CompoundAnimation<double> {
   /// Creates an instance of [MultiplyAnimation].
-  MultiplyAnimation({required super.first, required super.next});
+  this;
 
   @override
   double get value => first.value * next.value;

@@ -3,39 +3,35 @@ import 'package:flutter/material.dart';
 import '../../core/core.dart';
 
 /// [EasyDialog] that is shown at a specific [EasyDialogPosition].
-final class PositionedDialog extends EasyDialog {
+final class PositionedDialog({
+  required super.content,
+
+  /// The position where the dialog will be shown.
+  final EasyDialogPosition position = defaultPosition,
+  super.decoration,
+  super.animationConfiguration = defaultAnimationConfiguration,
+  super.autoHideDuration = defaultAutoHideDuration,
+  Object? id,
+}) extends EasyDialog {
   static const defaultPosition = EasyDialogPosition.top;
   static const defaultAnimationConfiguration =
       const EasyDialogAnimationConfiguration.bounded(
-    duration: Duration(milliseconds: 500),
-    reverseDuration: Duration(milliseconds: 500),
-  );
+        duration: Duration(milliseconds: 500),
+        reverseDuration: Duration(milliseconds: 500),
+      );
   static const defaultAutoHideDuration = Duration(seconds: 3);
-
-  /// The position where the dialog will be shown.
-  final EasyDialogPosition position;
 
   static EasyDialogPosition? maybeOf(BuildContext context) =>
       _PositionedDialogScope.maybeOf(context)?.position;
 
   /// Creates an instance of [PositionedDialog].
-  PositionedDialog({
-    required super.content,
-    this.position = defaultPosition,
-    super.decoration,
-    super.animationConfiguration = defaultAnimationConfiguration,
-    super.autoHideDuration = defaultAutoHideDuration,
-    Object? id,
-  }) : super(id: id ?? position);
+  this : super(id: id ?? position);
 
   @override
   EasyOverlayBoxInsertion createInsert(Widget decorated) {
     return super.createInsert(
       _PositionedDialogScope(
-        child: Align(
-          alignment: position.alignment,
-          child: decorated,
-        ),
+        child: Align(alignment: position.alignment, child: decorated),
         position: position,
       ),
     );
@@ -55,23 +51,16 @@ final class PositionedDialog extends EasyDialog {
 }
 
 /// Enum that represents the position of the dialog.
-enum EasyDialogPosition {
-  top(Alignment.topCenter),
-  bottom(Alignment.bottomCenter),
-  center(Alignment.center);
-
-  final AlignmentGeometry alignment;
-
-  const EasyDialogPosition(this.alignment);
+enum EasyDialogPosition(final AlignmentGeometry alignment) {
+  top(.topCenter),
+  bottom(.bottomCenter),
+  center(.center),
 }
 
-class _PositionedDialogScope extends InheritedWidget {
-  final EasyDialogPosition position;
-  const _PositionedDialogScope({
-    required super.child,
-    required this.position,
-  });
-
+class const _PositionedDialogScope({
+  required super.child,
+  required final EasyDialogPosition position,
+}) extends InheritedWidget {
   static _PositionedDialogScope? maybeOf(BuildContext context) {
     return context.dependOnInheritedWidgetOfExactType<_PositionedDialogScope>();
   }

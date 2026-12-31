@@ -3,15 +3,10 @@ part of 'tooltip_dialog.dart';
 /// Keeps the tooltip attached to its target and within the screen.
 ///
 /// Hides the dialog when the target is unmounted.
-class _TooltipFollower extends StatefulWidget {
-  final TooltipDialog dialog;
-  final Widget child;
-
-  const _TooltipFollower({
-    required this.dialog,
-    required this.child,
-  });
-
+class const _TooltipFollower({
+  required final TooltipDialog dialog,
+  required final Widget child,
+}) extends StatefulWidget {
   @override
   State<_TooltipFollower> createState() => _TooltipFollowerState();
 }
@@ -22,10 +17,12 @@ class _TooltipFollowerState extends State<_TooltipFollower> {
   final _shift = ValueNotifier(Offset.zero);
   // Cached: ancestors can't be looked up in dispose.
   late final _registry = _TooltipTargetRegistry.of(context);
-  late final _overlay = context
-      .findAncestorStateOfType<OverlayState>()!
-      .context
-      .findRenderObject()! as RenderBox;
+  late final _overlay =
+      context
+              .findAncestorStateOfType<OverlayState>()!
+              .context
+              .findRenderObject()!
+          as RenderBox;
   _EasyTooltipTargetState? _target;
 
   /// The one decorations are built for.
@@ -48,7 +45,8 @@ class _TooltipFollowerState extends State<_TooltipFollower> {
     return _TooltipLayout(
       dialog: dialog,
       overlay: _overlay,
-      margin: (MediaQuery.maybePaddingOf(context) ?? EdgeInsets.zero) +
+      margin:
+          (MediaQuery.maybePaddingOf(context) ?? .zero) +
           TooltipDialog.screenMargin,
       shift: _shift,
       onLayout: _updateAfterFrame,
@@ -83,8 +81,9 @@ class _TooltipFollowerState extends State<_TooltipFollower> {
   // Targets change while the tree is built or unmounted. Hiding instantly
   // changes the animation, and AnimatedBuilder-based decorations would call
   // setState on a locked tree, so hide after the frame.
-  void _onTargetsChanged() => SchedulerBinding.instance
-      .addPostFrameCallback((_) => _hideWithoutTarget());
+  void _onTargetsChanged() => SchedulerBinding.instance.addPostFrameCallback(
+    (_) => _hideWithoutTarget(),
+  );
 
   void _hideWithoutTarget() {
     final isFollowing = mounted && _target != null;
@@ -101,10 +100,7 @@ class _TooltipFollowerState extends State<_TooltipFollower> {
   void _hide() {
     final dialog = _TooltipScope.of(context);
     final isHiding = switch (dialog.state) {
-      EasyDialogLifecycleState.hiding ||
-      EasyDialogLifecycleState.hidden ||
-      EasyDialogLifecycleState.disposed =>
-        true,
+      .hiding || .hidden || .disposed => true,
       _ => false,
     };
 
@@ -179,19 +175,15 @@ class _TooltipFollowerState extends State<_TooltipFollower> {
 }
 
 /// Tells decorations where the tooltip is shown.
-class TooltipPlacement extends InheritedWidget {
+class const TooltipPlacement({
   /// It is `null` while the tooltip is measured to choose the side.
-  final Alignment? alignment;
-
-  final ValueListenable<Offset> shift;
-
+  required final Alignment? alignment,
+  required final ValueListenable<Offset> shift,
+  required super.child,
+  super.key,
+}) extends InheritedWidget {
   /// @nodoc
-  const TooltipPlacement({
-    required this.alignment,
-    required this.shift,
-    required super.child,
-    super.key,
-  });
+  this;
 
   /// Decorations that animate the size must have the full one meanwhile.
   static bool isMeasuring(BuildContext context) {
@@ -208,11 +200,9 @@ class TooltipPlacement extends InheritedWidget {
       oldWidget.alignment != alignment || oldWidget.shift != shift;
 }
 
-class _ZeroShift implements ValueListenable<Offset> {
-  const _ZeroShift();
-
+class const _ZeroShift() implements ValueListenable<Offset> {
   @override
-  Offset get value => Offset.zero;
+  Offset get value => .zero;
 
   @override
   void addListener(VoidCallback listener) {}
@@ -221,22 +211,14 @@ class _ZeroShift implements ValueListenable<Offset> {
   void removeListener(VoidCallback listener) {}
 }
 
-class _TooltipLayout extends SingleChildRenderObjectWidget {
-  final TooltipDialog dialog;
-  final RenderBox overlay;
-  final EdgeInsets margin;
-  final ValueNotifier<Offset> shift;
-  final VoidCallback onLayout;
-
-  const _TooltipLayout({
-    required this.dialog,
-    required this.overlay,
-    required this.margin,
-    required this.shift,
-    required this.onLayout,
-    required CompositedTransformFollower super.child,
-  });
-
+class const _TooltipLayout({
+  required final TooltipDialog dialog,
+  required final RenderBox overlay,
+  required final EdgeInsets margin,
+  required final ValueNotifier<Offset> shift,
+  required final VoidCallback onLayout,
+  required CompositedTransformFollower super.child,
+}) extends SingleChildRenderObjectWidget {
   @override
   _RenderTooltipLayout createRenderObject(BuildContext context) =>
       _RenderTooltipLayout(
@@ -262,21 +244,13 @@ class _TooltipLayout extends SingleChildRenderObjectWidget {
 /// Fills the overlay and lays out the follower so it fits the screen.
 ///
 /// It is not painted until the target is given to [placeAt].
-class _RenderTooltipLayout extends RenderProxyBox {
-  TooltipDialog dialog;
-  final RenderBox overlay;
-  EdgeInsets margin;
-  final ValueNotifier<Offset> shift;
-  final VoidCallback onLayout;
-
-  _RenderTooltipLayout({
-    required this.dialog,
-    required this.overlay,
-    required this.margin,
-    required this.shift,
-    required this.onLayout,
-  });
-
+class _RenderTooltipLayout({
+  required var TooltipDialog dialog,
+  required final RenderBox overlay,
+  required var EdgeInsets margin,
+  required final ValueNotifier<Offset> shift,
+  required final VoidCallback onLayout,
+}) extends RenderProxyBox {
   RenderBox? _target;
   var _targetRect = Rect.zero;
   late Rect _bounds;
@@ -387,21 +361,21 @@ class _RenderTooltipLayout extends RenderProxyBox {
   }
 
   void _layoutFollower(Size maxSize) => _follower.layout(
-        BoxConstraints.loose(
-          Size(math.max(0.0, maxSize.width), math.max(0.0, maxSize.height)),
-        ),
-        parentUsesSize: true,
-      );
+    BoxConstraints.loose(
+      Size(math.max(0.0, maxSize.width), math.max(0.0, maxSize.height)),
+    ),
+    parentUsesSize: true,
+  );
 
   /// The width is limited by the space next to the target, so the content
   /// wraps instead of overlapping the target.
   double _maxWidth() => switch (dialog.alignment) {
-        Alignment(x: < 0.0, y: 0.0) =>
-          _targetRect.left - _bounds.left - dialog.offset.dx.abs(),
-        Alignment(x: > 0.0, y: 0.0) =>
-          _bounds.right - _targetRect.right - dialog.offset.dx.abs(),
-        _ => _bounds.width,
-      };
+    Alignment(x: < 0.0, y: 0.0) =>
+      _targetRect.left - _bounds.left - dialog.offset.dx.abs(),
+    Alignment(x: > 0.0, y: 0.0) =>
+      _bounds.right - _targetRect.right - dialog.offset.dx.abs(),
+    _ => _bounds.width,
+  };
 
   /// The opposite one is used only if the tooltip fits there and does not fit
   /// here, like in [Tooltip].
@@ -428,7 +402,7 @@ class _RenderTooltipLayout extends RenderProxyBox {
       isBeside
           ? 0.0
           : _fit(rect.left, rect.width, _bounds.left, _bounds.right) -
-              rect.left,
+                rect.left,
       alignment.y == 0.0
           ? _fit(rect.top, rect.height, _bounds.top, _bounds.bottom) - rect.top
           : 0.0,
@@ -438,7 +412,8 @@ class _RenderTooltipLayout extends RenderProxyBox {
   /// Where the tooltip is before it is shifted.
   Rect _rectFor(Alignment alignment) {
     final size = _follower.size;
-    final topLeft = alignment.withinRect(_targetRect) -
+    final topLeft =
+        alignment.withinRect(_targetRect) -
         TooltipDialog._followerAnchorFor(alignment).alongSize(size) +
         dialog._offsetFor(alignment);
 

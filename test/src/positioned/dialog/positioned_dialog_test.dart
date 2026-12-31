@@ -7,9 +7,7 @@ import '../../../helper.dart';
 void main() {
   testWidgets('show and hide all positions', (widgetTester) async {
     await widgetTester.pumpWidget(
-      MaterialApp(
-        builder: FlutterEasyDialogs.builder(),
-      ),
+      MaterialApp(builder: FlutterEasyDialogs.builder()),
     );
 
     for (final position in EasyDialogPosition.values) {
@@ -19,12 +17,8 @@ void main() {
           decoration: PositionedShell.banner()
               .chained(EasyDialogAnimation.fade())
               .chained(EasyDialogDismiss.tap())
-              .chained(
-                EasyDialogAnimation.slideVertical(),
-              ),
-          content: Container(
-            key: dialogKey,
-          ),
+              .chained(EasyDialogAnimation.slideVertical()),
+          content: Container(key: dialogKey),
           position: position,
           autoHideDuration: null,
         ),
@@ -42,7 +36,7 @@ void main() {
     final dialog = PositionedDialog(
       content: const SizedBox.shrink(),
       id: id,
-      animationConfiguration: EasyDialogAnimationConfiguration.bounded(
+      animationConfiguration: .bounded(
         startValue: 0.0,
         lowerBound: 0.0,
         upperBound: 1.0,
@@ -62,18 +56,13 @@ void main() {
 
   test('create with id', () {
     const id = 'id';
-    final dialog = PositionedDialog(
-      content: const SizedBox.shrink(),
-      id: id,
-    );
+    final dialog = PositionedDialog(content: const SizedBox.shrink(), id: id);
 
     expect(dialog.id, id);
   });
 
   test('create without id', () {
-    final dialog = PositionedDialog(
-      content: const SizedBox.shrink(),
-    );
+    final dialog = PositionedDialog(content: const SizedBox.shrink());
 
     expect(dialog.id, dialog.position);
   });

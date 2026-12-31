@@ -4,35 +4,28 @@ import 'package:flutter/material.dart';
 
 import 'screens/screens.dart';
 
-enum FullScreenDialogRoutes {
+enum FullScreenDialogRoutes({required final String name}) {
   basicUsage(name: 'basic usage'),
   home(name: 'full screen dialog manager home'),
   customization(name: 'customization');
 
-  final String name;
-
-  const FullScreenDialogRoutes({
-    required this.name,
-  });
-
   Widget get screen {
     switch (this) {
-      case FullScreenDialogRoutes.home:
+      case .home:
         return HomeTemplate(
           title: 'Full Screen Dialog Manager',
           destinations: {
-            for (var element in FullScreenDialogRoutes.values
-                .where(
-                  (element) => element != FullScreenDialogRoutes.home,
-                )
-                .toList())
+            for (var element
+                in FullScreenDialogRoutes.values
+                    .where((element) => element != FullScreenDialogRoutes.home)
+                    .toList())
               (element).name: () => (element).route,
           },
         );
-      case FullScreenDialogRoutes.basicUsage:
+      case .basicUsage:
         return const FullScreenDialogManagerBasicUsageScreen();
 
-      case FullScreenDialogRoutes.customization:
+      case .customization:
         return const FullScreenDialogCustomizationScreen();
     }
   }

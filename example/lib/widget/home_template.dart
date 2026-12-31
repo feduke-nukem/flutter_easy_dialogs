@@ -1,25 +1,18 @@
 import 'package:flutter/material.dart';
 
-class HomeTemplate extends StatelessWidget {
-  final Map<String, Route Function()> destinations;
-  final String title;
-
-  const HomeTemplate({
-    required this.destinations,
-    required this.title,
-    super.key,
-  });
-
+class const HomeTemplate({
+  required final Map<String, Route Function()> destinations,
+  required final String title,
+  super.key,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text(title),
-      ),
+      appBar: AppBar(title: Text(title)),
       body: Center(
         child: SingleChildScrollView(
           child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisAlignment: .center,
             children: destinations.entries
                 .map(
                   (e) => ElevatedButton(

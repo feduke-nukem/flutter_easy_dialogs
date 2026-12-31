@@ -35,13 +35,12 @@ void main() {
     await widgetTester.pumpAndSettle();
   }
 
-  void resume(WidgetTester widgetTester) => widgetTester.binding
-      .handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+  void resume(WidgetTester widgetTester) =>
+      widgetTester.binding.handleAppLifecycleStateChanged(.resumed);
 
   Future<void> openPage(WidgetTester widgetTester) async {
-    Navigator.of(root).push<void>(
-      MaterialPageRoute(builder: (_) => const SizedBox()),
-    );
+    Navigator.of(root)
+        .push<void>(MaterialPageRoute(builder: (_) => const SizedBox()));
     await widgetTester.pumpAndSettle();
   }
 
@@ -60,8 +59,9 @@ void main() {
 
   setUp(sent.clear);
 
-  testWidgets('back is sent to Flutter while a dialog is shown',
-      (widgetTester) async {
+  testWidgets('back is sent to Flutter while a dialog is shown', (
+    widgetTester,
+  ) async {
     resume(widgetTester);
     await pumpApp(widgetTester);
     sent.clear();
@@ -73,8 +73,9 @@ void main() {
     expect(sent, [true, false]);
   });
 
-  testWidgets('the application is restored as it is after the dialog',
-      (widgetTester) async {
+  testWidgets('the application is restored as it is after the dialog', (
+    widgetTester,
+  ) async {
     resume(widgetTester);
     await pumpApp(widgetTester);
     await openPage(widgetTester);
@@ -89,8 +90,9 @@ void main() {
     expect(sent, [false]);
   });
 
-  testWidgets('a navigator inside of the dialog does not affect it',
-      (widgetTester) async {
+  testWidgets('a navigator inside of the dialog does not affect it', (
+    widgetTester,
+  ) async {
     resume(widgetTester);
     await pumpApp(widgetTester);
     await openPage(widgetTester);
@@ -100,9 +102,8 @@ void main() {
       widgetTester,
       content: HeroControllerScope.none(
         child: Navigator(
-          onGenerateRoute: (_) => MaterialPageRoute<void>(
-            builder: (_) => const SizedBox(),
-          ),
+          onGenerateRoute: (_) =>
+              MaterialPageRoute<void>(builder: (_) => const SizedBox()),
         ),
       ),
     );
@@ -127,8 +128,9 @@ void main() {
     expect(sent, [true]);
   });
 
-  testWidgets('it is sent again when the application is resumed',
-      (widgetTester) async {
+  testWidgets('it is sent again when the application is resumed', (
+    widgetTester,
+  ) async {
     await pumpApp(widgetTester);
     // The application is not started yet.
     await show(widgetTester);
@@ -141,14 +143,15 @@ void main() {
     await hide(widgetTester);
     sent.clear();
     widgetTester.binding
-      ..handleAppLifecycleStateChanged(AppLifecycleState.paused)
-      ..handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      ..handleAppLifecycleStateChanged(.paused)
+      ..handleAppLifecycleStateChanged(.resumed);
     await widgetTester.idle();
     expect(sent, isEmpty);
   });
 
-  testWidgets('the application is restored when the dialogs are removed',
-      (widgetTester) async {
+  testWidgets('the application is restored when the dialogs are removed', (
+    widgetTester,
+  ) async {
     resume(widgetTester);
     await pumpApp(widgetTester);
     await show(widgetTester);

@@ -1,13 +1,8 @@
 import 'package:flutter/material.dart';
 
-class FakeAnimation<T> extends Animation<T> {
+class const FakeAnimation<T>(@override final T value) extends Animation<T> {
   @override
-  final T value;
-
-  @override
-  AnimationStatus get status => AnimationStatus.completed;
-
-  const FakeAnimation(this.value);
+  AnimationStatus get status => .completed;
 
   @override
   void addListener(VoidCallback listener) {}

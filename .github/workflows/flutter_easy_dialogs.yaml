@@ -50,7 +50,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - flutter-version: 3.29.0
+          - flutter-version: 3.47.0
             channel: stable
           - channel: beta
 

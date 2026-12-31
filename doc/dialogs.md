@@ -1,16 +1,18 @@
 ## Dialogs
 
+The examples use dot shorthands, they need `sdk: ^3.10.0` or higher in the `pubspec.yaml` of your application.
+
 #### Positioned dialogs
 This type of dialogs is used to show at a specific place on the screen using [EasyDialogPosition](https://pub.dev/documentation/flutter_easy_dialogs/latest/flutter_easy_dialogs/EasyDialogPosition.html).
 
 ```dart
 FlutterEasyDialogs.show(
   EasyDialog.positioned(
-    position: EasyDialogPosition.top,
+    position: .top,
     content: Container(
       height: 150.0,
       color: Colors.amber[900],
-      alignment: Alignment.center,
+      alignment: .center,
       child: Text('Dialog'),
     ),
   ),
@@ -22,9 +24,9 @@ Or:
 Container(
   height: 150.0,
   color: Colors.amber[900],
-  alignment: Alignment.center,
+  alignment: .center,
   child: Text('Dialog'),
-).positioned(position: EasyDialogPosition.top).show();
+).positioned(position: .top).show();
 ```
 
 <div style="display:flex; flex-wrap:wrap;">
@@ -44,7 +46,7 @@ Container(
 final content = Container(
   height: 150.0,
   color: Colors.amber[900],
-  alignment: Alignment.center,
+  alignment: .center,
   child: Text('Dialog'),
 );
 
@@ -70,7 +72,7 @@ FlutterEasyDialogs.show(
     content: Container(
       height: 150.0,
       color: Colors.amber[900],
-      alignment: Alignment.center,
+      alignment: .center,
       child: Text('Dialog'),
     ),
     androidWillPop: () => true,
@@ -84,7 +86,7 @@ Or:
 Container(
   height: 150.0,
   color: Colors.amber[900],
-  alignment: Alignment.center,
+  alignment: .center,
   child: Text('Dialog'),
 ).fullScreen(androidWillPop: () => true).show();
 ```
@@ -123,7 +125,7 @@ Then show a [TooltipDialog](https://pub.dev/documentation/flutter_easy_dialogs/l
 FlutterEasyDialogs.show(
   EasyDialog.tooltip(
     targetId: 'profile',
-    alignment: Alignment.bottomCenter,
+    alignment: .bottomCenter,
     decoration: const TooltipShell.bubble().chained(
       const EasyDialogAnimation.fade(),
     ),
@@ -136,7 +138,7 @@ Or:
 
 ```dart
 const Text('Your profile')
-    .tooltip(targetId: 'profile', alignment: Alignment.bottomCenter)
+    .tooltip(targetId: 'profile', alignment: .bottomCenter)
     .decorate(const TooltipShell.bubble())
     .tapOutside()
     .fade()

@@ -7,14 +7,12 @@ abstract interface class AndroidBackTarget {
 }
 
 /// The dialogs of a [FlutterEasyDialogs.scope].
-class AndroidBackScope {
-  final EasyDialogsController controller;
+class const AndroidBackScope({
+  required final EasyDialogsController controller,
 
   /// Whether the scope is on the current page and in the visible tab.
-  final ValueGetter<bool> isReachable;
-
-  const AndroidBackScope({required this.controller, required this.isReachable});
-
+  required final ValueGetter<bool> isReachable,
+}) {
   AndroidBackTarget? get _target {
     final target = controller._backTarget.value;
     final isAsked = target != null && isReachable();
@@ -29,12 +27,12 @@ class AndroidBackScope {
 ///
 /// The dialogs of the application are asked first, they are above the scopes.
 /// Then the scopes are asked in the order they were created.
-class AndroidBackHandler with WidgetsBindingObserver {
-  final EasyDialogsController controller;
+class AndroidBackHandler({
+  required final EasyDialogsController controller,
 
   /// Sends the notification to the application above the dialogs.
-  final ValueChanged<NavigationNotification> dispatch;
-
+  required final ValueChanged<NavigationNotification> dispatch,
+}) with WidgetsBindingObserver {
   /// The dialog above which the gesture was started.
   AndroidBackTarget? _gestureTarget;
 
@@ -46,8 +44,6 @@ class AndroidBackHandler with WidgetsBindingObserver {
 
   /// Whether Android was told that the back button is taken by a dialog.
   var _isTakenSent = false;
-
-  AndroidBackHandler({required this.controller, required this.dispatch});
 
   AndroidBackTarget? get _target =>
       controller._backTarget.value ??
@@ -127,7 +123,7 @@ class AndroidBackHandler with WidgetsBindingObserver {
   // Android forgets it with the activity.
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state != AppLifecycleState.resumed || !_isBackTaken) {
+    if (state != .resumed || !_isBackTaken) {
       return;
     }
 
@@ -155,8 +151,8 @@ class AndroidBackHandler with WidgetsBindingObserver {
         StatefulElement(state: final WidgetsBindingObserver state) => state,
         Element(
           widget: Router(
-            backButtonDispatcher: final WidgetsBindingObserver dispatcher
-          )
+            backButtonDispatcher: final WidgetsBindingObserver dispatcher,
+          ),
         ) =>
           dispatcher,
         _ => null,

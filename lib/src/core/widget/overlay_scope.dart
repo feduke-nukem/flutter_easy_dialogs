@@ -4,14 +4,13 @@ import 'package:flutter_easy_dialogs/src/core/core.dart';
 import 'package:flutter_easy_dialogs/src/core/widget/overlay_host.dart';
 
 /// Shows the dialogs of a page or a widget inside of the application.
-class OverlayScope extends StatefulWidget {
-  final Widget child;
+class const OverlayScope({
+  required final Widget child,
 
   /// The one of the application, it is not disposed with the scope.
-  final EasyDialogsController? controller;
-
-  const OverlayScope({required this.child, this.controller, super.key});
-
+  final EasyDialogsController? controller,
+  super.key,
+}) extends StatefulWidget {
   @override
   State<OverlayScope> createState() => _OverlayScopeState();
 }
@@ -31,15 +30,15 @@ class _OverlayScopeState extends OverlayHostState<OverlayScope> {
 
   @override
   Widget build(BuildContext context) => Material(
-        type: MaterialType.transparency,
-        child: buildOverlay(
-          content: OverlayEntry(
-            // Without it the scope could not be used in an unbounded space.
-            canSizeOverlay: true,
-            builder: (_) => widget.child,
-          ),
-        ),
-      );
+    type: .transparency,
+    child: buildOverlay(
+      content: OverlayEntry(
+        // Without it the scope could not be used in an unbounded space.
+        canSizeOverlay: true,
+        builder: (_) => widget.child,
+      ),
+    ),
+  );
 
   @override
   void initState() {
@@ -143,9 +142,8 @@ class _OverlayScopeState extends OverlayHostState<OverlayScope> {
 
     // The first one is `false` in a hidden tab of an [IndexedStack], the second
     // one is `false` in a hidden tab of a [CupertinoTabScaffold].
-    // The minimum version of Flutter does not have `TickerMode.valuesOf`.
-    // ignore: deprecated_member_use
-    final isInVisibleTab = Visibility.of(context) && TickerMode.of(context);
+    final isInVisibleTab =
+        Visibility.of(context) && TickerMode.valuesOf(context).enabled;
 
     return isInVisibleTab;
   }

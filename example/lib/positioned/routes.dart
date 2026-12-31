@@ -5,37 +5,32 @@ import 'screens/positioned_dialog_basic_usage.dart';
 import 'screens/positioned_dialog_customization_screen.dart';
 import 'screens/positioned_dialog_flutter_animate.dart';
 
-enum PositionedDialogRoutes {
+enum PositionedDialogRoutes({required final String name}) {
   basicUsage(name: 'basic usage'),
   home(name: 'positioned dialog manager home'),
   flutterAnimmate(name: 'flutter animate'),
   customization(name: 'customization');
 
-  final String name;
-
-  const PositionedDialogRoutes({required this.name});
-
   Widget get screen {
     switch (this) {
-      case PositionedDialogRoutes.home:
+      case .home:
         return HomeTemplate(
           title: 'Positioned Dialog Manager',
           destinations: {
-            for (var element in PositionedDialogRoutes.values
-                .where(
-                  (element) => element != PositionedDialogRoutes.home,
-                )
-                .toList())
+            for (var element
+                in PositionedDialogRoutes.values
+                    .where((element) => element != PositionedDialogRoutes.home)
+                    .toList())
               (element).name: () => (element).route,
           },
         );
-      case PositionedDialogRoutes.basicUsage:
+      case .basicUsage:
         return const PositionedDialogManagerBasicUsageScreen();
 
-      case PositionedDialogRoutes.customization:
+      case .customization:
         return const PositionedDialogManagerCustomizationScreen();
 
-      case PositionedDialogRoutes.flutterAnimmate:
+      case .flutterAnimmate:
         return const PositionedDialogFlutterAnimate();
     }
   }

@@ -10,17 +10,12 @@ void main() {
     testWidgets('insert', (widgetTester) async {
       await widgetTester.pumpWidget(app());
 
-      expect(
-        easyOverlayState.box.currentEntries[FullScreenDialog],
-        isNull,
-      );
+      expect(easyOverlayState.box.currentEntries[FullScreenDialog], isNull);
 
       easyOverlayState.insertDialog(
         const DefaultEasyOverlayBoxInsertion(
           id: FullScreenDialog.defaultId,
-          dialog: SizedBox.shrink(
-            key: dialogKey,
-          ),
+          dialog: SizedBox.shrink(key: dialogKey),
         ),
       );
 
@@ -35,37 +30,30 @@ void main() {
     });
   });
 
-  testWidgets(
-    'inserted twice',
-    (widgetTester) async {
-      await widgetTester.pumpWidget(app());
+  testWidgets('inserted twice', (widgetTester) async {
+    await widgetTester.pumpWidget(app());
 
-      easyOverlayState.insertDialog(
+    easyOverlayState.insertDialog(
+      const DefaultEasyOverlayBoxInsertion(
+        id: FullScreenDialog.defaultId,
+        dialog: SizedBox.shrink(key: dialogKey),
+      ),
+    );
+
+    expect(
+      () => easyOverlayState.insertDialog(
         const DefaultEasyOverlayBoxInsertion(
           id: FullScreenDialog.defaultId,
-          dialog: SizedBox.shrink(
-            key: dialogKey,
-          ),
+          dialog: SizedBox.shrink(key: dialogKey),
         ),
-      );
+      ),
+      throwsAssertionError,
+    );
 
-      expect(
-        () => easyOverlayState.insertDialog(
-          const DefaultEasyOverlayBoxInsertion(
-            id: FullScreenDialog.defaultId,
-            dialog: SizedBox.shrink(
-              key: dialogKey,
-            ),
-          ),
-        ),
-        throwsAssertionError,
-      );
+    await widgetTester.pump();
 
-      await widgetTester.pump();
-
-      expect(find.byKey(dialogKey), findsOneWidget);
-    },
-  );
+    expect(find.byKey(dialogKey), findsOneWidget);
+  });
 
   group('removing', () {
     testWidgets('insert and remove', (widgetTester) async {
@@ -75,15 +63,11 @@ void main() {
         ..insertDialog(
           const DefaultEasyOverlayBoxInsertion(
             id: FullScreenDialog.defaultId,
-            dialog: SizedBox.shrink(
-              key: dialogKey,
-            ),
+            dialog: SizedBox.shrink(key: dialogKey),
           ),
         )
         ..removeDialog(
-          const DefaultEasyOverlayBoxRemoval(
-            id: FullScreenDialog.defaultId,
-          ),
+          const DefaultEasyOverlayBoxRemoval(id: FullScreenDialog.defaultId),
         );
 
       expect(

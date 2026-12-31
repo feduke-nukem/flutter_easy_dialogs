@@ -2,16 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_easy_dialogs/src/positioned/positioned.dart'
     show PositionedDialog;
 
-class FreePositioned extends StatefulWidget {
-  final Widget child;
-  final Rect? bounds;
-
-  const FreePositioned({
-    required this.child,
-    this.bounds,
-    super.key,
-  });
-
+class const FreePositioned({
+  required final Widget child,
+  final Rect? bounds,
+  super.key,
+}) extends StatefulWidget {
   @override
   State<FreePositioned> createState() => _FreePositionedState();
 }
@@ -40,10 +35,7 @@ class _FreePositionedState extends State<FreePositioned> {
           top: _offset.dy,
           right: -_offset.dx,
           bottom: -_offset.dy,
-          child: Align(
-            alignment: alignment ?? Alignment.topLeft,
-            child: result,
-          ),
+          child: Align(alignment: alignment ?? .topLeft, child: result),
         ),
       ],
     );
@@ -53,7 +45,7 @@ class _FreePositionedState extends State<FreePositioned> {
     final renderBox = context.findRenderObject() as RenderBox?;
     if (renderBox == null) return;
 
-    _globalOffset = renderBox.localToGlobal(Offset.zero);
+    _globalOffset = renderBox.localToGlobal(.zero);
   }
 
   void _onPanUpdate(DragUpdateDetails details, BuildContext context) {
@@ -88,9 +80,11 @@ class _FreePositionedState extends State<FreePositioned> {
 
     final childSize = renderBox.size;
 
-    final inBoundsX = newGlobalX >= bounds.left &&
+    final inBoundsX =
+        newGlobalX >= bounds.left &&
         newGlobalX + childSize.width <= bounds.right;
-    final inBoundsY = newGlobalY >= bounds.top &&
+    final inBoundsY =
+        newGlobalY >= bounds.top &&
         newGlobalY + childSize.height <= bounds.bottom;
 
     if (inBoundsX) {

@@ -3,23 +3,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_easy_dialogs/flutter_easy_dialogs.dart';
 
-class PositionedDialogManagerCustomizationScreen extends StatelessWidget {
-  const PositionedDialogManagerCustomizationScreen({super.key});
-
+class const PositionedDialogManagerCustomizationScreen({super.key})
+    extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Positioned dialog customization'),
-      ),
+      appBar: AppBar(title: const Text('Positioned dialog customization')),
       body: Center(
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisAlignment: .center,
           children: [
-            ElevatedButton(
-              onPressed: _show,
-              child: const Text('show'),
-            ),
+            ElevatedButton(onPressed: _show, child: const Text('show')),
           ],
         ),
       ),
@@ -27,40 +21,27 @@ class PositionedDialogManagerCustomizationScreen extends StatelessWidget {
   }
 
   void _show() => EasyDialog.positioned(
-        animationConfiguration: const EasyDialogAnimationConfiguration.bounded(
-          duration: Duration(milliseconds: 400),
-        ),
-        position: EasyDialogPosition.bottom,
-        decoration: const _CustomPositionedShell()
-            .chained(_CustomPositionedAnimation())
-            .chained(
-              _CustomPositionedDismiss(
-                onDismissed: () => 6,
-              ),
-            ),
-        content: const SizedBox.square(
-          dimension: 250,
-          child: Center(
-            child: Text(
-              'custom banner',
-            ),
-          ),
-        ),
-      ).show().then((value) => print('dismissed with $value'));
+    animationConfiguration: const .bounded(
+      duration: Duration(milliseconds: 400),
+    ),
+    position: .bottom,
+    decoration: const _CustomPositionedShell()
+        .chained(_CustomPositionedAnimation())
+        .chained(_CustomPositionedDismiss(onDismissed: () => 6)),
+    content: const SizedBox.square(
+      dimension: 250,
+      child: Center(child: Text('custom banner')),
+    ),
+  ).show().then((value) => print('dismissed with $value'));
 }
 
-final class _CustomPositionedShell extends PositionedShell {
-  const _CustomPositionedShell();
-
+final class const _CustomPositionedShell() extends PositionedShell {
   @override
   Widget call(PositionedDialog dialog) {
     return SizedBox(
       width: double.infinity,
       height: 200.0,
-      child: ColoredBox(
-        color: Colors.amber,
-        child: dialog.content,
-      ),
+      child: ColoredBox(color: Colors.amber, child: dialog.content),
     );
   }
 }
@@ -87,7 +68,7 @@ final class _CustomPositionedAnimation
             ),
           ),
           Align(
-            alignment: Alignment.bottomCenter,
+            alignment: .bottomCenter,
             child: SlideTransition(position: offset, child: dialog.content),
           ),
         ],
@@ -96,12 +77,8 @@ final class _CustomPositionedAnimation
   }
 }
 
-final class _CustomPositionedDismiss
+final class const _CustomPositionedDismiss({required super.onDismissed})
     extends EasyDialogDismiss<PositionedDialog> {
-  const _CustomPositionedDismiss({
-    required super.onDismissed,
-  });
-
   @override
   Widget call(PositionedDialog dialog) {
     return GestureDetector(

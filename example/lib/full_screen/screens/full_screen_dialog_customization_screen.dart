@@ -1,33 +1,24 @@
 // ignore_for_file: unused_element, avoid_print
 
 import 'dart:math' as math;
-import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_easy_dialogs/flutter_easy_dialogs.dart';
 
 const _content = SizedBox.square(
   dimension: 200.0,
-  child: Center(
-    child: Text(
-      'Custom',
-      style: TextStyle(fontSize: 30),
-    ),
-  ),
+  child: Center(child: Text('Custom', style: TextStyle(fontSize: 30))),
 );
 
-class FullScreenDialogCustomizationScreen extends StatelessWidget {
-  const FullScreenDialogCustomizationScreen({super.key});
-
+class const FullScreenDialogCustomizationScreen({super.key})
+    extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Customization'),
-      ),
+      appBar: AppBar(title: const Text('Customization')),
       body: Center(
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisAlignment: .center,
           children: [
             ElevatedButton(
               onPressed: () {
@@ -38,7 +29,7 @@ class FullScreenDialogCustomizationScreen extends StatelessWidget {
                     .decorate(const _ForegroundAnimation())
                     .decorate(const _BackgroundAnimation())
                     .decorate(
-                      EasyDialogDecoration.builder(
+                      .builder(
                         (_, dialog) => FadeTransition(
                           opacity: dialog.context.animation,
                           child: dialog.content,
@@ -53,8 +44,7 @@ class FullScreenDialogCustomizationScreen extends StatelessWidget {
               onPressed: () {
                 _content
                     .fullScreen(
-                      animationConfiguration:
-                          const EasyDialogAnimationConfiguration.bounded(
+                      animationConfiguration: const .bounded(
                         reverseDuration: Duration(milliseconds: 50),
                       ),
                     )
@@ -72,9 +62,7 @@ class FullScreenDialogCustomizationScreen extends StatelessWidget {
   }
 }
 
-final class _Dismissible extends EasyDialogDismiss<FullScreenDialog> {
-  const _Dismissible();
-
+final class const _Dismissible() extends EasyDialogDismiss<FullScreenDialog> {
   @override
   Widget call(FullScreenDialog dialog) {
     return Dismissible(
@@ -85,7 +73,7 @@ final class _Dismissible extends EasyDialogDismiss<FullScreenDialog> {
 
         return true;
       },
-      direction: DismissDirection.endToStart,
+      direction: .endToStart,
       onDismissed: (_) {
         onDismissed?.call();
       },
@@ -94,9 +82,8 @@ final class _Dismissible extends EasyDialogDismiss<FullScreenDialog> {
   }
 }
 
-final class _ForegroundAnimation extends EasyDialogAnimation<FullScreenDialog> {
-  const _ForegroundAnimation();
-
+final class const _ForegroundAnimation()
+    extends EasyDialogAnimation<FullScreenDialog> {
   @override
   Widget call(FullScreenDialog dialog) {
     final animation = dialog.context.animation;
@@ -118,9 +105,8 @@ final class _ForegroundAnimation extends EasyDialogAnimation<FullScreenDialog> {
   }
 }
 
-final class _BackgroundAnimation extends EasyDialogAnimation<FullScreenDialog> {
-  const _BackgroundAnimation();
-
+final class const _BackgroundAnimation()
+    extends EasyDialogAnimation<FullScreenDialog> {
   @override
   Widget call(FullScreenDialog dialog) {
     final animation = dialog.context.animation;
@@ -130,13 +116,13 @@ final class _BackgroundAnimation extends EasyDialogAnimation<FullScreenDialog> {
       builder: (_, child) => Container(
         height: double.infinity,
         width: double.infinity,
-        color: Color.lerp(
+        color: .lerp(
           Colors.transparent,
           Colors.purple.withValues(alpha: 0.6),
           animation.value,
         ),
-        padding: const EdgeInsets.all(20.0),
-        alignment: Alignment.center,
+        padding: const .all(20.0),
+        alignment: .center,
         child: child,
       ),
       child: dialog.content,
@@ -145,9 +131,8 @@ final class _BackgroundAnimation extends EasyDialogAnimation<FullScreenDialog> {
 }
 
 /// You can provide custom animation
-final class CustomAnimation extends EasyDialogAnimation<FullScreenDialog> {
-  const CustomAnimation();
-
+final class const CustomAnimation()
+    extends EasyDialogAnimation<FullScreenDialog> {
   @override
   Widget call(FullScreenDialog dialog) {
     final animation = dialog.context.animation;
@@ -157,9 +142,7 @@ final class CustomAnimation extends EasyDialogAnimation<FullScreenDialog> {
       end: const Offset(0.0, 0.0),
     );
 
-    final blur = animation.drive(
-      Tween<double>(begin: 0.0, end: 7.0),
-    );
+    final blur = animation.drive(Tween<double>(begin: 0.0, end: 7.0));
 
     return Stack(
       children: [
@@ -167,19 +150,14 @@ final class CustomAnimation extends EasyDialogAnimation<FullScreenDialog> {
           child: AnimatedBuilder(
             animation: animation,
             builder: (_, __) => BackdropFilter(
-              filter: ImageFilter.blur(
-                sigmaX: blur.value,
-                sigmaY: blur.value,
-              ),
+              filter: .blur(sigmaX: blur.value, sigmaY: blur.value),
               child: const ColoredBox(color: Colors.transparent),
             ),
           ),
         ),
         SlideTransition(
           position: animation.drive(
-            offset.chain(
-              CurveTween(curve: Curves.fastOutSlowIn),
-            ),
+            offset.chain(CurveTween(curve: Curves.fastOutSlowIn)),
           ),
           child: Container(
             color: Colors.black.withValues(alpha: 0.3),
@@ -193,16 +171,14 @@ final class CustomAnimation extends EasyDialogAnimation<FullScreenDialog> {
   }
 }
 
-final class _Shell extends EasyDialogDecoration<FullScreenDialog> {
-  const _Shell();
-
+final class const _Shell() extends EasyDialogDecoration<FullScreenDialog> {
   @override
   Widget call(FullScreenDialog dialog) {
     return Container(
-      padding: const EdgeInsets.all(20.0),
+      padding: const .all(20.0),
       decoration: BoxDecoration(
         color: Colors.cyanAccent.withValues(alpha: 0.5),
-        borderRadius: BorderRadius.circular(20.0),
+        borderRadius: .circular(20.0),
       ),
       child: dialog.content,
     );

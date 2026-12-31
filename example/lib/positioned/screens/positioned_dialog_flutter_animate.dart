@@ -2,9 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_easy_dialogs/flutter_easy_dialogs.dart';
 
-class PositionedDialogFlutterAnimate extends StatefulWidget {
-  const PositionedDialogFlutterAnimate({super.key});
-
+class const PositionedDialogFlutterAnimate({super.key}) extends StatefulWidget {
   @override
   State<PositionedDialogFlutterAnimate> createState() =>
       _PositionedDialogFlutterAnimateState();
@@ -15,28 +13,23 @@ class _PositionedDialogFlutterAnimateState
     with SingleTickerProviderStateMixin {
   late final _controller = AnimationController(
     vsync: this,
-    duration: const Duration(
-      milliseconds: 1500,
-    ),
+    duration: const Duration(milliseconds: 1500),
   );
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Positioned Dialog Flutter Animate'),
-      ),
+      appBar: AppBar(title: const Text('Positioned Dialog Flutter Animate')),
       body: Center(
         child: ElevatedButton(
           onPressed: () {
             late final EasyDialogHandle<void> handle;
             handle = FlutterEasyDialogs.show(
               EasyDialog.positioned(
-                animationConfiguration:
-                    EasyDialogAnimationConfiguration.withController(
+                animationConfiguration: .withController(
                   _controller,
                   willReverse: true,
                 ),
-                decoration: EasyDialogDecoration.builder(
+                decoration: .builder(
                   (context, dialog) => dialog.content
                       .animate(controller: _controller)
                       .scale(curve: Curves.fastOutSlowIn)
@@ -50,8 +43,8 @@ class _PositionedDialogFlutterAnimateState
                   width: double.infinity,
                   height: 200.0,
                   child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    mainAxisSize: MainAxisSize.min,
+                    mainAxisAlignment: .center,
+                    mainAxisSize: .min,
                     children: [
                       const Text('Hello World'),
                       ElevatedButton(
