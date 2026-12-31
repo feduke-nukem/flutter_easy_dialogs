@@ -1,3 +1,15 @@
+## 5.2.0
+The public API is the same. The dialogs work with the focus the same way as `showDialog`, see [Focus](https://pub.dev/documentation/flutter_easy_dialogs/latest/topics/Decorations-topic.html).
+* **FIX:** `autofocus` works inside of a dialog, the keyboard is opened for it. Previously the field did not receive the focus if the page had it.
+* **FIX:** A dialog with `fadeBackground` or `blurBackground` takes the focus from the page under it, if there is something to focus in the dialog. Enter no longer presses a button of the page, Tab and the arrows stay in the dialog. The keyboard of the page is closed and opened again after the dialog, also if the user has hidden it before.
+* **FIX:** `tapOutside` no longer dismisses a dialog when a menu that it has opened is tapped, e.g. `DropdownMenu`, `MenuAnchor`, `Autocomplete` or the menu of a text field.
+* **FIX:** `tapOutside` no longer dismisses a dialog when another dialog above it is tapped.
+* **FEAT:** The Escape key dismisses a dialog with `tapOutside` the same way as a tap outside if the focus is in the dialog.
+* **FEAT:** If the builder is not added, `show`, `hide` and `controller` of `FlutterEasyDialogs` throw an error that explains what to do.
+* **REFACTOR:** `FocusScope.of(context)` inside of a dialog is about this dialog, not about the page or the application. If it was used to control a field of the page, use `node.requestFocus()` and `FocusManager.instance.primaryFocus?.unfocus()`.
+* **REFACTOR:** A screen reader reads the texts of a dialog one by one, the same way as with `showDialog`. Previously the texts of all the dialogs were a single piece.
+* **DOCS:** Added a quick start to the README, tables to choose a dialog and a way to hide it, the order of decorations, tests and `Navigator` inside of a dialog. The examples that wait for a result no longer hide themselves after 3 seconds.
+
 ## 5.1.0
 * **CHORE:** Minimum Flutter version is now 3.47.0, minimum Dart version is 3.13.0. The public API and the behavior are the same as in 5.0.0.
 * **DOCS:** The examples and the skills for AI agents use dot shorthands (`sdk: ^3.10.0` in the application) and primary constructors (`sdk: ^3.13.0`).
