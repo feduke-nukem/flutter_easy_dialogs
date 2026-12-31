@@ -10,9 +10,9 @@ import 'package:flutter_easy_dialogs/src/core/easy_dialogs_controller.dart';
 /// that is created by [EasyDialogsController] which implies to drive any
 /// kind of animations that can be applied to the dialog.
 /// {@endtemplate}
-sealed class EasyDialogAnimationConfiguration {
+sealed class const EasyDialogAnimationConfiguration() {
   /// @nodoc
-  const EasyDialogAnimationConfiguration();
+  this;
 
   /// See [AnimationController].
   const factory EasyDialogAnimationConfiguration.bounded({
@@ -61,50 +61,32 @@ sealed class EasyDialogAnimationConfiguration {
   AnimationController createController(TickerProvider vsync);
 }
 
-final class AnimationConfigurationWithController
-    extends EasyDialogAnimationConfiguration {
-  final AnimationController controller;
-  @override
-  final bool willForward;
-  @override
-  final bool willReverse;
-  @override
-  final bool willDispose;
-
-  const AnimationConfigurationWithController(
-    this.controller, {
-    this.willForward = false,
-    this.willReverse = false,
-    this.willDispose = false,
-  });
-
+final class const AnimationConfigurationWithController(
+  final AnimationController controller, {
+  @override final bool willForward = false,
+  @override final bool willReverse = false,
+  @override final bool willDispose = false,
+}) extends EasyDialogAnimationConfiguration {
   @override
   AnimationController createController(TickerProvider vsync) => controller;
 }
 
-sealed class AnimationConfigurationWithoutController
-    extends EasyDialogAnimationConfiguration {
-  const AnimationConfigurationWithoutController();
-}
+sealed class const AnimationConfigurationWithoutController()
+    extends EasyDialogAnimationConfiguration;
 
-final class AnimationConfigurationBounded
-    extends AnimationConfigurationWithoutController {
-  final Duration duration;
+final class const AnimationConfigurationBounded({
+  double? startValue,
+  final Duration duration = const Duration(milliseconds: 350),
+  Duration? reverseDuration,
+  final double lowerBound = 0.0,
+  final double upperBound = 1.0,
+}) extends AnimationConfigurationWithoutController {
   final Duration reverseDuration;
   final double startValue;
-  final double lowerBound;
-  final double upperBound;
-
-  const AnimationConfigurationBounded({
-    double? startValue,
-    Duration duration = const Duration(milliseconds: 350),
-    Duration? reverseDuration,
-    this.lowerBound = 0.0,
-    this.upperBound = 1.0,
-  }) : this.startValue = startValue ?? lowerBound,
-       this.duration = duration,
-       this.reverseDuration = reverseDuration ?? duration,
-       assert(upperBound >= lowerBound);
+  this
+    : this.startValue = startValue ?? lowerBound,
+      this.reverseDuration = reverseDuration ?? duration,
+      assert(upperBound >= lowerBound);
 
   @override
   AnimationController createController(TickerProvider vsync) =>
@@ -118,18 +100,13 @@ final class AnimationConfigurationBounded
       );
 }
 
-final class AnimationConfigurationUnbounded
-    extends AnimationConfigurationWithoutController {
-  final Duration duration;
+final class const AnimationConfigurationUnbounded({
+  final double startValue = 0.0,
+  final Duration duration = const Duration(milliseconds: 350),
+  Duration? reverseDuration,
+}) extends AnimationConfigurationWithoutController {
   final Duration reverseDuration;
-  final double startValue;
-
-  const AnimationConfigurationUnbounded({
-    this.startValue = 0.0,
-    Duration duration = const Duration(milliseconds: 350),
-    Duration? reverseDuration,
-  }) : this.duration = duration,
-       this.reverseDuration = reverseDuration ?? duration;
+  this : this.reverseDuration = reverseDuration ?? duration;
 
   @override
   AnimationController createController(TickerProvider vsync) =>

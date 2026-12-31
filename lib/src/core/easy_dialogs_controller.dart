@@ -24,7 +24,10 @@ part 'easy_dialog_presentation.dart';
 /// {@category Migration guide from 2.x to 3.x}
 /// {@category Dialogs}
 /// Core class for manipulating dialogs.
-class EasyDialogsController {
+class EasyDialogsController([
+  /// It is `null` until the controller is used by a scope.
+  var IEasyOverlay? _overlay,
+]) {
   /// The dialogs that are shown by their ids.
   @visibleForTesting
   final entries = <Object, _Presentation>{};
@@ -40,9 +43,6 @@ class EasyDialogsController {
   @visibleForTesting
   IEasyOverlay get overlay => _overlay!;
 
-  /// It is `null` until the controller is used by a scope.
-  IEasyOverlay? _overlay;
-
   /// The last shown dialog that takes the back button.
   final _backTarget = ValueNotifier<AndroidBackTarget?>(null);
 
@@ -53,7 +53,7 @@ class EasyDialogsController {
   ///
   /// Pass it to [FlutterEasyDialogs.scope] to show the dialogs of a page
   /// without a [BuildContext]. The one who created it has to [dispose] it.
-  EasyDialogsController([this._overlay]);
+  this;
 
   /// {@template easy_dialogs_controller.show}
   /// The [show] method is used to display a dialog.
@@ -285,11 +285,30 @@ abstract mixin class EasyDialogLifecycle {
 ///
 /// It is useful when there is a need to describe a dialog, its properties,
 /// and behaviors.
-abstract base class EasyDialog with EasyDialogLifecycle {
-  var _state = EasyDialogLifecycleState.created;
+abstract base class EasyDialog({
+  required var Widget _content,
+
+  /// Identifier of the dialog.
+  ///
+  /// If the dialog with the same [id] will be requested to show - the previous one will be hidden.
+  ///
+  /// [id] could be any unique value.
+  required final Object id,
+
+  /// The duration until the dialog will be hidden automatically.
+  ///
+  /// If this is `null`, the dialog will not be automatically hidden.
+  final Duration? autoHideDuration,
 
   /// {@macro easy_dialog_decoration}
-  EasyDialogDecoration _decoration;
+  var EasyDialogDecoration _decoration = const EasyDialogDecoration.none(),
+
+  /// {@macro easy_dialog_animation_configuration}
+  final EasyDialogAnimationConfiguration animationConfiguration =
+      const EasyDialogAnimationConfiguration.bounded(),
+}) with EasyDialogLifecycle {
+  var _state = EasyDialogLifecycleState.created;
+
   EasyDialogDecoration get decoration => _decoration;
 
   EasyDialogLifecycleState get state => _state;
@@ -297,34 +316,10 @@ abstract base class EasyDialog with EasyDialogLifecycle {
   EasyDialogContext? _context;
   EasyDialogContext get context => _context!;
 
-  Widget _content;
   Widget get content => _content;
 
-  /// {@macro easy_dialog_animation_configuration}
-  final EasyDialogAnimationConfiguration animationConfiguration;
-
-  /// The duration until the dialog will be hidden automatically.
-  ///
-  /// If this is `null`, the dialog will not be automatically hidden.
-  final Duration? autoHideDuration;
-
-  /// Identifier of the dialog.
-  ///
-  /// If the dialog with the same [id] will be requested to show - the previous one will be hidden.
-  ///
-  /// [id] could be any unique value.
-  final Object id;
-
   /// Creates an instance of [EasyDialog].
-  EasyDialog({
-    required Widget content,
-    required this.id,
-    this.autoHideDuration,
-    EasyDialogDecoration decoration = const EasyDialogDecoration.none(),
-    this.animationConfiguration =
-        const EasyDialogAnimationConfiguration.bounded(),
-  }) : _content = content,
-       _decoration = decoration;
+  this;
 
   /// Shortcut for [FullScreenDialog].
   factory EasyDialog.fullScreen({
@@ -492,19 +487,13 @@ enum EasyDialogLifecycleState {
 /// {@category Getting started}
 /// Context that provides some useful methods and properties that are
 /// associated with specific [EasyDialog].
-final class EasyDialogContext {
-  final List<EasyDialogDecoration> _decorations;
-  final _Presentation _presentation;
-  final Animation<double>? _animation;
-
+final class EasyDialogContext._({
+  required final _Presentation _presentation,
+  required final List<EasyDialogDecoration> _decorations,
+  final Animation<double>? _animation,
+}) {
   /// @nodoc
-  EasyDialogContext._({
-    required _Presentation presentation,
-    required List<EasyDialogDecoration> decorations,
-    Animation<double>? animation,
-  }) : _presentation = presentation,
-       _decorations = decorations,
-       _animation = animation;
+  this;
 
   /// @nodoc
   TickerProvider get vsync => _presentation.controller.overlay;

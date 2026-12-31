@@ -7,15 +7,16 @@ part of 'tooltip_dialog.dart';
 ///
 /// If several targets with the same [id] are mounted (e.g. the same screen
 /// is pushed twice), the most recently mounted one is used.
-class EasyTooltipTarget extends StatefulWidget {
+class const EasyTooltipTarget({
   /// Identifier used by [TooltipDialog.targetId].
-  final Object id;
+  required final Object id,
 
   /// Child widget.
-  final Widget child;
-
+  required final Widget child,
+  super.key,
+}) extends StatefulWidget {
   /// Creates an instance of [EasyTooltipTarget].
-  const EasyTooltipTarget({required this.id, required this.child, super.key});
+  this;
 
   @override
   State<EasyTooltipTarget> createState() => _EasyTooltipTargetState();
@@ -60,12 +61,13 @@ class _EasyTooltipTargetState extends State<EasyTooltipTarget> {
 ///
 /// It is a part of [FlutterEasyDialogs], so targets and tooltips (in its
 /// overlay) share the same registry.
-class TooltipTargetsScope extends StatefulWidget {
+class const TooltipTargetsScope({
   /// Child widget.
-  final Widget child;
-
+  required final Widget child,
+  super.key,
+}) extends StatefulWidget {
   /// @nodoc
-  const TooltipTargetsScope({required this.child, super.key});
+  this;
 
   @override
   State<TooltipTargetsScope> createState() => _TooltipTargetsScopeState();
@@ -87,27 +89,21 @@ class _TooltipTargetsScopeState extends State<TooltipTargetsScope> {
   }
 }
 
-class _TooltipTargetsInherited extends InheritedWidget {
-  final _TooltipTargetRegistry registry;
-
-  const _TooltipTargetsInherited({
-    required this.registry,
-    required super.child,
-  });
-
+class const _TooltipTargetsInherited({
+  required final _TooltipTargetRegistry registry,
+  required super.child,
+}) extends InheritedWidget {
   @override
   bool updateShouldNotify(_TooltipTargetsInherited oldWidget) =>
       oldWidget.registry != registry;
 }
 
 /// Notifies on every change of mounted targets.
-class _TooltipTargetRegistry extends ChangeNotifier {
-  final _targets = <Object, List<_EasyTooltipTargetState>>{};
-
+class _TooltipTargetRegistry({
   /// The tooltips above a scope could be shown at its targets as well.
-  final _TooltipTargetRegistry? parent;
-
-  _TooltipTargetRegistry({required this.parent});
+  required final _TooltipTargetRegistry? parent,
+}) extends ChangeNotifier {
+  final _targets = <Object, List<_EasyTooltipTargetState>>{};
 
   static _TooltipTargetRegistry? maybeOf(BuildContext context) => context
       .getInheritedWidgetOfExactType<_TooltipTargetsInherited>()

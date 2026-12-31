@@ -19,7 +19,34 @@ part 'tooltip_follower.dart';
 /// shown there.
 ///
 /// The tooltip is hidden instantly when the target is unmounted.
-final class TooltipDialog extends EasyDialog {
+final class TooltipDialog({
+  required super.content,
+
+  /// [EasyTooltipTarget.id] of the target to show the tooltip at.
+  required final Object targetId,
+
+  /// Where the tooltip is placed relative to the target.
+  ///
+  /// * [Alignment.topCenter] - above the target, centered.
+  /// * [Alignment.topLeft] - above the target, left edges are aligned.
+  /// * [Alignment.topRight] - above the target, right edges are aligned.
+  /// * [Alignment.centerLeft] - to the left of the target, centered.
+  /// * [Alignment.center] - over the target, centered.
+  ///
+  /// The same goes for the bottom and right ones.
+  ///
+  /// See [alignmentOf] for the side the tooltip is actually shown on.
+  final Alignment alignment = defaultAlignment,
+
+  /// Additional offset applied to the tooltip.
+  ///
+  /// It is mirrored vertically if the tooltip is shown on the opposite side.
+  final Offset offset = Offset.zero,
+  super.decoration,
+  super.animationConfiguration = defaultAnimationConfiguration,
+  super.autoHideDuration,
+  Object? id,
+}) extends EasyDialog {
   static const defaultAlignment = Alignment.topCenter;
   static const defaultAnimationConfiguration =
       EasyDialogAnimationConfiguration.bounded(
@@ -34,40 +61,10 @@ final class TooltipDialog extends EasyDialog {
   // Shared between clones made by decorations, every show has its own.
   var _shared = _TooltipShared();
 
-  /// [EasyTooltipTarget.id] of the target to show the tooltip at.
-  final Object targetId;
-
-  /// Where the tooltip is placed relative to the target.
-  ///
-  /// * [Alignment.topCenter] - above the target, centered.
-  /// * [Alignment.topLeft] - above the target, left edges are aligned.
-  /// * [Alignment.topRight] - above the target, right edges are aligned.
-  /// * [Alignment.centerLeft] - to the left of the target, centered.
-  /// * [Alignment.center] - over the target, centered.
-  ///
-  /// The same goes for the bottom and right ones.
-  ///
-  /// See [alignmentOf] for the side the tooltip is actually shown on.
-  final Alignment alignment;
-
-  /// Additional offset applied to the tooltip.
-  ///
-  /// It is mirrored vertically if the tooltip is shown on the opposite side.
-  final Offset offset;
-
   /// Creates an instance of [TooltipDialog].
   ///
   /// If [id] is not provided, [targetId] is used.
-  TooltipDialog({
-    required super.content,
-    required this.targetId,
-    this.alignment = defaultAlignment,
-    this.offset = Offset.zero,
-    super.decoration,
-    super.animationConfiguration = defaultAnimationConfiguration,
-    super.autoHideDuration,
-    Object? id,
-  }) : super(id: id ?? targetId);
+  this : super(id: id ?? targetId);
 
   /// The point of the tooltip that is attached to the [alignment] point of
   /// the target.
@@ -168,11 +165,10 @@ class _TooltipShared {
 
 /// Provides the dialog that is shown: [TooltipDialog.follow] can be called on
 /// its template or on a clone made by decorations.
-class _TooltipScope extends InheritedWidget {
-  final TooltipDialog dialog;
-
-  const _TooltipScope({required this.dialog, required super.child});
-
+class const _TooltipScope({
+  required final TooltipDialog dialog,
+  required super.child,
+}) extends InheritedWidget {
   static TooltipDialog of(BuildContext context) =>
       context.getInheritedWidgetOfExactType<_TooltipScope>()!.dialog;
 

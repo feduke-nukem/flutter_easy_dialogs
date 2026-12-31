@@ -12,15 +12,14 @@ part of 'easy_dialogs_controller.dart';
 /// * [EasyDialog].
 /// * [EasyDialogDecoration].
 /// * [EasyDialogDismiss].
-abstract base class EasyDialogAnimation<D extends EasyDialog>
-    extends EasyDialogDecoration<D> {
+abstract base class const EasyDialogAnimation<D extends EasyDialog>({
+  /// Desired curve to be applied to the animation.
+  final Curve curve = defaultCurve,
+}) extends EasyDialogDecoration<D> {
   static const defaultCurve = Curves.linear;
 
-  /// Desired curve to be applied to the animation.
-  final Curve curve;
-
   /// @nodoc
-  const EasyDialogAnimation({this.curve = defaultCurve});
+  this;
 
   /// {@template easy_dialog_animation.fade}
   /// Simple fade transition.
@@ -72,9 +71,9 @@ abstract base class EasyDialogAnimation<D extends EasyDialog>
   }) = _FadeBackground<D>;
 }
 
-final class _Fade<D extends EasyDialog> extends EasyDialogAnimation<D> {
-  const _Fade({super.curve = EasyDialogAnimation.defaultCurve});
-
+final class const _Fade<D extends EasyDialog>({
+  super.curve = EasyDialogAnimation.defaultCurve,
+}) extends EasyDialogAnimation<D> {
   @override
   Widget call(D dialog) => FadeTransition(
     opacity: dialog.context.animation.bounded(curve),
@@ -82,9 +81,9 @@ final class _Fade<D extends EasyDialog> extends EasyDialogAnimation<D> {
   );
 }
 
-final class _Expansion<D extends EasyDialog> extends EasyDialogAnimation<D> {
-  const _Expansion({super.curve = EasyDialogAnimation.defaultCurve});
-
+final class const _Expansion<D extends EasyDialog>({
+  super.curve = EasyDialogAnimation.defaultCurve,
+}) extends EasyDialogAnimation<D> {
   @override
   Widget call(D dialog) {
     final animation = dialog.context.animation.curved(curve);
@@ -110,19 +109,13 @@ final class _Expansion<D extends EasyDialog> extends EasyDialogAnimation<D> {
   }
 }
 
-final class _BlurBackground<D extends EasyDialog>
-    extends EasyDialogAnimation<D> {
+final class const _BlurBackground<D extends EasyDialog>({
+  final Color backgroundColor = _defaultBackgroundColor,
+  final double amount = _defaultAmount,
+  super.curve = EasyDialogAnimation.defaultCurve,
+}) extends EasyDialogAnimation<D> {
   static const _defaultAmount = 8.0;
   static const _defaultBackgroundColor = Color.fromARGB(44, 117, 116, 116);
-
-  final Color backgroundColor;
-  final double amount;
-
-  const _BlurBackground({
-    this.backgroundColor = _defaultBackgroundColor,
-    this.amount = _defaultAmount,
-    super.curve = EasyDialogAnimation.defaultCurve,
-  });
 
   @override
   Widget call(EasyDialog dialog) {
@@ -168,19 +161,13 @@ Widget _fullScreenContent(EasyDialog dialog) => switch (dialog) {
   _ => dialog._place(dialog.content),
 };
 
-final class _FadeBackground<D extends EasyDialog>
-    extends EasyDialogAnimation<D> {
+final class const _FadeBackground<D extends EasyDialog>({
+  final Color backgroundColor = _defaultBackgroundColor,
+  final double blur = _defaultBlur,
+  super.curve = EasyDialogAnimation.defaultCurve,
+}) extends EasyDialogAnimation<D> {
   static const _defaultBlur = 0.5;
   static const _defaultBackgroundColor = Color.fromARGB(44, 117, 116, 116);
-
-  final double blur;
-  final Color backgroundColor;
-
-  const _FadeBackground({
-    this.backgroundColor = _defaultBackgroundColor,
-    this.blur = _defaultBlur,
-    super.curve = EasyDialogAnimation.defaultCurve,
-  });
 
   @override
   Widget call(D dialog) {
@@ -201,9 +188,9 @@ final class _FadeBackground<D extends EasyDialog>
   }
 }
 
-final class _Bounce<D extends EasyDialog> extends EasyDialogAnimation<D> {
-  const _Bounce({super.curve = EasyDialogAnimation.defaultCurve});
-
+final class const _Bounce<D extends EasyDialog>({
+  super.curve = EasyDialogAnimation.defaultCurve,
+}) extends EasyDialogAnimation<D> {
   @override
   Widget call(D dialog) {
     final animation = dialog.context.animation.bounded(curve);
@@ -228,16 +215,11 @@ final class _Bounce<D extends EasyDialog> extends EasyDialogAnimation<D> {
 
 enum HorizontalSlideDirection { rightToLeft, leftToRight }
 
-final class _SlideHorizontal<D extends EasyDialog>
-    extends EasyDialogAnimation<D> {
+final class const _SlideHorizontal<D extends EasyDialog>({
+  final HorizontalSlideDirection direction = _defaultDirection,
+  super.curve = EasyDialogAnimation.defaultCurve,
+}) extends EasyDialogAnimation<D> {
   static const _defaultDirection = HorizontalSlideDirection.leftToRight;
-
-  final HorizontalSlideDirection direction;
-
-  const _SlideHorizontal({
-    this.direction = _defaultDirection,
-    super.curve = EasyDialogAnimation.defaultCurve,
-  });
 
   @override
   Widget call(D dialog) {
@@ -258,16 +240,11 @@ final class _SlideHorizontal<D extends EasyDialog>
 
 enum VerticalSlideDirection { up, down }
 
-final class _SlideVertical<D extends EasyDialog>
-    extends EasyDialogAnimation<D> {
+final class const _SlideVertical<D extends EasyDialog>({
+  super.curve = EasyDialogAnimation.defaultCurve,
+  final VerticalSlideDirection direction = _defaultDirection,
+}) extends EasyDialogAnimation<D> {
   static const _defaultDirection = VerticalSlideDirection.up;
-
-  final VerticalSlideDirection direction;
-
-  const _SlideVertical({
-    super.curve = EasyDialogAnimation.defaultCurve,
-    this.direction = _defaultDirection,
-  });
 
   @override
   Widget call(D dialog) {
@@ -303,14 +280,10 @@ extension EasyDialogAnimationX<D extends EasyDialog> on EasyDialogAnimation<D> {
 }
 
 /// Gives another animation to the [target].
-final class _DrivenAnimation<D extends EasyDialog>
-    extends EasyDialogAnimation<D>
-    with _DecorationGroup<D> {
-  final EasyDialogAnimation<D> target;
-  final Animation<double> Function(Animation<double> animation) drive;
-
-  const _DrivenAnimation({required this.target, required this.drive});
-
+final class const _DrivenAnimation<D extends EasyDialog>({
+  required final EasyDialogAnimation<D> target,
+  required final Animation<double> Function(Animation<double> animation) drive,
+}) extends EasyDialogAnimation<D> with _DecorationGroup<D> {
   @override
   List<EasyDialogDecoration<D>> get decorations => [target];
 

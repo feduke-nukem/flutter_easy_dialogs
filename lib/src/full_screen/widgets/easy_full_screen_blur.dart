@@ -3,27 +3,22 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 
 /// Full screen blur widget.
-class EasyFullScreenBlur extends StatelessWidget {
+class const EasyFullScreenBlur({
   /// Amount of blur applied to the background.
-  final double blur;
+  required final double blur,
 
   /// Amount of opacity applied to the background.
-  final double opacity;
+  required final double opacity,
 
   /// Presented child below.
-  final Widget child;
+  required final Widget child,
 
   /// Background color.
-  final Color? backgroundColor;
-
+  final Color? backgroundColor,
+  super.key,
+}) extends StatelessWidget {
   /// Creates an instance of [EasyFullScreenBlur].
-  const EasyFullScreenBlur({
-    required this.blur,
-    required this.opacity,
-    required this.child,
-    this.backgroundColor,
-    super.key,
-  });
+  this;
 
   @override
   Widget build(BuildContext context) {

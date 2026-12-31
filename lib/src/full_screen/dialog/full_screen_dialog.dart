@@ -5,7 +5,17 @@ import 'package:flutter_easy_dialogs/src/core/core.dart';
 typedef FullScreenWillPopCallback = FutureOr<bool> Function();
 
 /// Dialog that is intended to cover the entire screen.
-final class FullScreenDialog extends EasyDialog implements AndroidBackTarget {
+final class FullScreenDialog({
+  required super.content,
+  super.id = defaultId,
+
+  /// Callback that is invoked when the user presses the back button or makes
+  /// the back gesture on Android.
+  final FullScreenWillPopCallback? androidWillPop,
+  super.animationConfiguration = defaultAnimationConfiguration,
+  super.decoration,
+  super.autoHideDuration,
+}) extends EasyDialog implements AndroidBackTarget {
   static const defaultId = '\$fullScreenDialog';
 
   static const defaultAnimationConfiguration =
@@ -14,19 +24,8 @@ final class FullScreenDialog extends EasyDialog implements AndroidBackTarget {
         reverseDuration: const Duration(milliseconds: 300),
       );
 
-  /// Callback that is invoked when the user presses the back button or makes
-  /// the back gesture on Android.
-  final FullScreenWillPopCallback? androidWillPop;
-
   /// Creates an instance of [FullScreenDialog].
-  FullScreenDialog({
-    required super.content,
-    super.id = defaultId,
-    this.androidWillPop,
-    super.animationConfiguration = defaultAnimationConfiguration,
-    super.decoration,
-    super.autoHideDuration,
-  });
+  this;
 
   @override
   Future<void> onAndroidPop() async {

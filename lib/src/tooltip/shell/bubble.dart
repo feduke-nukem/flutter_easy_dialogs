@@ -1,46 +1,42 @@
 part of 'tooltip_shell.dart';
 
 /// Tooltip bubble.
-final class _Bubble extends TooltipShell {
+final class const _Bubble({
   /// Background color.
   ///
   /// Use [ColorScheme.inverseSurface] if null.
-  final Color? backgroundColor;
+  final Color? backgroundColor,
 
   /// Padding.
-  final EdgeInsets padding;
+  final EdgeInsets padding = const EdgeInsets.symmetric(
+    horizontal: 12.0,
+    vertical: 8.0,
+  ),
 
   /// Border radius.
-  final BorderRadius borderRadius;
+  final BorderRadius borderRadius = const BorderRadius.all(
+    Radius.circular(8.0),
+  ),
 
   /// Border.
-  final BorderSide side;
+  final BorderSide side = BorderSide.none,
 
   /// Distance from the bubble to the arrow tip.
-  final double arrowLength;
+  final double arrowLength = 8.0,
 
   /// Width of the arrow where it meets the bubble.
-  final double arrowBaseWidth;
+  final double arrowBaseWidth = 16.0,
 
   /// Shadows.
-  final List<BoxShadow> shadows;
+  final List<BoxShadow> shadows = const [],
 
   /// Text style.
   ///
   /// Use [ColorScheme.onInverseSurface] color if null.
-  final TextStyle? textStyle;
-
+  final TextStyle? textStyle,
+}) extends TooltipShell {
   /// Creates an instance of [_Bubble].
-  const _Bubble({
-    this.backgroundColor,
-    this.padding = const EdgeInsets.symmetric(horizontal: 12.0, vertical: 8.0),
-    this.borderRadius = const BorderRadius.all(Radius.circular(8.0)),
-    this.side = BorderSide.none,
-    this.arrowLength = 8.0,
-    this.arrowBaseWidth = 16.0,
-    this.shadows = const [],
-    this.textStyle,
-  });
+  this;
 
   @override
   Widget call(TooltipDialog dialog) {
@@ -87,18 +83,12 @@ final class _Bubble extends TooltipShell {
   }
 }
 
-class _BubblePainter extends CustomPainter {
-  final TooltipBubbleBorder Function() border;
-  final Color color;
-  final List<BoxShadow> shadows;
-
-  _BubblePainter({
-    required this.border,
-    required this.color,
-    required this.shadows,
-    super.repaint,
-  });
-
+class _BubblePainter({
+  required final TooltipBubbleBorder Function() border,
+  required final Color color,
+  required final List<BoxShadow> shadows,
+  super.repaint,
+}) extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final rect = Offset.zero & size;
@@ -120,40 +110,32 @@ class _BubblePainter extends CustomPainter {
 ///
 /// The arrow is placed outside the rectangle, so [dimensions] include
 /// [arrowLength] on the [arrowSide].
-class TooltipBubbleBorder extends ShapeBorder {
+class const TooltipBubbleBorder({
   /// Side of the bubble where the arrow is placed.
   ///
   /// No arrow if null.
-  final AxisDirection? arrowSide;
+  final AxisDirection? arrowSide,
 
   /// Position of the arrow along the [arrowSide] from -1.0 to 1.0.
-  final double arrowAlignment;
+  final double arrowAlignment = 0.0,
 
   /// Additional offset of the arrow along the [arrowSide] in pixels.
-  final double arrowOffset;
+  final double arrowOffset = 0.0,
 
   /// Distance from the bubble to the arrow tip.
-  final double arrowLength;
+  final double arrowLength = 8.0,
 
   /// Width of the arrow where it meets the bubble.
-  final double arrowBaseWidth;
+  final double arrowBaseWidth = 16.0,
 
   /// Border radius.
-  final BorderRadius borderRadius;
+  final BorderRadius borderRadius = BorderRadius.zero,
 
   /// Border.
-  final BorderSide side;
-
+  final BorderSide side = BorderSide.none,
+}) extends ShapeBorder {
   /// Creates an instance of [TooltipBubbleBorder].
-  const TooltipBubbleBorder({
-    this.arrowSide,
-    this.arrowAlignment = 0.0,
-    this.arrowOffset = 0.0,
-    this.arrowLength = 8.0,
-    this.arrowBaseWidth = 16.0,
-    this.borderRadius = BorderRadius.zero,
-    this.side = BorderSide.none,
-  });
+  this;
 
   /// The bubble side facing the target for the [TooltipDialog.alignment].
   static AxisDirection? arrowSideOf(Alignment alignment) {

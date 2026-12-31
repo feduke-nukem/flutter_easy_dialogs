@@ -2,12 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_easy_dialogs/src/positioned/positioned.dart'
     show PositionedDialog;
 
-class FreePositioned extends StatefulWidget {
-  final Widget child;
-  final Rect? bounds;
-
-  const FreePositioned({required this.child, this.bounds, super.key});
-
+class const FreePositioned({
+  required final Widget child,
+  final Rect? bounds,
+  super.key,
+}) extends StatefulWidget {
   @override
   State<FreePositioned> createState() => _FreePositionedState();
 }

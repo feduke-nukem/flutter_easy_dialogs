@@ -4,14 +4,13 @@ import 'package:flutter_easy_dialogs/src/core/core.dart';
 import 'package:flutter_easy_dialogs/src/core/widget/overlay_host.dart';
 
 /// Shows the dialogs of a page or a widget inside of the application.
-class OverlayScope extends StatefulWidget {
-  final Widget child;
+class const OverlayScope({
+  required final Widget child,
 
   /// The one of the application, it is not disposed with the scope.
-  final EasyDialogsController? controller;
-
-  const OverlayScope({required this.child, this.controller, super.key});
-
+  final EasyDialogsController? controller,
+  super.key,
+}) extends StatefulWidget {
   @override
   State<OverlayScope> createState() => _OverlayScopeState();
 }

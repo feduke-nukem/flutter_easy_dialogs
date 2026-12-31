@@ -4,9 +4,10 @@ part of 'easy_dialogs_controller.dart';
 ///
 /// It goes from [mount] to [dismiss] and [remove]. A dialog that is cancelled
 /// while it waits for its id is never mounted.
-class _Presentation<T extends Object?> with _ResultFuture<T> {
-  final EasyDialogsController controller;
-  final EasyDialog dialog;
+class _Presentation<T extends Object?>({
+  required final EasyDialogsController controller,
+  required final EasyDialog dialog,
+}) with _ResultFuture<T> {
   final AnimationController animation;
 
   /// It is not lazy, otherwise an error is lost if nobody awaits the handle.
@@ -25,7 +26,7 @@ class _Presentation<T extends Object?> with _ResultFuture<T> {
   /// Whether the user is dismissing the dialog or has already done it.
   var isDismissing = false;
 
-  _Presentation({required this.controller, required this.dialog})
+  this
     : animation = dialog.animationConfiguration.createController(
         controller.overlay,
       ) {

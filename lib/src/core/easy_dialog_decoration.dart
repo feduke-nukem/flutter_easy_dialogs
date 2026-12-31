@@ -54,10 +54,10 @@ typedef EasyDialogDecorationBuilder<Dialog extends EasyDialog> =
 /// dialog.
 /// * [EasyDialogAnimation] for providing animations to the dialog.
 /// {@endtemplate}
-abstract base class EasyDialogDecoration<D extends EasyDialog>
+abstract base class const EasyDialogDecoration<D extends EasyDialog>()
     with EasyDialogLifecycle {
   /// @nodoc
-  const EasyDialogDecoration();
+  this;
 
   /// No decoration at all.
   const factory EasyDialogDecoration.none() = _None<D>;
@@ -170,59 +170,33 @@ base mixin _DecorationGroup<D extends EasyDialog> on EasyDialogDecoration<D> {
       .content;
 }
 
-final class _MultiDecoration<D extends EasyDialog>
-    extends EasyDialogDecoration<D>
-    with _DecorationGroup<D> {
-  @override
-  final List<EasyDialogDecoration<D>> decorations;
+final class const _MultiDecoration<D extends EasyDialog>(
+  @override final List<EasyDialogDecoration<D>> decorations,
+) extends EasyDialogDecoration<D> with _DecorationGroup<D> {}
 
-  const _MultiDecoration(this.decorations);
-}
-
-final class _None<D extends EasyDialog> extends EasyDialogDecoration<D> {
-  const _None();
-
+final class const _None<D extends EasyDialog>()
+    extends EasyDialogDecoration<D> {
   @override
   Widget call(D dialog) => dialog.content;
 }
 
-final class _ChainedDecoration<D extends EasyDialog>
-    extends EasyDialogDecoration<D>
-    with _DecorationGroup<D> {
-  final EasyDialogDecoration<D> _first;
-  final EasyDialogDecoration<D> _second;
-
-  const _ChainedDecoration(this._first, this._second);
-
+final class const _ChainedDecoration<D extends EasyDialog>(
+  final EasyDialogDecoration<D> _first,
+  final EasyDialogDecoration<D> _second,
+) extends EasyDialogDecoration<D> with _DecorationGroup<D> {
   @override
   List<EasyDialogDecoration<D>> get decorations => [_first, _second];
 }
 
-final class _BuilderDecoration<D extends EasyDialog>
-    extends EasyDialogDecoration<D> {
-  final VoidCallback? _onInit;
-  final VoidCallback? _onShown;
-  final VoidCallback? _onShow;
-  final VoidCallback? _onHide;
-  final VoidCallback? _onHidden;
-  final VoidCallback? _onDispose;
-  final EasyDialogDecorationBuilder<D> builder;
-
-  const _BuilderDecoration(
-    this.builder, {
-    VoidCallback? onInit,
-    VoidCallback? onShow,
-    VoidCallback? onShown,
-    VoidCallback? onHide,
-    VoidCallback? onHidden,
-    VoidCallback? onDispose,
-  }) : _onDispose = onDispose,
-       _onHidden = onHidden,
-       _onHide = onHide,
-       _onShow = onShow,
-       _onShown = onShown,
-       _onInit = onInit;
-
+final class const _BuilderDecoration<D extends EasyDialog>(
+  final EasyDialogDecorationBuilder<D> builder, {
+  final VoidCallback? _onInit,
+  final VoidCallback? _onShow,
+  final VoidCallback? _onShown,
+  final VoidCallback? _onHide,
+  final VoidCallback? _onHidden,
+  final VoidCallback? _onDispose,
+}) extends EasyDialogDecoration<D> {
   @override
   void init() {
     super.init();
@@ -265,32 +239,25 @@ final class _BuilderDecoration<D extends EasyDialog>
   }
 }
 
-final class _Draggable<D extends EasyDialog> extends EasyDialogDecoration<D> {
-  final Rect? bounds;
-
-  const _Draggable({this.bounds});
-
+final class const _Draggable<D extends EasyDialog>({final Rect? bounds})
+    extends EasyDialogDecoration<D> {
   @override
   Widget call(D dialog) =>
       FreePositioned(child: dialog._place(dialog.content), bounds: bounds);
 }
 
 /// Only marks the dialog, [_KeyboardInset] lifts it.
-final class _AvoidKeyboard<D extends EasyDialog>
+final class const _AvoidKeyboard<D extends EasyDialog>()
     extends EasyDialogDecoration<D> {
-  const _AvoidKeyboard();
-
   @override
   Widget call(D dialog) => dialog.content;
 }
 
 /// Lifts the [child] above the keyboard if the dialog has [_AvoidKeyboard].
-class _KeyboardInset extends StatelessWidget {
-  final EasyDialogContext dialogContext;
-  final Widget child;
-
-  const _KeyboardInset({required this.dialogContext, required this.child});
-
+class const _KeyboardInset({
+  required final EasyDialogContext dialogContext,
+  required final Widget child,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // It could be applied after this widget was created.

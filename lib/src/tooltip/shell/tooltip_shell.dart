@@ -6,9 +6,10 @@ import 'package:flutter_easy_dialogs/flutter_easy_dialogs.dart';
 part 'bubble.dart';
 
 /// An [EasyDialogDecoration] specific to the [TooltipDialog].
-abstract base class TooltipShell extends EasyDialogDecoration<TooltipDialog> {
+abstract base class const TooltipShell()
+    extends EasyDialogDecoration<TooltipDialog> {
   /// @nodoc
-  const TooltipShell();
+  this;
 
   /// Bubble with an arrow pointing to the target.
   ///

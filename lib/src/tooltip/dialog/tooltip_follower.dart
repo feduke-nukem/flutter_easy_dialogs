@@ -3,12 +3,10 @@ part of 'tooltip_dialog.dart';
 /// Keeps the tooltip attached to its target and within the screen.
 ///
 /// Hides the dialog when the target is unmounted.
-class _TooltipFollower extends StatefulWidget {
-  final TooltipDialog dialog;
-  final Widget child;
-
-  const _TooltipFollower({required this.dialog, required this.child});
-
+class const _TooltipFollower({
+  required final TooltipDialog dialog,
+  required final Widget child,
+}) extends StatefulWidget {
   @override
   State<_TooltipFollower> createState() => _TooltipFollowerState();
 }
@@ -179,19 +177,15 @@ class _TooltipFollowerState extends State<_TooltipFollower> {
 }
 
 /// Tells decorations where the tooltip is shown.
-class TooltipPlacement extends InheritedWidget {
+class const TooltipPlacement({
   /// It is `null` while the tooltip is measured to choose the side.
-  final Alignment? alignment;
-
-  final ValueListenable<Offset> shift;
-
+  required final Alignment? alignment,
+  required final ValueListenable<Offset> shift,
+  required super.child,
+  super.key,
+}) extends InheritedWidget {
   /// @nodoc
-  const TooltipPlacement({
-    required this.alignment,
-    required this.shift,
-    required super.child,
-    super.key,
-  });
+  this;
 
   /// Decorations that animate the size must have the full one meanwhile.
   static bool isMeasuring(BuildContext context) {
@@ -208,9 +202,7 @@ class TooltipPlacement extends InheritedWidget {
       oldWidget.alignment != alignment || oldWidget.shift != shift;
 }
 
-class _ZeroShift implements ValueListenable<Offset> {
-  const _ZeroShift();
-
+class const _ZeroShift() implements ValueListenable<Offset> {
   @override
   Offset get value => Offset.zero;
 
@@ -221,22 +213,14 @@ class _ZeroShift implements ValueListenable<Offset> {
   void removeListener(VoidCallback listener) {}
 }
 
-class _TooltipLayout extends SingleChildRenderObjectWidget {
-  final TooltipDialog dialog;
-  final RenderBox overlay;
-  final EdgeInsets margin;
-  final ValueNotifier<Offset> shift;
-  final VoidCallback onLayout;
-
-  const _TooltipLayout({
-    required this.dialog,
-    required this.overlay,
-    required this.margin,
-    required this.shift,
-    required this.onLayout,
-    required CompositedTransformFollower super.child,
-  });
-
+class const _TooltipLayout({
+  required final TooltipDialog dialog,
+  required final RenderBox overlay,
+  required final EdgeInsets margin,
+  required final ValueNotifier<Offset> shift,
+  required final VoidCallback onLayout,
+  required CompositedTransformFollower super.child,
+}) extends SingleChildRenderObjectWidget {
   @override
   _RenderTooltipLayout createRenderObject(BuildContext context) =>
       _RenderTooltipLayout(
@@ -262,21 +246,13 @@ class _TooltipLayout extends SingleChildRenderObjectWidget {
 /// Fills the overlay and lays out the follower so it fits the screen.
 ///
 /// It is not painted until the target is given to [placeAt].
-class _RenderTooltipLayout extends RenderProxyBox {
-  TooltipDialog dialog;
-  final RenderBox overlay;
-  EdgeInsets margin;
-  final ValueNotifier<Offset> shift;
-  final VoidCallback onLayout;
-
-  _RenderTooltipLayout({
-    required this.dialog,
-    required this.overlay,
-    required this.margin,
-    required this.shift,
-    required this.onLayout,
-  });
-
+class _RenderTooltipLayout({
+  required var TooltipDialog dialog,
+  required final RenderBox overlay,
+  required var EdgeInsets margin,
+  required final ValueNotifier<Offset> shift,
+  required final VoidCallback onLayout,
+}) extends RenderProxyBox {
   RenderBox? _target;
   var _targetRect = Rect.zero;
   late Rect _bounds;

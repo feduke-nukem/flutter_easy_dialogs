@@ -1,18 +1,10 @@
 part of 'full_screen_shell.dart';
 
-final class _ModalBanner extends FullScreenShell {
-  final EdgeInsets padding;
-
-  final EdgeInsets margin;
-
-  final BoxDecoration? boxDecoration;
-
-  const _ModalBanner({
-    this.padding = const EdgeInsets.all(60.0),
-    this.margin = const EdgeInsets.symmetric(horizontal: 15.0),
-    this.boxDecoration,
-  });
-
+final class const _ModalBanner({
+  final EdgeInsets padding = const EdgeInsets.all(60.0),
+  final EdgeInsets margin = const EdgeInsets.symmetric(horizontal: 15.0),
+  final BoxDecoration? boxDecoration,
+}) extends FullScreenShell {
   @override
   Widget call(FullScreenDialog dialog) {
     return Center(

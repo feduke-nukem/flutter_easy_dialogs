@@ -1,28 +1,23 @@
 part of 'positioned_shell.dart';
 
 /// Dialog banner.
-final class _Banner extends PositionedShell {
+final class const _Banner({
   /// Background color.
   ///
   /// Use [ThemeData.primaryColor] if null.
-  final Color? backgroundColor;
+  final Color? backgroundColor,
 
   /// Padding.
-  final EdgeInsets padding;
+  final EdgeInsets padding = const EdgeInsets.all(10.0),
 
   /// Margin.
-  final EdgeInsets margin;
+  final EdgeInsets margin = EdgeInsets.zero,
 
   /// Border radius.
-  final BorderRadius borderRadius;
-
+  final BorderRadius borderRadius = BorderRadius.zero,
+}) extends PositionedShell {
   /// Creates an instance of [_Banner].
-  const _Banner({
-    this.backgroundColor,
-    this.padding = const EdgeInsets.all(10.0),
-    this.margin = EdgeInsets.zero,
-    this.borderRadius = BorderRadius.zero,
-  });
+  this;
 
   @override
   Widget call(PositionedDialog dialog) {

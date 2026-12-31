@@ -53,9 +53,9 @@ final class EasyDialogsOverlayBox {
 ///
 /// [R] represents the type of the return value for the [call] method,
 /// it should extends [EasyOverlayEntry] which can bu nullable.
-abstract interface class EasyOverlayBoxMutation<R extends EasyOverlayEntry?> {
-  const EasyOverlayBoxMutation();
-
+abstract interface class const EasyOverlayBoxMutation<
+  R extends EasyOverlayEntry?
+>() {
   /// Apply mutation to provided [box].
   ///
   /// The result is [R].
@@ -65,21 +65,18 @@ abstract interface class EasyOverlayBoxMutation<R extends EasyOverlayEntry?> {
 /// {@category Overlay}
 /// {@category Custom}
 /// Insertion mutation.
-abstract base class EasyOverlayBoxInsertion
-    extends EasyOverlayBoxMutation<EasyOverlayEntry> {
-  final Widget dialog;
-
+abstract base class const EasyOverlayBoxInsertion({
+  required final Widget dialog,
+}) extends EasyOverlayBoxMutation<EasyOverlayEntry> {
   /// @nodoc
-  const EasyOverlayBoxInsertion({required this.dialog});
+  this;
 }
 
 /// {@category Overlay}
 /// {@category Custom}
 /// Removal mutation.
-abstract base class EasyOverlayBoxRemoval
-    extends EasyOverlayBoxMutation<EasyOverlayEntry?> {
-  const EasyOverlayBoxRemoval();
-}
+abstract base class const EasyOverlayBoxRemoval()
+    extends EasyOverlayBoxMutation<EasyOverlayEntry?>;
 
 /// {@category Overlay}
 /// The EasyOverlayEntry class is an abstract class that
@@ -97,9 +94,10 @@ abstract base class EasyOverlayBoxRemoval
 /// it schedules a [SchedulerBinding.addPostFrameCallback]
 /// to ensure that the widget is rebuilt during the
 /// [SchedulerPhase.persistentCallbacks] phase.
-abstract base class EasyOverlayEntry extends OverlayEntry {
+abstract base class EasyOverlayEntry({required super.builder})
+    extends OverlayEntry {
   /// Creates an instance of [EasyOverlayEntry].
-  EasyOverlayEntry({required super.builder});
+  this;
 
   @override
   void markNeedsBuild() {
@@ -118,20 +116,18 @@ abstract base class EasyOverlayEntry extends OverlayEntry {
 
 /// {@category Overlay}
 /// Simple overlay entry.
-base class EasyDialogsOverlayEntry extends EasyOverlayEntry {
+base class EasyDialogsOverlayEntry({required super.builder})
+    extends EasyOverlayEntry {
   /// Creates an instance of [EasyDialogsOverlayEntry].
-  EasyDialogsOverlayEntry({required super.builder});
+  this;
 }
 
 /// {@category Overlay}
 /// Default insertion for the [EasyDialogsOverlayBox] based on [id].
-final class DefaultEasyOverlayBoxInsertion extends EasyOverlayBoxInsertion {
-  final Object id;
-  const DefaultEasyOverlayBoxInsertion({
-    required this.id,
-    required super.dialog,
-  });
-
+final class const DefaultEasyOverlayBoxInsertion({
+  required final Object id,
+  required super.dialog,
+}) extends EasyOverlayBoxInsertion {
   @override
   EasyOverlayEntry call(EasyDialogsOverlayBox box) {
     assert(
@@ -149,11 +145,8 @@ final class DefaultEasyOverlayBoxInsertion extends EasyOverlayBoxInsertion {
 
 /// {@category Overlay}
 /// Default removal for the [EasyDialogsOverlayBox] based on [id].
-final class DefaultEasyOverlayBoxRemoval extends EasyOverlayBoxRemoval {
-  final Object id;
-
-  const DefaultEasyOverlayBoxRemoval({required this.id});
-
+final class const DefaultEasyOverlayBoxRemoval({required final Object id})
+    extends EasyOverlayBoxRemoval {
   @override
   EasyOverlayEntry? call(EasyDialogsOverlayBox box) =>
       box.remove<EasyDialogsOverlayEntry>(id);
