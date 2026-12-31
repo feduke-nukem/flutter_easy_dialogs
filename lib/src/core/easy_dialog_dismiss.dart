@@ -357,46 +357,12 @@ class _TapOutsideDetectorState extends State<_TapOutsideDetector> {
       event.position,
       event.viewId,
     );
-    var dialog = context.findRenderObject()!;
-    var tapped = hitTest.path
+    final tapped = hitTest.path
         .map((entry) => entry.target)
         .whereType<RenderObject>()
         .first;
 
-    // Up to the children of their closest common parent.
-    while (dialog != tapped && dialog.parent != tapped.parent) {
-      if (dialog.parent!.depth > tapped.parent!.depth) {
-        dialog = dialog.parent!;
-      } else {
-        tapped = tapped.parent!;
-      }
-    }
-
-    // The page could have its own layers, e.g. in a [Stack], they are outside.
-    final areLayers = dialog != tapped && _isOverlay(tapped.parent);
-
-    if (!areLayers) {
-      return false;
-    }
-
-    final layers = <RenderObject>[];
-    tapped.parent!.visitChildren(layers.add);
-
-    return layers.indexOf(tapped) > layers.indexOf(dialog);
-  }
-
-  /// Whether the [renderObject] is of an [Overlay] that has the dialog.
-  bool _isOverlay(RenderObject? renderObject) {
-    var isOverlay = false;
-
-    context.visitAncestorElements((element) {
-      isOverlay =
-          element.widget is Overlay && element.renderObject == renderObject;
-
-      return !isOverlay;
-    });
-
-    return isOverlay;
+    return context.isBelow(tapped);
   }
 }
 

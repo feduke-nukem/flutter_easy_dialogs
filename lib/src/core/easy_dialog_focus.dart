@@ -56,28 +56,29 @@ class _DialogFocusState extends State<_DialogFocus> {
     super.dispose();
   }
 
+  /// It waits for something to focus, e.g. for a form instead of a loader, so a
+  /// loader does not close the keyboard, and for the dialogs above.
   void _takeFocus() {
     if (!mounted) {
       return;
     }
 
-    // A loader has nothing to focus, so it does not close the keyboard. It
-    // could be replaced with a form later.
-    if (_node.traversalDescendants.isEmpty) {
-      WidgetsBinding.instance.addPostFrameCallback((_) => _takeFocus());
+    final canTakeFocus =
+        widget.dialog.state != .hiding &&
+        _node.traversalDescendants.isNotEmpty &&
+        _isFocusCovered;
+
+    if (canTakeFocus) {
+      _node.requestFocus();
 
       return;
     }
 
-    if (!_isFocusCovered) {
-      return;
-    }
-
-    _node.requestFocus();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _takeFocus());
   }
 
-  /// The dialog of a scope does not cover the widgets outside of the scope, the
-  /// pages above it and the dialogs of the application.
+  /// The dialog does not cover the later dialogs and the menus. The one of a
+  /// scope does not cover the widgets outside of the scope and the pages above.
   bool get _isFocusCovered {
     final focused = FocusManager.instance.primaryFocus;
     final isFree = focused == null || _node.ancestors.contains(focused);
@@ -95,7 +96,7 @@ class _DialogFocusState extends State<_DialogFocus> {
       return !isCovered;
     });
 
-    return isCovered;
+    return isCovered && !context.isBelow(focused.context!.findRenderObject()!);
   }
 }
 
@@ -110,6 +111,53 @@ class _DialogFocusNode({required bool isModal}) extends FocusScopeNode {
   /// The keys enter the dialog through this node. They do not stop on a dialog
   /// that has nothing to focus and do not return to the one that they leave.
   @override
-  bool get skipTraversal =>
-      super.skipTraversal || hasFocus || traversalDescendants.isEmpty;
+  bool get skipTraversal {
+    final isLeaving = hasFocus && focusedChild != null;
+
+    return super.skipTraversal || isLeaving || traversalDescendants.isEmpty;
+  }
+}
+
+extension on BuildContext {
+  /// Whether the [other] is in a later layer of an [Overlay] that has this
+  /// widget, e.g. in a menu or in a dialog above it.
+  bool isBelow(RenderObject other) {
+    var lower = findRenderObject()!;
+    var upper = other;
+
+    // Up to the children of their closest common parent.
+    while (lower != upper && lower.parent != upper.parent) {
+      if (lower.parent!.depth > upper.parent!.depth) {
+        lower = lower.parent!;
+      } else {
+        upper = upper.parent!;
+      }
+    }
+
+    // The page could have its own layers, e.g. in a [Stack].
+    final areLayers = lower != upper && _isOverlay(upper.parent);
+
+    if (!areLayers) {
+      return false;
+    }
+
+    final layers = <RenderObject>[];
+    upper.parent!.visitChildren(layers.add);
+
+    return layers.indexOf(upper) > layers.indexOf(lower);
+  }
+
+  /// Whether the [renderObject] is of an [Overlay] that has this widget.
+  bool _isOverlay(RenderObject? renderObject) {
+    var isOverlay = false;
+
+    visitAncestorElements((element) {
+      isOverlay =
+          element.widget is Overlay && element.renderObject == renderObject;
+
+      return !isOverlay;
+    });
+
+    return isOverlay;
+  }
 }

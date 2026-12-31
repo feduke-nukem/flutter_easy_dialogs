@@ -61,6 +61,15 @@ Widget get _dialogButton => TextButton(
   child: const Text('dialog'),
 );
 
+/// The button replaces the loader.
+EasyDialog _loader(ValueNotifier<bool> isLoaded) => _bottom(
+  ValueListenableBuilder(
+    valueListenable: isLoaded,
+    builder: (_, isLoaded, _) =>
+        isLoaded ? _dialogButton : const Text('loader'),
+  ),
+).fadeBackground();
+
 EasyDialog _bottom(Widget content, {Object? id}) =>
     content.positioned(position: .bottom, autoHideDuration: null, id: id);
 
@@ -211,15 +220,7 @@ void main() {
         await widgetTester.pumpApp(wrap(_page()));
         final isLoaded = ValueNotifier(false);
         addTearDown(isLoaded.dispose);
-        widgetTester.show(
-          _bottom(
-            ValueListenableBuilder(
-              valueListenable: isLoaded,
-              builder: (_, isLoaded, _) =>
-                  isLoaded ? _dialogButton : const Text('loader'),
-            ),
-          ).fadeBackground(),
-        );
+        widgetTester.show(_loader(isLoaded));
         await widgetTester.pumpAndSettle();
         expect(_pageField.hasPrimaryFocus, isTrue);
 
@@ -227,6 +228,53 @@ void main() {
         await widgetTester.pumpAndSettle();
         expect(_pageField.hasFocus, isFalse);
         expect(await widgetTester.pressTab(times: 2), [_button, _button]);
+      });
+
+      testWidgets('a form waits for the dialog above', (widgetTester) async {
+        await widgetTester.pumpApp(wrap(_page()));
+        final isLoaded = ValueNotifier(false);
+        addTearDown(isLoaded.dispose);
+        widgetTester.show(_loader(isLoaded));
+        final field = TextField(focusNode: _field, autofocus: true);
+        final uppers = [
+          () => widgetTester.show(field.fullScreen().fadeBackground()),
+          () => field.fullScreen().show(),
+        ];
+
+        for (final showUpper in uppers) {
+          isLoaded.value = false;
+          final upper = showUpper();
+          await widgetTester.pumpAndSettle();
+          isLoaded.value = true;
+          await widgetTester.pumpAndSettle();
+          expect(_field.hasPrimaryFocus, isTrue);
+
+          upper.hide();
+          await widgetTester.pumpAndSettle();
+          expect(_pageField.hasFocus, isFalse);
+          expect(await widgetTester.pressTab(times: 1), [_button]);
+        }
+      });
+
+      testWidgets('a dialog that is hiding does not take the focus', (
+        widgetTester,
+      ) async {
+        await widgetTester.pumpApp(wrap(_page()));
+        final isLoaded = ValueNotifier(false);
+        addTearDown(isLoaded.dispose);
+        final handle = widgetTester.show(_loader(isLoaded));
+        await widgetTester.pumpAndSettle();
+
+        handle.hide();
+        await widgetTester.pump();
+        isLoaded.value = true;
+        await widgetTester.pump();
+        await widgetTester.pump();
+        expect(handle.isShown, isTrue);
+        expect(_pageField.hasPrimaryFocus, isTrue);
+
+        await widgetTester.pumpAndSettle();
+        expect(_pageField.hasPrimaryFocus, isTrue);
       });
     });
   }
@@ -306,7 +354,22 @@ void main() {
         _button,
         _pageButton,
         _pageField,
-        isIn([_field, _button]),
+        _field,
+      ]);
+    });
+
+    testWidgets('Tab stays in a dialog if the page has nothing to focus', (
+      widgetTester,
+    ) async {
+      await widgetTester.pumpApp(_scope(const SizedBox.expand(key: _host)));
+      widgetTester.show(_bottom(_form()));
+      await widgetTester.pumpAndSettle();
+
+      expect(await widgetTester.pressTab(times: 4), [
+        _field,
+        _button,
+        _field,
+        _button,
       ]);
     });
 
