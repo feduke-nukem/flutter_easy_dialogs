@@ -3,8 +3,10 @@ library flutter_easy_dialogs;
 export 'src/core/core.dart'
     hide
         AndroidBackHandler,
+        AndroidBackScope,
         AndroidBackTarget,
         EasyDialogUserDismiss,
+        EasyDialogsControllerHost,
         EasyDialogsOverlayBox,
         AnimationConfigurationWithoutController,
         AnimationConfigurationWithController,

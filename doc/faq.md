@@ -48,3 +48,11 @@ FlutterEasyDialogs.show(
 ```dart
 content.fullScreen().avoidKeyboard().show();
 ```
+
+**Q:** How to close a dialog together with the page?
+
+**A:** Wrap the page with `FlutterEasyDialogs.scope` and show the dialog with `FlutterEasyDialogs.of(context)`, see [Getting started](https://pub.dev/documentation/flutter_easy_dialogs/latest/topics/Getting%20started-topic.html):
+
+```dart
+FlutterEasyDialogs.of(context).show(content.positioned());
+```

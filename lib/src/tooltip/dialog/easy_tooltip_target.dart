@@ -76,7 +76,9 @@ class TooltipTargetsScope extends StatefulWidget {
 }
 
 class _TooltipTargetsScopeState extends State<TooltipTargetsScope> {
-  final _registry = _TooltipTargetRegistry();
+  late final _registry = _TooltipTargetRegistry(
+    parent: _TooltipTargetRegistry.maybeOf(context),
+  );
 
   @override
   Widget build(BuildContext context) =>
@@ -106,18 +108,26 @@ class _TooltipTargetsInherited extends InheritedWidget {
 class _TooltipTargetRegistry extends ChangeNotifier {
   final _targets = <Object, List<_EasyTooltipTargetState>>{};
 
-  static _TooltipTargetRegistry of(BuildContext context) {
-    final scope =
-        context.getInheritedWidgetOfExactType<_TooltipTargetsInherited>();
+  /// The tooltips above a scope could be shown at its targets as well.
+  final _TooltipTargetRegistry? parent;
 
-    if (scope == null) {
+  _TooltipTargetRegistry({required this.parent});
+
+  static _TooltipTargetRegistry? maybeOf(BuildContext context) => context
+      .getInheritedWidgetOfExactType<_TooltipTargetsInherited>()
+      ?.registry;
+
+  static _TooltipTargetRegistry of(BuildContext context) {
+    final registry = maybeOf(context);
+
+    if (registry == null) {
       throw FlutterError(
         '$EasyTooltipTarget and $TooltipDialog must be used below '
         'FlutterEasyDialogs',
       );
     }
 
-    return scope.registry;
+    return registry;
   }
 
   _EasyTooltipTargetState? latest(Object id) => _targets[id]?.last;
@@ -128,11 +138,13 @@ class _TooltipTargetRegistry extends ChangeNotifier {
   void add(Object id, _EasyTooltipTargetState target) {
     (_targets[id] ??= []).add(target);
     notifyListeners();
+    parent?.add(id, target);
   }
 
   void remove(Object id, _EasyTooltipTargetState target) {
     final targets = _targets[id]?..remove(target);
     if (targets?.isEmpty ?? false) _targets.remove(id);
     notifyListeners();
+    parent?.remove(id, target);
   }
 }

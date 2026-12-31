@@ -105,7 +105,7 @@ Container(
 
 **Since version 4.1.0** you can show a tooltip next to a specific widget.
 
-Wrap the widget with [EasyTooltipTarget](https://pub.dev/documentation/flutter_easy_dialogs/latest/flutter_easy_dialogs/EasyTooltipTarget-class.html) and give it an `id`. It must be placed below `FlutterEasyDialogs`:
+Wrap the widget with [EasyTooltipTarget](https://pub.dev/documentation/flutter_easy_dialogs/latest/flutter_easy_dialogs/EasyTooltipTarget-class.html) and give it an `id`. It must be placed below `FlutterEasyDialogs`. A target inside of a [scope](https://pub.dev/documentation/flutter_easy_dialogs/latest/topics/Getting%20started-topic.html) is available for the tooltips of this scope and of the whole application. If the target is outside of the scope, use `FlutterEasyDialogs.show`:
 
 ```dart
 EasyTooltipTarget(

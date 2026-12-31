@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_easy_dialogs/src/core/core.dart';
+import 'package:flutter_easy_dialogs/src/core/widget/overlay_host.dart';
 
+/// Shows the dialogs of the whole application.
 class OverlayProvider extends StatefulWidget {
   static final stateKey = GlobalKey<OverlayProviderState>();
 
@@ -15,23 +17,21 @@ class OverlayProvider extends StatefulWidget {
   State<OverlayProvider> createState() => OverlayProviderState();
 }
 
-class OverlayProviderState extends State<OverlayProvider>
-    with TickerProviderStateMixin
-    implements IEasyOverlay {
-  late final EasyDialogsController controller;
-  late final AndroidBackHandler _backHandler;
-  final _overlayKey = GlobalKey<OverlayState>();
-  @visibleForTesting
-  final box = EasyDialogsOverlayBox();
+class OverlayProviderState extends OverlayHostState<OverlayProvider>
+    with TickerProviderStateMixin {
+  @override
+  late final controller = EasyDialogsController(this);
+
+  @override
+  late final AndroidBackHandler backHandler;
 
   @override
   Widget build(BuildContext context) {
     return NotificationListener<NavigationNotification>(
-      onNotification: _backHandler.onNotification,
+      onNotification: backHandler.onNotification,
       child: Material(
-        child: Overlay(
-          key: _overlayKey,
-          initialEntries: [EasyDialogsOverlayEntry(builder: _buildApplication)],
+        child: buildOverlay(
+          content: EasyDialogsOverlayEntry(builder: _buildApplication),
         ),
       ),
     );
@@ -40,10 +40,9 @@ class OverlayProviderState extends State<OverlayProvider>
   @override
   void initState() {
     super.initState();
-    controller = EasyDialogsController(this);
-    _backHandler = AndroidBackHandler(
+    backHandler = AndroidBackHandler(
       controller: controller,
-      dispatch: (notification) => notification.dispatch(context),
+      dispatch: _dispatch,
     )..register(context);
   }
 
@@ -51,20 +50,22 @@ class OverlayProviderState extends State<OverlayProvider>
   void dispose() {
     // super requires the tickers of the dialogs to be stopped.
     controller.dispose();
-    _backHandler.dispose();
+    backHandler.dispose();
     super.dispose();
   }
 
   Widget _buildApplication(BuildContext context) =>
       NotificationListener<NavigationNotification>(
-        onNotification: _backHandler.onApplicationNotification,
+        onNotification: backHandler.onApplicationNotification,
         child: widget.child,
       );
 
-  @override
-  void insertDialog(EasyOverlayBoxInsertion insertion) =>
-      _overlayKey.currentState!.insert(insertion(box));
+  void _dispatch(NavigationNotification notification) {
+    // It could be removed in the same frame as a scope.
+    if (!mounted) {
+      return;
+    }
 
-  @override
-  void removeDialog(EasyOverlayBoxRemoval removal) => (removal(box))?.remove();
+    notification.dispatch(context);
+  }
 }
