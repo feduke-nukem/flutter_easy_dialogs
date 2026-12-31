@@ -57,11 +57,19 @@ class _DialogFocusState extends State<_DialogFocus> {
   }
 
   void _takeFocus() {
-    // A loader has nothing to focus, so it does not close the keyboard.
-    final willTakeFocus =
-        mounted && _node.traversalDescendants.isNotEmpty && _isFocusCovered;
+    if (!mounted) {
+      return;
+    }
 
-    if (!willTakeFocus) {
+    // A loader has nothing to focus, so it does not close the keyboard. It
+    // could be replaced with a form later.
+    if (_node.traversalDescendants.isEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _takeFocus());
+
+      return;
+    }
+
+    if (!_isFocusCovered) {
       return;
     }
 
@@ -99,7 +107,9 @@ class _DialogFocusNode({required bool isModal}) extends FocusScopeNode {
         directionalTraversalEdgeBehavior: isModal ? .stop : .parentScope,
       );
 
-  /// Otherwise the Tab key stops on a dialog that has nothing to focus.
+  /// The keys enter the dialog through this node. They do not stop on a dialog
+  /// that has nothing to focus and do not return to the one that they leave.
   @override
-  bool get skipTraversal => super.skipTraversal || traversalDescendants.isEmpty;
+  bool get skipTraversal =>
+      super.skipTraversal || hasFocus || traversalDescendants.isEmpty;
 }

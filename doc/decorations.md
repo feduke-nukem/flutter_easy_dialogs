@@ -31,7 +31,7 @@ const Text('Dialog')
     .show();
 ```
 
-- `tapOutside` after a background never dismisses: the background is a part of the dialog then, so nothing is outside.
+- `tapOutside` after a background does not dismiss on a tap on this background: it is a part of the dialog then, so it is not outside.
 - An animation after a background is applied to the background too, e.g. `slideVertical` moves it with the dialog.
 - `avoidKeyboard` works at any place.
 
@@ -522,7 +522,7 @@ content
 
 - the keyboard of the page is closed, the Tab key and the arrows stay in the dialog;
 - the focus returns when the dialog is hidden;
-- if there is nothing to focus in the dialog, e.g. in a loader, the focus stays where it was.
+- if there is nothing to focus in the dialog, e.g. in a loader, the focus stays where it was. The dialog takes it when a button or a field appears.
 
 A dialog without a background does not take the focus. If its text field has to receive it at once, set `autofocus: true`.
 

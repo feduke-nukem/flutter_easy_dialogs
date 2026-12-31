@@ -1,3 +1,5 @@
+The examples use primary constructors and dot shorthands, set `sdk: ^3.13.0` in the `pubspec.yaml` of your application. Dot shorthands alone need `^3.10.0`.
+
 **Q:** What can I do if I already have some builders in my `MaterialApp`?
 
 **A:** `FlutterEasyDialogs.builder()` returns a function, so you may simply call it:

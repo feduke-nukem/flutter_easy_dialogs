@@ -37,7 +37,7 @@ final result = await const Text('Dialog')
     .show<int>();
 ```
 
-- Apply `tapOutside` before a background. After it the background is a part of the dialog, so nothing is outside.
+- Apply `tapOutside` before a background. After it the background is a part of the dialog, so a tap on it is not outside.
 - Apply animations of a tooltip before a background, otherwise the tooltip itself does not move.
 - `avoidKeyboard()` works at any place.
 

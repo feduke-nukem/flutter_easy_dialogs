@@ -1082,13 +1082,16 @@ void main() {
     final handle =
         FlutterEasyDialogs.of(widgetTester.element(find.byKey(_page))).show(
           DropdownButton<String>(
-            hint: const Text('Country'),
-            items: const [
-              DropdownMenuItem(value: 'nl', child: Text('Netherlands')),
-              DropdownMenuItem(value: 'rs', child: Text('Serbia')),
-            ],
-            onChanged: (value) => country = value,
-          ).positioned(position: .center, autoHideDuration: null).tapOutside(),
+                hint: const Text('Country'),
+                items: const [
+                  DropdownMenuItem(value: 'nl', child: Text('Netherlands')),
+                  DropdownMenuItem(value: 'rs', child: Text('Serbia')),
+                ],
+                onChanged: (value) => country = value,
+              )
+              .positioned(position: .center, autoHideDuration: null)
+              .tapOutside()
+              .fadeBackground(),
         );
     await widgetTester.pumpAndSettle();
 

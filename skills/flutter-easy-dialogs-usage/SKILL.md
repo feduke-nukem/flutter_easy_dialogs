@@ -57,7 +57,7 @@ const Text('Saved')
 - Pass `autoHideDuration: null` to a `positioned` dialog that waits for the user.
 - Do not call `show` from `initState` or `build`. Use `WidgetsBinding.instance.addPostFrameCallback`.
 - "FlutterEasyDialogs is not in the widget tree" means that the builder is not added or the first frame is not built yet.
-- The content of a `fullScreen` dialog gets the size of the screen. Wrap it with `Center` or `FullScreenShell.modalBanner`.
+- Without a background the content of a `fullScreen` dialog gets the size of the screen. Wrap it with `Center` or `FullScreenShell.modalBanner`.
 - Do not `await` the result before the code that hides the dialog: it completes only when the dialog is hidden.
 
 ## Hide a dialog and get a result

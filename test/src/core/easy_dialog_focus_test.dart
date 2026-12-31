@@ -204,6 +204,30 @@ void main() {
           await widgetTester.pumpAndSettle();
         }
       });
+
+      testWidgets('a form takes the focus after a loader', (
+        widgetTester,
+      ) async {
+        await widgetTester.pumpApp(wrap(_page()));
+        final isLoaded = ValueNotifier(false);
+        addTearDown(isLoaded.dispose);
+        widgetTester.show(
+          _bottom(
+            ValueListenableBuilder(
+              valueListenable: isLoaded,
+              builder: (_, isLoaded, _) =>
+                  isLoaded ? _dialogButton : const Text('loader'),
+            ),
+          ).fadeBackground(),
+        );
+        await widgetTester.pumpAndSettle();
+        expect(_pageField.hasPrimaryFocus, isTrue);
+
+        isLoaded.value = true;
+        await widgetTester.pumpAndSettle();
+        expect(_pageField.hasFocus, isFalse);
+        expect(await widgetTester.pressTab(times: 2), [_button, _button]);
+      });
     });
   }
 
@@ -227,6 +251,63 @@ void main() {
       await widgetTester.pump();
       expect(_button.hasPrimaryFocus, isFalse);
       expect(_pageField.hasPrimaryFocus, isTrue);
+    });
+
+    testWidgets('the arrows leave a dialog that is bigger than its button', (
+      widgetTester,
+    ) async {
+      // The arrows move the cursor in a text field.
+      await widgetTester.pumpApp(
+        _scope(
+          Align(
+            key: _host,
+            alignment: .topCenter,
+            child: TextButton(
+              focusNode: _pageButton,
+              onPressed: () {},
+              child: const Text('page'),
+            ),
+          ),
+        ),
+      );
+      const space = SizedBox.square(dimension: 200.0);
+      final dialogs = [
+        _bottom(Column(mainAxisSize: .min, children: [space, _dialogButton])),
+        Align(alignment: .bottomCenter, child: _dialogButton).fullScreen(),
+      ];
+
+      for (final dialog in dialogs) {
+        final handle = widgetTester.show(dialog);
+        await widgetTester.pumpAndSettle();
+        _button.requestFocus();
+        await widgetTester.pump();
+        await widgetTester.sendKeyEvent(.arrowUp);
+        await widgetTester.pump();
+        expect(_pageButton.hasPrimaryFocus, isTrue);
+
+        await widgetTester.sendKeyEvent(.arrowDown);
+        await widgetTester.pump();
+        expect(_button.hasPrimaryFocus, isTrue);
+
+        handle.hide(instantly: true);
+        await widgetTester.pumpAndSettle();
+      }
+    });
+
+    testWidgets('Tab visits everything in a dialog without a background', (
+      widgetTester,
+    ) async {
+      await widgetTester.pumpApp(_scope(_page()));
+      widgetTester.show(_bottom(_form()));
+      await widgetTester.pumpAndSettle();
+
+      expect(await widgetTester.pressTab(times: 5), [
+        _field,
+        _button,
+        _pageButton,
+        _pageField,
+        isIn([_field, _button]),
+      ]);
     });
 
     testWidgets('a field outside of it keeps the focus', (widgetTester) async {
@@ -454,11 +535,17 @@ void main() {
     });
 
     testWidgets('asks willDismiss', (widgetTester) async {
+      var questions = 0;
       final dialog = _bottom(_form())
-          .tapOutside(willDismiss: () => false)
+          .tapOutside(willDismiss: () => ++questions > 1)
           .fadeBackground();
 
       expect(await pressEscape(widgetTester, dialog), isNull);
+      expect(questions, 1);
+
+      await widgetTester.sendKeyEvent(.escape);
+      await widgetTester.pumpAndSettle();
+      expect(dialog.isShown, isFalse);
     });
 
     testWidgets('hides instantly if the tap does', (widgetTester) async {
