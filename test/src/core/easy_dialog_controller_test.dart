@@ -565,6 +565,22 @@ void main() {
     );
   });
 
+  testWidgets('a draggable dialog is shown inside of an AlertDialog',
+      (widgetTester) async {
+    const key = ValueKey('content');
+    await widgetTester.pumpWidget(app());
+
+    easyOverlayState.controller.show(
+      const SizedBox.square(key: key, dimension: 20.0)
+          .positioned(autoHideDuration: null)
+          .draggable()
+          .decorate(const _AlertDecoration()),
+    );
+    await widgetTester.pumpAndSettle();
+
+    expect(find.byKey(key), findsOneWidget);
+  });
+
   group('hiding always completes', () {
     const id = EasyDialogPosition.top;
 
@@ -1706,6 +1722,14 @@ void main() {
       });
     });
   });
+}
+
+/// It asks its content for the intrinsic width.
+final class _AlertDecoration extends EasyDialogDecoration<EasyDialog> {
+  const _AlertDecoration();
+
+  @override
+  Widget call(EasyDialog dialog) => AlertDialog(content: dialog.content);
 }
 
 final class _TestDecoration extends EasyDialogDecoration<PositionedDialog> {

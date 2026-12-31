@@ -22,8 +22,6 @@ class _FreePositionedState extends State<FreePositioned> {
 
   @override
   Widget build(BuildContext context) {
-    final screenSize = MediaQuery.sizeOf(context);
-
     final result = Builder(
       builder: (context) => GestureDetector(
         child: widget.child,
@@ -36,20 +34,15 @@ class _FreePositionedState extends State<FreePositioned> {
 
     return Stack(
       children: [
+        // It is as big as the stack, only moved.
         Positioned(
           left: _offset.dx,
           top: _offset.dy,
-          child: ConstrainedBox(
-            constraints: BoxConstraints(
-              maxWidth: screenSize.width,
-              maxHeight: screenSize.height,
-            ),
-            child: alignment == null
-                ? result
-                : Align(
-                    alignment: alignment,
-                    child: result,
-                  ),
+          right: -_offset.dx,
+          bottom: -_offset.dy,
+          child: Align(
+            alignment: alignment ?? Alignment.topLeft,
+            child: result,
           ),
         ),
       ],

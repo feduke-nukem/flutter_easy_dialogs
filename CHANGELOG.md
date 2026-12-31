@@ -1,3 +1,10 @@
+## 4.5.0
+* **FEAT:** Added `FlutterEasyDialogs.scope`: separate dialogs of a page or its part. They are removed with it, covered by the pages above and could have the same ids as the dialogs of the application.
+* **FEAT:** Added `FlutterEasyDialogs.of` and `FlutterEasyDialogs.maybeOf` to get the controller of the closest scope or of the application.
+* **FEAT:** `EasyDialogsController` could be created without an overlay and passed to `FlutterEasyDialogs.scope` to show the dialogs of a page without `BuildContext`.
+* **REFACTOR:** `EasyDialog.hide` and `EasyDialog.isShown` look for the id where the dialog was shown. Nothing changes for the dialogs of the application.
+* **REFACTOR:** `draggable` uses the available space instead of the screen size. It matters only if `FlutterEasyDialogs` or a decoration around the dialog is smaller than the screen.
+
 ## 4.4.0
 * **FEAT:** Added `EasyDialogDecoration.avoidKeyboard` (and the `avoidKeyboard()` shortcut) to keep a dialog above the keyboard. It can be applied at any place among the other decorations. Without it nothing changes ([issue 36](https://github.com/feduke-nukem/flutter_easy_dialogs/issues/36))
 

@@ -129,6 +129,75 @@ FlutterEasyDialogs.hideWhere<PositionedDialog>(
 );
 ```
 
+#### Dialogs of a page
+
+**Since version 4.5.0** a page or its part can have its own dialogs. Wrap it with [FlutterEasyDialogs.scope](https://pub.dev/documentation/flutter_easy_dialogs/latest/flutter_easy_dialogs/FlutterEasyDialogs/FlutterEasyDialogs.scope.html), `FlutterEasyDialogs.builder()` is still needed:
+
+```dart
+Navigator.of(context).push(
+  MaterialPageRoute(
+    builder: (_) => const FlutterEasyDialogs.scope(child: ProfileScreen()),
+  ),
+);
+```
+
+Then show the dialogs with the controller of the closest scope:
+
+```dart
+FlutterEasyDialogs.of(context).show(
+  const Text('Dialog').positioned().fade(),
+);
+```
+
+- The dialogs are removed with the page, `show` completes with `null` if they have no result yet. After that `show` and `hide` of its controller do nothing.
+- The pages that are opened above cover them.
+- The same `id` could be used in different scopes.
+- If there is no scope above the `context`, it is the controller of the whole application.
+- The scope takes all the available space. If its child is smaller, set the size outside: `SizedBox(height: 200, child: FlutterEasyDialogs.scope(...))`.
+- The back button of Android closes only the dialogs of the current page and of the visible tab. The kept alive pages of a `TabBarView` or a `PageView` are not hidden for it, so hide their dialogs when the page is changed.
+
+`FlutterEasyDialogs.show` and `dialog.show()` always show the dialog above the whole application, also when they are called inside of a scope.
+
+The `context` has to be below the scope: use a `Builder` or the `context` of `ProfileScreen`, not of the widget that creates the scope.
+
+If there is no such `context`, e.g. in a view model or in the widget that creates the scope, create your own controller and pass it to the scope:
+
+```dart
+class _ProfilePageState extends State<ProfilePage> {
+  final _dialogsController = EasyDialogsController();
+
+  @override
+  void dispose() {
+    _dialogsController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => FlutterEasyDialogs.scope(
+        controller: _dialogsController,
+        child: ProfileScreen(
+          onSaved: () => _dialogsController.show(
+            const Text('Saved').positioned(),
+          ),
+        ),
+      );
+}
+```
+
+- The one who created the controller has to dispose it, the scope only removes its dialogs.
+- `show` throws an error until the scope is built, so do not call it from `initState`.
+- Only one scope could use the controller at the same time.
+- In the tests of the page pass a real `EasyDialogsController` to the scope, a mock of it can not show dialogs.
+
+The pages that are pushed from `ProfileScreen` to the same `Navigator` are not a part of its scope. To share a scope between several pages, wrap their own `Navigator`, e.g. with `ShellRoute` of `go_router`:
+
+```dart
+ShellRoute(
+  builder: (_, __, child) => FlutterEasyDialogs.scope(child: child),
+  routes: [...],
+);
+```
+
 #### Extension
 
 There is an [extension](https://pub.dev/documentation/flutter_easy_dialogs/latest/flutter_easy_dialogs/EasyDialogsX.html) that provides alternative ways to show and hide dialogs.

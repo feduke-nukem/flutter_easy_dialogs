@@ -6,9 +6,29 @@ abstract interface class AndroidBackTarget {
   void onAndroidPop();
 }
 
+/// The dialogs of a [FlutterEasyDialogs.scope].
+class AndroidBackScope {
+  final EasyDialogsController controller;
+
+  /// Whether the scope is on the current page and in the visible tab.
+  final ValueGetter<bool> isReachable;
+
+  const AndroidBackScope({required this.controller, required this.isReachable});
+
+  AndroidBackTarget? get _target {
+    final target = controller._backTarget.value;
+    final isAsked = target != null && isReachable();
+
+    return isAsked ? target : null;
+  }
+}
+
 /// Gives the back button and the back gesture to the last shown dialog.
 ///
 /// It receives them the same way as [WidgetsApp] does for its [Navigator].
+///
+/// The dialogs of the application are asked first, they are above the scopes.
+/// Then the scopes are asked in the order they were created.
 class AndroidBackHandler with WidgetsBindingObserver {
   final EasyDialogsController controller;
 
@@ -21,9 +41,19 @@ class AndroidBackHandler with WidgetsBindingObserver {
   /// The last one from the application, it is sent again after the dialog.
   var _notification = const NavigationNotification(canHandlePop: false);
 
+  /// The outer ones are first.
+  final _scopes = <AndroidBackScope>[];
+
+  /// Whether Android was told that the back button is taken by a dialog.
+  var _isTakenSent = false;
+
   AndroidBackHandler({required this.controller, required this.dispatch});
 
-  bool get _isBackTaken => controller._backTarget.value != null;
+  AndroidBackTarget? get _target =>
+      controller._backTarget.value ??
+      _scopes.map((scope) => scope._target).nonNulls.firstOrNull;
+
+  bool get _isBackTaken => _target != null;
 
   /// Observers are asked in the order of their registration, so the ones above
   /// the [host] are moved after this one. The order between them is kept.
@@ -45,6 +75,21 @@ class AndroidBackHandler with WidgetsBindingObserver {
     WidgetsBinding.instance.removeObserver(this);
   }
 
+  void addScope(AndroidBackScope scope) {
+    _scopes.add(scope);
+    scope.controller._backTarget.addListener(_notifyAndroid);
+  }
+
+  void removeScope(AndroidBackScope scope) {
+    scope.controller._backTarget.removeListener(_notifyAndroid);
+    _scopes.remove(scope);
+    refresh();
+  }
+
+  /// Has to be called when a scope is shown or covered, e.g. with its tab.
+  void refresh() =>
+      WidgetsBinding.instance.addPostFrameCallback((_) => _sendIfChanged());
+
   /// Has to listen to the application below the dialogs.
   bool onApplicationNotification(NavigationNotification notification) {
     _notification = notification;
@@ -57,7 +102,7 @@ class AndroidBackHandler with WidgetsBindingObserver {
 
   @override
   Future<bool> didPopRoute() async {
-    final target = controller._backTarget.value;
+    final target = _target;
     target?.onAndroidPop();
 
     return target != null;
@@ -65,7 +110,7 @@ class AndroidBackHandler with WidgetsBindingObserver {
 
   @override
   bool handleStartBackGesture(PredictiveBackEvent backEvent) {
-    _gestureTarget = controller._backTarget.value;
+    _gestureTarget = _target;
 
     if (_gestureTarget == null) {
       return false;
@@ -117,9 +162,18 @@ class AndroidBackHandler with WidgetsBindingObserver {
         _ => null,
       };
 
+  void _sendIfChanged() {
+    if (_isTakenSent == _isBackTaken) {
+      return;
+    }
+
+    _notifyAndroid();
+  }
+
   /// Without it Android closes the application when there is nothing to pop.
   void _notifyAndroid() {
-    final notification = _isBackTaken
+    _isTakenSent = _isBackTaken;
+    final notification = _isTakenSent
         ? const NavigationNotification(canHandlePop: true)
         : _notification;
 

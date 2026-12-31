@@ -37,13 +37,22 @@ class EasyDialogsController {
   /// [IEasyOverlay] is used for providing [Ticker]
   /// for creating animations and inserting dialogs.
   @visibleForTesting
-  final IEasyOverlay overlay;
+  IEasyOverlay get overlay => _overlay!;
+
+  /// It is `null` until the controller is used by a scope.
+  IEasyOverlay? _overlay;
 
   /// The last shown dialog that takes the back button.
   final _backTarget = ValueNotifier<AndroidBackTarget?>(null);
 
+  /// Whether the page of the dialogs was closed.
+  var _isClosed = false;
+
   /// Creates an instance of [EasyDialogsController].
-  EasyDialogsController(this.overlay);
+  ///
+  /// Pass it to [FlutterEasyDialogs.scope] to show the dialogs of a page
+  /// without a [BuildContext]. The one who created it has to [dispose] it.
+  EasyDialogsController([this._overlay]);
 
   /// {@template easy_dialogs_controller.show}
   /// The [show] method is used to display a dialog.
@@ -60,6 +69,18 @@ class EasyDialogsController {
   /// {@endtemplate}
   Future<T?> show<T extends Object?>(EasyDialog dialog) async {
     assert(dialog.state == EasyDialogLifecycleState.created);
+
+    // The page was closed, e.g. while it was waiting for a response.
+    if (_isClosed) {
+      return null;
+    }
+
+    if (_overlay == null) {
+      throw FlutterError(
+        'EasyDialogsController is not used yet, pass it to '
+        'FlutterEasyDialogs.scope and show the dialogs after it is built',
+      );
+    }
 
     final presentation = _Presentation<T>(controller: this, dialog: dialog);
     _presentations.add(presentation);
@@ -96,6 +117,11 @@ class EasyDialogsController {
     bool instantly = false,
     Object? result,
   }) async {
+    // The dialogs were removed with the page.
+    if (_isClosed) {
+      return;
+    }
+
     final effectiveId = id is EasyDialog ? id.id : id;
     final current = entries[effectiveId];
     assert(
@@ -143,13 +169,18 @@ class EasyDialogsController {
     return dialog;
   }
 
-  /// @nodoc
+  /// Removes all the dialogs, the controller can not be used after it.
   void dispose() {
+    _close();
+    _backTarget.dispose();
+  }
+
+  void _close() {
+    _isClosed = true;
+
     for (final presentation in _all) {
       presentation.remove();
     }
-
-    _backTarget.dispose();
   }
 
   /// The waiting ones are first, otherwise they replace the hidden ones.
@@ -508,19 +539,42 @@ final class EasyDialogContext {
       );
 }
 
+/// Connects an [EasyDialogsController] to its [FlutterEasyDialogs.scope].
+extension EasyDialogsControllerHost on EasyDialogsController {
+  /// It is `null` if the controller is not used by any scope.
+  IEasyOverlay? get host => _overlay;
+
+  void attach(IEasyOverlay host) {
+    _overlay = host;
+    _isClosed = false;
+  }
+
+  void detach() {
+    _close();
+    _overlay = null;
+  }
+}
+
 /// {@category Dialogs}
 /// {@category Getting started}
 /// Shortcuts for [EasyDialog].
 extension EasyDialogsX on EasyDialog {
   /// {@macro easy_dialogs_controller.show}
+  ///
+  /// It is shown above the whole application, use [FlutterEasyDialogs.of] to
+  /// show it in a [FlutterEasyDialogs.scope].
   Future<T?> show<T extends Object?>() => FlutterEasyDialogs.show<T>(this);
+
+  /// The one this dialog was shown with.
+  EasyDialogsController get _controller =>
+      _context?._presentation.controller ?? FlutterEasyDialogs.controller;
 
   /// {@macro easy_dialogs_controller.hide}
   Future<void> hide({
     bool instantly = false,
     Object? result,
   }) {
-    return FlutterEasyDialogs.hide(
+    return _controller.hide(
       id: id,
       instantly: instantly,
       result: result,
@@ -528,7 +582,7 @@ extension EasyDialogsX on EasyDialog {
   }
 
   /// {@macro easy_dialogs_controller.isShown}
-  bool get isShown => FlutterEasyDialogs.isShown(id: id);
+  bool get isShown => _controller.isShown(id: id);
 
   /// Decorate this dialog with [decoration].
   EasyDialog decorate(EasyDialogDecoration decoration) => _copyWith(
