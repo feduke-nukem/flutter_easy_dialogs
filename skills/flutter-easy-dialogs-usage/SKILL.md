@@ -2,7 +2,7 @@
 name: flutter-easy-dialogs-usage
 description: >-
   Use when showing, hiding or awaiting dialogs, banners, modals or tooltips with
-  flutter_easy_dialogs 5.x, when setting the package up, when a dialog has to
+  flutter_easy_dialogs 6.x, when setting the package up, when a dialog has to
   belong to a page, when a widget inside of a dialog needs a Navigator, or when
   testing the code that shows dialogs.
 metadata:
@@ -23,6 +23,8 @@ MaterialApp(
   home: const Scaffold(),
 );
 ```
+
+The dialogs take the theme from `material_ui`, so the application has to import `package:material_ui/material_ui.dart`, not `package:flutter/material.dart`. Otherwise use the `flutter-easy-dialogs-migration-5-to-6` skill.
 
 If the application already has a builder, call the returned function inside of it: `FlutterEasyDialogs.builder()(context, child)`.
 
@@ -102,7 +104,13 @@ A dialog could be stored and shown again after it is hidden. It is an assertion 
 
 ## The Android back button
 
-A `fullScreen` dialog always takes the back button. Without `androidWillPop` it stays on the screen, so pass `androidWillPop: () => true` unless it must not be closed.
+A `fullScreen` dialog always takes the back button, so the page under it stays open.
+
+| Dialog | What happens to it after the back button |
+|---|---|
+| has `tapOutside`, no `androidWillPop` | it is hidden, the same way as by a tap outside (since 6.0.0) |
+| has neither of them | it stays on the screen |
+| has `androidWillPop` | it is hidden if the callback returns `true`, otherwise it stays on the screen |
 
 ## Tooltips
 

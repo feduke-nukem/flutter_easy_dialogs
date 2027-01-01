@@ -1,7 +1,7 @@
 ---
 name: flutter-easy-dialogs-decorations
 description: >-
-  Use when animating, styling or dismissing dialogs of flutter_easy_dialogs 5.x,
+  Use when animating, styling or dismissing dialogs of flutter_easy_dialogs 6.x,
   when choosing the order of decorations, when writing a custom
   EasyDialogDecoration, when passing an own AnimationController, when the
   keyboard covers a dialog, or when the focus, the Tab or the Escape key matters.
@@ -64,6 +64,7 @@ EasyDialog.fullScreen(
 - `tapOutside` does not consume the tap, the widgets below still receive it.
 - What is above the dialog is not outside: a menu that it has opened or a later dialog (since 5.2.0).
 - Only `tapOutside` handles the Escape key, the same way as a tap (since 5.2.0). The focus has to be in the dialog.
+- The back button of Android does the same as a tap outside in a `fullScreen` dialog without `androidWillPop` (since 6.0.0).
 - `swipe` hides instantly by default. Pass `instantly: false` to play the hiding animation.
 
 ## Custom decoration

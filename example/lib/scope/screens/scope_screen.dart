@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_easy_dialogs/flutter_easy_dialogs.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A page with its own dialogs.
 class const ScopeScreen({super.key}) extends StatelessWidget {

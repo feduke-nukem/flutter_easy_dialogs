@@ -1,8 +1,8 @@
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_easy_dialogs/src/core/core.dart';
 import 'package:flutter_easy_dialogs/src/full_screen/full_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../helper.dart';
 
@@ -47,10 +47,7 @@ final class const _FailingDecoration()
 
 class _Overlay extends TestVSync implements IEasyOverlay {
   @override
-  void insertDialog(EasyOverlayBoxInsertion insertion) {}
-
-  @override
-  void removeDialog(EasyOverlayBoxRemoval removal) {}
+  void insert(OverlayEntry entry) {}
 }
 
 class const _BackListener({

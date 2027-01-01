@@ -454,6 +454,8 @@ const Text('Tooltip')
 
 **Since version 5.2.0** what is shown above the dialog is not outside: a choice in a menu that the dialog has opened, e.g. `DropdownMenu` or the menu of a text field, or a tap on a later dialog does not dismiss it. The Escape key does the same as a tap outside if the focus is in the dialog.
 
+**Since version 6.0.0** the back button of Android does the same as a tap outside in a `fullScreen` dialog without `androidWillPop`.
+
 #### Imagination
 
 You can achieve fascinating results; you are only limited by your imagination!

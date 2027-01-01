@@ -43,14 +43,14 @@ The library is designed to be lightweight, efficient, and easy to use, making it
 ## Quick start
 
 ```sh
-flutter pub add flutter_easy_dialogs
+flutter pub add flutter_easy_dialogs material_ui
 ```
 
 Add the builder once:
 
 ```dart
-import 'package:flutter/material.dart';
 import 'package:flutter_easy_dialogs/flutter_easy_dialogs.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() => runApp(
   MaterialApp(
@@ -59,6 +59,8 @@ void main() => runApp(
   ),
 );
 ```
+
+The dialogs take the theme from [material_ui](https://pub.dev/packages/material_ui). If your application still imports `package:flutter/material.dart`, see the [migration guide](https://pub.dev/documentation/flutter_easy_dialogs/latest/topics/Migration%20guide%20from%205.x%20to%206.x-topic.html).
 
 Show a dialog from any place, no `BuildContext` is needed:
 
@@ -80,7 +82,7 @@ Future<bool> confirmDelete() async {
     onPressed: () => handle.hide(result: true),
     child: const Text('Delete'),
   )
-      .fullScreen(androidWillPop: () => true)
+      .fullScreen()
       .decorate(
         const FullScreenShell.modalBanner(
           boxDecoration: BoxDecoration(color: Colors.white),
@@ -101,13 +103,14 @@ A `positioned` dialog hides itself after 3 seconds, a `fullScreen` one stays unt
 - [Getting started](https://pub.dev/documentation/flutter_easy_dialogs/latest/topics/Getting%20started-topic.html)
 - [Dialogs](https://pub.dev/documentation/flutter_easy_dialogs/latest/topics/Dialogs-topic.html)
 - [Decorations](https://pub.dev/documentation/flutter_easy_dialogs/latest/topics/Decorations-topic.html)
+- [Migration guide from 5.x to 6.x](https://pub.dev/documentation/flutter_easy_dialogs/latest/topics/Migration%20guide%20from%205.x%20to%206.x-topic.html)
 - [Migration guide from 4.x to 5.x](https://pub.dev/documentation/flutter_easy_dialogs/latest/topics/Migration%20guide%20from%204.x%20to%205.x-topic.html)
 - [Migration guide from 2.x to 3.x](https://pub.dev/documentation/flutter_easy_dialogs/latest/topics/Migration%20guide%20from%202.x%20to%203.x-topic.html)
 - [FAQ](https://pub.dev/documentation/flutter_easy_dialogs/latest/topics/FAQ-topic.html)
 
 ## Skills for AI agents
 
-The package ships [skills](https://dart.dev/ai/package-skills) that teach AI agents to use it: usage, decorations and migration from 4.x to 5.x. Install them in your project:
+The package ships [skills](https://dart.dev/ai/package-skills) that teach AI agents to use it: usage, decorations and migration from 4.x and 5.x. Install them in your project:
 
 ```sh
 dart run skills@ get -p flutter_easy_dialogs

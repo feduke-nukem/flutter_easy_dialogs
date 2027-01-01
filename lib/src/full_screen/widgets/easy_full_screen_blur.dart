@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
 /// Full screen blur widget.
 class const EasyFullScreenBlur({

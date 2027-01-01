@@ -74,6 +74,9 @@ abstract base class const EasyDialogDismiss<D extends EasyDialog>({
   /// menu that it has opened or a later dialog.
   ///
   /// The Escape key does the same if the focus is in the dialog.
+  ///
+  /// The back button of Android does the same in a [FullScreenDialog] without
+  /// [FullScreenDialog.androidWillPop].
   /// {@endtemplate}
   const factory EasyDialogDismiss.tapOutside({
     OnEasyDismissed? onDismissed,
@@ -133,6 +136,10 @@ abstract base class const EasyDialogDismiss<D extends EasyDialog>({
 /// The way the user dismisses a dialog, with a gesture or the back button:
 /// [confirmDismiss], then [finishDismiss].
 extension EasyDialogUserDismiss on EasyDialogContext {
+  /// The same as a tap outside, does nothing without `tapOutside`.
+  Future<void> dismissAsTapOutside(EasyDialog dialog) async =>
+      getDecorationOfExactType<_TapOutside>()?.handleDismiss(dialog);
+
   /// The next requests are ignored until [willDismiss] refuses.
   Future<bool> confirmDismiss(EasyWillDismiss? willDismiss) async {
     final presentation = _presentation;

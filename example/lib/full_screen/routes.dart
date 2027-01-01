@@ -1,6 +1,6 @@
 import 'package:example/full_screen/screens/full_screen_dialog_customization_screen.dart';
 import 'package:example/widget/home_template.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'screens/screens.dart';
 

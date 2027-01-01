@@ -1,9 +1,9 @@
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:flutter/widgets.dart';
 
 import '../../core/core.dart';
 
@@ -108,9 +108,8 @@ final class TooltipDialog({
   }
 
   @override
-  EasyOverlayBoxInsertion createInsert(Widget decorated) => super.createInsert(
-    _TooltipScope(dialog: this, child: followOnce(decorated)),
-  );
+  Widget layout(Widget decorated) =>
+      _TooltipScope(dialog: this, child: followOnce(decorated));
 
   @override
   void init() {

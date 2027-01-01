@@ -17,6 +17,7 @@ class _Presentation<T extends Object?>({
   final _removed = Completer<void>();
   Future<Object?>? _answer;
   Timer? _autoHide;
+  OverlayEntry? _entry;
   var _isMounted = false;
   var _isDisplayed = false;
 
@@ -70,14 +71,16 @@ class _Presentation<T extends Object?>({
     }
 
     animation.addStatusListener(_onStatus);
-    final insertion = dialog._createInsert();
+    final widget = dialog._build();
 
     // The decorations are created above, they could hide it as well.
     if (isRemoved) {
       return;
     }
 
-    controller.overlay.insertDialog(insertion);
+    // It is already in the overlay if the insertion fails.
+    final entry = _entry = OverlayEntry(builder: (_) => widget);
+    controller.overlay.insert(entry);
     _isDisplayed = true;
 
     if (dialog.animationConfiguration.willForward) {
@@ -179,8 +182,15 @@ class _Presentation<T extends Object?>({
     _runSafely(dialog.onHidden);
     // The dialog is not shown any more when it is disposed.
     controller._unregister(this);
-    _runSafely(() => controller.overlay.removeDialog(dialog.createRemove()));
+    _runSafely(_removeEntry);
     _runSafely(dialog.dispose);
+  }
+
+  void _removeEntry() {
+    _entry
+      ?..remove()
+      ..dispose();
+    _entry = null;
   }
 
   /// The last dialog that uses the [animation] disposes it.

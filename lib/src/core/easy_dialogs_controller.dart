@@ -5,10 +5,10 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_easy_dialogs/flutter_easy_dialogs.dart';
 import 'package:flutter_easy_dialogs/src/core/widget/free_positioned.dart';
 import 'package:flutter_easy_dialogs/src/tooltip/tooltip.dart';
@@ -355,16 +355,11 @@ abstract base class EasyDialog({
     Duration? autoHideDuration,
   }) = TooltipDialog;
 
-  /// @nodoc
-  @factory
+  /// Places the [decorated] content within the overlay.
+  ///
+  /// It is the outermost widget of the dialog, so it could be a [Positioned].
   @protected
-  EasyOverlayBoxInsertion createInsert(Widget decorated) =>
-      DefaultEasyOverlayBoxInsertion(id: id, dialog: decorated);
-
-  /// @nodoc
-  @factory
-  @protected
-  EasyOverlayBoxRemoval createRemove() => DefaultEasyOverlayBoxRemoval(id: id);
+  Widget layout(Widget decorated) => decorated;
 
   EasyDialog _copyWith({
     Widget? content,
@@ -434,11 +429,11 @@ abstract base class EasyDialog({
     decoration.dispose();
   }
 
-  EasyOverlayBoxInsertion _createInsert() {
+  Widget _build() {
     // The decorations are first, they could place the dialog themselves.
     final decorated = decoration._decorate(this).content;
 
-    return createInsert(
+    return layout(
       _place(
         _DialogFocus(
           dialog: this,

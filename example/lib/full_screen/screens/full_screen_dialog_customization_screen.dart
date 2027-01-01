@@ -2,8 +2,8 @@
 
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
 import 'package:flutter_easy_dialogs/flutter_easy_dialogs.dart';
+import 'package:material_ui/material_ui.dart';
 
 const _content = SizedBox.square(
   dimension: 200.0,

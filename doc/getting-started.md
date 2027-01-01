@@ -5,14 +5,18 @@ In the `pubspec.yaml` of your flutter project, add the following dependency:
 ```yaml
 dependencies:
   flutter_easy_dialogs: <latest_version>
+  material_ui: <latest_version>
 ```
+
+**Since version 6.0.0** the dialogs take the theme from [material_ui](https://pub.dev/packages/material_ui). If your application still imports `package:flutter/material.dart`, see the [migration guide](https://pub.dev/documentation/flutter_easy_dialogs/latest/topics/Migration%20guide%20from%205.x%20to%206.x-topic.html).
 
 The examples use primary constructors and dot shorthands, set `sdk: ^3.13.0` in the `pubspec.yaml` of your application. Dot shorthands alone need `^3.10.0`.
 
-In your library add the following import:
+In your library add the following imports:
 
 ```dart
 import 'package:flutter_easy_dialogs/flutter_easy_dialogs.dart';
+import 'package:material_ui/material_ui.dart';
 ```
 
 ## Setup and usage
@@ -141,7 +145,7 @@ What to choose:
 
 Prefer the handle. Use the `id` if the code that hides the dialog did not show it.
 
-The user can hide a dialog with a gesture, see [Decorations](https://pub.dev/documentation/flutter_easy_dialogs/latest/topics/Decorations-topic.html), and a `fullScreen` one with the back button of Android if `androidWillPop` returns `true`.
+The user can hide a dialog with a gesture, see [Decorations](https://pub.dev/documentation/flutter_easy_dialogs/latest/topics/Decorations-topic.html), and a `fullScreen` one with the back button of Android if `androidWillPop` returns `true`. Without `androidWillPop` the back button does the same as a tap outside, see [Dialogs](https://pub.dev/documentation/flutter_easy_dialogs/latest/topics/Dialogs-topic.html).
 
 #### Dialogs of a page
 
