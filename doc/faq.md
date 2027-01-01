@@ -1,5 +1,9 @@
 The examples use primary constructors and dot shorthands, set `sdk: ^3.13.0` in the `pubspec.yaml` of your application. Dot shorthands alone need `^3.10.0`.
 
+**Q:** Why do the dialogs have wrong colors, and a `TextField` or a `ListTile` inside of them throws "No Material widget found"?
+
+**A:** The application, or the package with this widget, uses `package:flutter/material.dart`. The dialogs use [material_ui](https://pub.dev/packages/material_ui) since version 6.0.0. See the [migration guide](https://pub.dev/documentation/flutter_easy_dialogs/latest/topics/Migration%20guide%20from%205.x%20to%206.x-topic.html).
+
 **Q:** What can I do if I already have some builders in my `MaterialApp`?
 
 **A:** `FlutterEasyDialogs.builder()` returns a function, so you may simply call it:

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_easy_dialogs/src/positioned/positioned.dart'
     show PositionedDialog;
 

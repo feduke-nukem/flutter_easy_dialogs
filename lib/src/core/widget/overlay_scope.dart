@@ -1,7 +1,7 @@
-import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_easy_dialogs/src/core/core.dart';
 import 'package:flutter_easy_dialogs/src/core/widget/overlay_host.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Shows the dialogs of a page or a widget inside of the application.
 class const OverlayScope({

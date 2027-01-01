@@ -7,11 +7,9 @@ export 'src/core/core.dart'
         AndroidBackTarget,
         EasyDialogUserDismiss,
         EasyDialogsControllerHost,
-        EasyDialogsOverlayBox,
         AnimationConfigurationWithoutController,
         AnimationConfigurationWithController,
-        AnimationConfigurationBounded,
-        AnimationConfigurationUnbounded;
+        AnimationConfigurationBounded;
 export 'src/util/multiply_animation.dart';
 export 'src/positioned/positioned.dart';
 export 'src/full_screen/full_screen.dart';

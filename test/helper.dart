@@ -1,9 +1,9 @@
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_easy_dialogs/src/core/core.dart';
 import 'package:flutter_easy_dialogs/src/core/widget/overlay_provider.dart';
 import 'package:flutter_easy_dialogs/src/tooltip/tooltip.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 final _key = GlobalKey<OverlayProviderState>();
 

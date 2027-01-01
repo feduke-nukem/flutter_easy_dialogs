@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_easy_dialogs/src/core/easy_dialogs_controller.dart';
 
 /// {@category Dialogs}
@@ -22,13 +22,6 @@ sealed class const EasyDialogAnimationConfiguration() {
     double lowerBound,
     double upperBound,
   }) = AnimationConfigurationBounded;
-
-  /// See [AnimationController.unbounded].
-  const factory EasyDialogAnimationConfiguration.unbounded({
-    double startValue,
-    Duration duration,
-    Duration reverseDuration,
-  }) = AnimationConfigurationUnbounded;
 
   /// Create configuration using an [AnimationController].
   ///
@@ -96,24 +89,6 @@ final class const AnimationConfigurationBounded({
         reverseDuration: reverseDuration,
         lowerBound: lowerBound,
         upperBound: upperBound,
-        vsync: vsync,
-      );
-}
-
-final class const AnimationConfigurationUnbounded({
-  final double startValue = 0.0,
-  final Duration duration = const Duration(milliseconds: 350),
-  Duration? reverseDuration,
-}) extends AnimationConfigurationWithoutController {
-  final Duration reverseDuration;
-  this : this.reverseDuration = reverseDuration ?? duration;
-
-  @override
-  AnimationController createController(TickerProvider vsync) =>
-      AnimationController.unbounded(
-        value: startValue,
-        duration: duration,
-        reverseDuration: reverseDuration,
         vsync: vsync,
       );
 }

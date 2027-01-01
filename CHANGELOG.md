@@ -1,3 +1,15 @@
+## 6.0.0
+See the [migration guide](https://pub.dev/documentation/flutter_easy_dialogs/latest/topics/Migration%20guide%20from%205.x%20to%206.x-topic.html).
+* **BREAKING:** The package uses [material_ui](https://pub.dev/packages/material_ui) instead of `package:flutter/material.dart`, which is deprecated since Flutter 3.50. The dialogs take the theme of an application that uses `material_ui`. An application that uses `package:flutter/material.dart` still compiles, but the dialogs lose its theme. In debug mode there is an error about it, and the migration guide has a wrapper for such an application.
+* **BREAKING:** `FlutterEasyDialogs` and its scope are a `Material` only for the widgets of `material_ui`. The widgets of `package:flutter/material.dart` that need it, e.g. `TextField`, `ListTile` and `InkWell` of another package, throw "No Material widget found" in a dialog or on a page without a `Scaffold`. Add the previous `Material`, see the migration guide.
+* **BREAKING:** Without `androidWillPop` the back button and the back gesture of Android do the same as a tap outside and the Escape key: they dismiss a `FullScreenDialog` with `tapOutside`. Previously it stayed on the screen. To keep it, return `false` from `androidWillPop`. If `tapOutside` has no `onDismissed`, the result is taken from the previous gesture, as for a tap outside.
+* **BREAKING:** Removed `EasyDialog.createInsert` and `EasyDialog.createRemove`. Override `EasyDialog.layout` to place your own dialog.
+* **BREAKING:** `IEasyOverlay` has a single method `insert` instead of `insertDialog` and `removeDialog`. The controller removes and disposes the entries itself.
+* **BREAKING:** Removed `EasyOverlayBoxMutation`, `EasyOverlayBoxInsertion`, `EasyOverlayBoxRemoval`, `DefaultEasyOverlayBoxInsertion`, `DefaultEasyOverlayBoxRemoval`, `EasyOverlayEntry` and `EasyDialogsOverlayEntry`.
+* **BREAKING:** Removed `EasyDialogAnimationConfiguration.unbounded`. Its value became infinite right after the start, so an animation could not use it. Use `.bounded()`, or `.withController()` for a spring.
+* **FIX:** The `OverlayEntry` of a dialog is disposed after the dialog is hidden.
+* **FEAT:** Added a skill for AI agents to migrate from 5.x.
+
 ## 5.2.0
 The public API is the same. A dialog with a background works with the focus the same way as `showDialog`, see [Focus](https://pub.dev/documentation/flutter_easy_dialogs/latest/topics/Decorations-topic.html).
 * **FIX:** `autofocus` works inside of a dialog, the keyboard is opened for it. Previously the field did not receive the focus if the page had it.

@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_easy_dialogs/flutter_easy_dialogs.dart';
+import 'package:material_ui/material_ui.dart';
 
 class const PositionedDialogFlutterAnimate({super.key}) extends StatefulWidget {
   @override

@@ -12,7 +12,6 @@ void main() {
       ),
       returnsNormally,
     );
-    expect(() => EasyDialogAnimationConfiguration.unbounded(), returnsNormally);
   });
 
   test(
@@ -47,30 +46,6 @@ void main() {
       expect(controller.value, startValue);
     },
   );
-
-  test('create unbounded configuration, all fields are passed correctly', () {
-    const startValue = 1.0;
-    const duration = Duration(seconds: 1);
-    const reverseDuration = const Duration(seconds: 3);
-
-    final configuration = EasyDialogAnimationConfiguration.unbounded(
-      startValue: startValue,
-      duration: duration,
-      reverseDuration: reverseDuration,
-    ) as AnimationConfigurationUnbounded;
-
-    expect(configuration.duration, duration);
-    expect(configuration.reverseDuration, reverseDuration);
-    expect(configuration.startValue, startValue);
-
-    final controller = configuration.createController(TestVSync());
-
-    expect(controller.duration, duration);
-    expect(controller.reverseDuration, reverseDuration);
-    expect(controller.lowerBound, double.negativeInfinity);
-    expect(controller.upperBound, double.infinity);
-    expect(controller.value, startValue);
-  });
 
   test('create configuration with controller, controller passed correctly', () {
     final controller = createTestController();

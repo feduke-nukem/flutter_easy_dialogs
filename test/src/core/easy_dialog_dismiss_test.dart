@@ -1,9 +1,9 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_easy_dialogs/flutter_easy_dialogs.dart';
 import 'package:flutter_easy_dialogs/src/core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../helper.dart';
 
@@ -645,11 +645,95 @@ void main() {
     expect(find.byKey(dialogKey), findsNothing);
   });
 
-  testWidgets('back button does not hide a dialog without androidWillPop', (
+  group('back button without androidWillPop', () {
+    for (final MapEntry(key: name, value: dialog) in {
+      'nothing': _content.fullScreen(),
+      'tap': _content.fullScreen().tap(),
+      'animatedTap': _content.fullScreen().animatedTap(),
+      'swipe': _content.fullScreen().swipe(),
+    }.entries) {
+      testWidgets('does not hide a dialog with $name', (widgetTester) async {
+        await widgetTester.pumpWidget(app());
+        easyOverlayState.controller.show(dialog);
+        await widgetTester.pumpAndSettle();
+
+        await pressBack(widgetTester);
+        await widgetTester.pumpAndSettle();
+
+        expect(find.byKey(dialogKey), findsOneWidget);
+      });
+    }
+
+    for (final MapEntry(key: name, value: dialog) in {
+      'before': _content
+          .fullScreen()
+          .tapOutside(onDismissed: () => 'cancelled')
+          .tap(onDismissed: () => 'confirmed'),
+      'after': _content
+          .fullScreen()
+          .tap(onDismissed: () => 'confirmed')
+          .tapOutside(onDismissed: () => 'cancelled'),
+    }.entries) {
+      testWidgets('returns the result of tapOutside that is $name tap', (
+        widgetTester,
+      ) async {
+        Object? result;
+        await widgetTester.pumpWidget(app());
+        easyOverlayState.controller
+            .show<Object>(dialog)
+            .then((value) => result = value);
+        await widgetTester.pumpAndSettle();
+
+        await pressBack(widgetTester);
+        await widgetTester.pumpAndSettle();
+
+        expect(result, 'cancelled');
+      });
+    }
+
+    testWidgets(
+      'returns the same as a tap outside if tapOutside has no result',
+      (widgetTester) async {
+        final results = <Object?>[];
+
+        for (final dismiss in [_tapOutside, pressBack]) {
+          await widgetTester.pumpWidget(app());
+          easyOverlayState.controller
+              .show<Object>(
+                _content.fullScreen().tap(onDismissed: () => 5).tapOutside(),
+              )
+              .then((value) => results.add(value));
+          await widgetTester.pumpAndSettle();
+
+          await dismiss(widgetTester);
+          await widgetTester.pumpAndSettle();
+        }
+
+        expect(results, [5, 5]);
+      },
+    );
+
+    testWidgets('hides instantly if tapOutside does', (widgetTester) async {
+      await widgetTester.pumpWidget(app());
+      easyOverlayState.controller.show(
+        _content.fullScreen().tapOutside(instantly: true),
+      );
+      await widgetTester.pumpAndSettle();
+
+      await pressBack(widgetTester);
+      await widgetTester.pump();
+
+      expect(find.byKey(dialogKey), findsNothing);
+    });
+  });
+
+  testWidgets('androidWillPop could keep a dialog with tapOutside', (
     widgetTester,
   ) async {
     await widgetTester.pumpWidget(app());
-    easyOverlayState.controller.show(_content.fullScreen());
+    easyOverlayState.controller.show(
+      _content.fullScreen(androidWillPop: () => false).tapOutside(),
+    );
     await widgetTester.pumpAndSettle();
 
     await pressBack(widgetTester);
@@ -846,7 +930,7 @@ final _ways = <_DismissWay>[
       willDismiss: willDismiss,
       onDismissed: onDismissed,
     ),
-    dismiss: (widgetTester) => widgetTester.tapAt(.zero),
+    dismiss: _tapOutside,
   ),
   (
     name: 'swipe',
@@ -865,10 +949,31 @@ final _ways = <_DismissWay>[
         .tap(onDismissed: onDismissed),
     dismiss: pressBack,
   ),
+  (
+    name: 'back button as a tap outside',
+    createDialog: _createFullScreenTapOutside,
+    dismiss: pressBack,
+  ),
+  (
+    name: 'back gesture as a tap outside',
+    createDialog: _createFullScreenTapOutside,
+    dismiss: pressBackAsGesture,
+  ),
 ];
+
+EasyDialog _createFullScreenTapOutside(
+  EasyWillDismiss willDismiss,
+  OnEasyDismissed onDismissed,
+) => _content.fullScreen().tapOutside(
+  willDismiss: willDismiss,
+  onDismissed: onDismissed,
+);
 
 Future<void> _swipe(WidgetTester widgetTester) =>
     widgetTester.fling(find.byKey(dialogKey), const Offset(500.0, 0.0), 2000.0);
+
+Future<void> _tapOutside(WidgetTester widgetTester) =>
+    widgetTester.tapAt(.zero);
 
 Future<void> _tap(WidgetTester widgetTester) =>
     widgetTester.tap(find.byKey(dialogKey));

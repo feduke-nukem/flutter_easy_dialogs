@@ -9,6 +9,9 @@ dartdoc:
     "Decorations":
       markdown: doc/decorations.md
       name: Decorations
+    "Migration guide from 5.x to 6.x":
+      markdown: doc/migration_guide_5_to_6.md
+      name: Migration guide from 5.x to 6.x
     "Migration guide from 4.x to 5.x":
       markdown: doc/migration_guide_4_to_5.md
       name: Migration guide from 4.x to 5.x
@@ -22,6 +25,7 @@ dartdoc:
     - "Getting started"
     - "Dialogs"
     - "Decorations"
+    - "Migration guide from 5.x to 6.x"
     - "Migration guide from 4.x to 5.x"
     - "Migration guide from 2.x to 3.x"
     - "FAQ"

@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_easy_dialogs/flutter_easy_dialogs.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../helper.dart';
 
@@ -26,20 +26,11 @@ void main() {
 
       expect(find.byKey(dialogKey), findsOneWidget);
 
-      expect(easyOverlayState.box.currentEntries.isNotEmpty, isTrue);
-      expect(
-        easyOverlayState.box.get(FullScreenDialog.defaultId),
-        isA<EasyDialogsOverlayEntry>(),
-      );
-
       easyOverlayState.controller.hide(id: FullScreenDialog.defaultId);
 
       await widgetTester.pumpAndSettle();
 
       expect(find.byKey(dialogKey), findsNothing);
-
-      expect(easyOverlayState.box.currentEntries.isEmpty, isTrue);
-      expect(easyOverlayState.box.get(FullScreenDialog.defaultId), isNull);
     });
 
     testWidgets('show one, then show another', (widgetTester) async {
@@ -59,9 +50,6 @@ void main() {
 
       expect(find.byKey(dialogKey), findsNothing);
       expect(find.byKey(const Key('value')), findsOneWidget);
-
-      expect(easyOverlayState.box.currentEntries.isNotEmpty, isTrue);
-      expect(easyOverlayState.box.get(FullScreenDialog.defaultId), isNotNull);
     });
   });
 

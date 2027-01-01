@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_easy_dialogs/src/core/core.dart';
 import 'package:flutter_easy_dialogs/src/core/widget/overlay_host.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Shows the dialogs of the whole application.
 class const OverlayProvider({required final Widget child, super.key})
@@ -24,9 +24,7 @@ class OverlayProviderState extends OverlayHostState<OverlayProvider>
     return NotificationListener<NavigationNotification>(
       onNotification: backHandler.onNotification,
       child: Material(
-        child: buildOverlay(
-          content: EasyDialogsOverlayEntry(builder: _buildApplication),
-        ),
+        child: buildOverlay(content: OverlayEntry(builder: _buildApplication)),
       ),
     );
   }
@@ -34,6 +32,7 @@ class OverlayProviderState extends OverlayHostState<OverlayProvider>
   @override
   void initState() {
     super.initState();
+    assert(_debugCheckTheme());
     backHandler = AndroidBackHandler(
       controller: controller,
       dispatch: _dispatch,
@@ -53,6 +52,38 @@ class OverlayProviderState extends OverlayHostState<OverlayProvider>
         onNotification: backHandler.onApplicationNotification,
         child: widget.child,
       );
+
+  /// The dialogs do not see the theme of `package:flutter/material.dart`.
+  bool _debugCheckTheme() {
+    if (context.findAncestorWidgetOfExactType<Theme>() != null) {
+      return true;
+    }
+
+    context.visitAncestorElements((element) {
+      // By the name, not to import the deprecated library.
+      if (element.widget.runtimeType.toString() != 'MaterialApp') {
+        return true;
+      }
+
+      FlutterError.reportError(
+        FlutterErrorDetails(
+          library: 'flutter_easy_dialogs',
+          exception: FlutterError(
+            'FlutterEasyDialogs does not see the theme of the application.\n'
+            'The application uses package:flutter/material.dart, but '
+            'flutter_easy_dialogs 6 uses package:material_ui.\n'
+            'Migrate the application to material_ui, wrap FlutterEasyDialogs '
+            'with a theme of material_ui or stay on flutter_easy_dialogs 5, '
+            'see https://pub.dev/documentation/flutter_easy_dialogs/latest/topics/Migration%20guide%20from%205.x%20to%206.x-topic.html',
+          ),
+        ),
+      );
+
+      return false;
+    });
+
+    return true;
+  }
 
   void _dispatch(NavigationNotification notification) {
     // It could be removed in the same frame as a scope.

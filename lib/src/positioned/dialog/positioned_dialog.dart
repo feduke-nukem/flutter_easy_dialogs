@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
 import '../../core/core.dart';
 
@@ -28,14 +28,10 @@ final class PositionedDialog({
   this : super(id: id ?? position);
 
   @override
-  EasyOverlayBoxInsertion createInsert(Widget decorated) {
-    return super.createInsert(
-      _PositionedDialogScope(
-        child: Align(alignment: position.alignment, child: decorated),
-        position: position,
-      ),
-    );
-  }
+  Widget layout(Widget decorated) => _PositionedDialogScope(
+    child: Align(alignment: position.alignment, child: decorated),
+    position: position,
+  );
 
   @override
   EasyDialog clone() {

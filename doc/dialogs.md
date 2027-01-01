@@ -72,7 +72,7 @@ content
 
 #### FullScreen dialogs
 
-These dialogs are intended to cover all available space on the screen and be presented one at a time. There is a special [behavior](https://pub.dev/documentation/flutter_easy_dialogs/latest/flutter_easy_dialogs/FullScreenDialog/onAndroidPop.html) available to detect the Android back button or the back gesture and handle it. The dialog stays on the screen unless `androidWillPop` returns `true`:
+These dialogs are intended to cover all available space on the screen and be presented one at a time. There is a special [behavior](https://pub.dev/documentation/flutter_easy_dialogs/latest/flutter_easy_dialogs/FullScreenDialog/onAndroidPop.html) available to detect the Android back button or the back gesture and handle it. The dialog is hidden if `androidWillPop` returns `true`:
 
 ```dart
 FlutterEasyDialogs.show(
@@ -98,6 +98,16 @@ Container(
   child: Text('Dialog'),
 ).fullScreen(androidWillPop: () => true).show();
 ```
+
+**Since version 6.0.0** without `androidWillPop` the back button does the same as a tap outside:
+
+| Dialog | What happens to it after the back button |
+|---|---|
+| `.fullScreen().tapOutside()` | it is hidden, the result is the same as after a tap outside |
+| `.fullScreen()`, also with `tap()` or `swipe()` | it stays on the screen |
+| `.fullScreen(androidWillPop: () => false).tapOutside()` | it stays on the screen |
+
+The page under the dialog stays open in all these cases.
 
 <div style="display:flex; flex-wrap:wrap;">
     <a style="flex:1;">

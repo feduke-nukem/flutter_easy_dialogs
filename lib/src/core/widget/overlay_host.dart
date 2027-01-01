@@ -1,12 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_easy_dialogs/src/core/core.dart';
 
 /// Shows the dialogs of its [controller] above the application or a part of it.
 abstract class OverlayHostState<T extends StatefulWidget> extends State<T>
     implements IEasyOverlay {
   final _overlayKey = GlobalKey<OverlayState>();
-  @visibleForTesting
-  final box = EasyDialogsOverlayBox();
 
   EasyDialogsController get controller;
 
@@ -22,11 +20,7 @@ abstract class OverlayHostState<T extends StatefulWidget> extends State<T>
   );
 
   @override
-  void insertDialog(EasyOverlayBoxInsertion insertion) =>
-      _overlayKey.currentState!.insert(insertion(box));
-
-  @override
-  void removeDialog(EasyOverlayBoxRemoval removal) => (removal(box))?.remove();
+  void insert(OverlayEntry entry) => _overlayKey.currentState!.insert(entry);
 }
 
 /// Provides the closest host to its subtree, the dialogs included.

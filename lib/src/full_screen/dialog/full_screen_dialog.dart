@@ -11,6 +11,11 @@ final class FullScreenDialog({
 
   /// Callback that is invoked when the user presses the back button or makes
   /// the back gesture on Android.
+  ///
+  /// The dialog is hidden if it returns `true`.
+  ///
+  /// If it is `null`, they do the same as a tap outside. The dialog stays on the
+  /// screen if it has no [EasyDialogDismiss.tapOutside].
   final FullScreenWillPopCallback? androidWillPop,
   super.animationConfiguration = defaultAnimationConfiguration,
   super.decoration,
@@ -29,12 +34,12 @@ final class FullScreenDialog({
 
   @override
   Future<void> onAndroidPop() async {
-    if (androidWillPop == null) {
-      return;
-    }
-
     // The same dialog could be shown again before the answer.
     final context = this.context;
+
+    if (androidWillPop == null) {
+      return context.dismissAsTapOutside(this);
+    }
 
     if (!await context.confirmDismiss(androidWillPop)) {
       return;

@@ -1,9 +1,9 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_easy_dialogs/flutter_easy_dialogs.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../helper.dart';
 
@@ -34,10 +34,7 @@ class _FailingOverlay implements IEasyOverlay {
   Ticker createTicker(TickerCallback onTick) => throw 'failed';
 
   @override
-  void insertDialog(EasyOverlayBoxInsertion insertion) {}
-
-  @override
-  void removeDialog(EasyOverlayBoxRemoval removal) {}
+  void insert(OverlayEntry entry) {}
 }
 
 void main() {
