@@ -12,6 +12,32 @@ void main() {
     expect(() => FlutterEasyDialogs(child: SizedBox.shrink()), returnsNormally);
   });
 
+  testWidgets('without the builder there is a clear error', (
+    widgetTester,
+  ) async {
+    await widgetTester.pumpWidget(const MaterialApp(home: _content));
+
+    final calls = <VoidCallback>[
+      () => FlutterEasyDialogs.controller,
+      () => FlutterEasyDialogs.show(FullScreenDialog(content: _content)),
+      () => FlutterEasyDialogs.hide(id: 'id'),
+      () => _content.fullScreen().show(),
+    ];
+
+    for (final call in calls) {
+      expect(
+        call,
+        throwsA(
+          isFlutterError.having(
+            (error) => error.message,
+            'message',
+            contains('FlutterEasyDialogs.builder()'),
+          ),
+        ),
+      );
+    }
+  });
+
   testWidgets('wrap app, show and hide', (widgetTester) async {
     await widgetTester.pumpWidget(_app);
 

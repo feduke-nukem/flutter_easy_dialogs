@@ -44,6 +44,8 @@ metadata:
 | Expects `dialog.hide()` to call `hide` of an own class that extends `EasyDialogsController` | Call `hide(id: dialog.id)` of this controller |
 | Expects an assertion error from the second `dialog.hide()` | It does nothing now |
 
+Since 5.2.0 `FocusScope.of(context)` inside of a dialog is about this dialog, not about the page. If the code controls a field of the page with it, use `node.requestFocus()` and `FocusManager.instance.primaryFocus?.unfocus()`.
+
 ## Optional
 
 Do these only if the user asks for more than the upgrade.

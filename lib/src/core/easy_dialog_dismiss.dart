@@ -68,6 +68,12 @@ abstract base class const EasyDialogDismiss<D extends EasyDialog>({
   /// Drags (e.g. scrolling) outside are not treated as taps.
   ///
   /// The tap is not consumed, so widgets below still receive it.
+  ///
+  /// The background of the dialog is outside, it does not matter which of them
+  /// is applied first. What is shown above the dialog is not outside, e.g. a
+  /// menu that it has opened or a later dialog.
+  ///
+  /// The Escape key does the same if the focus is in the dialog.
   /// {@endtemplate}
   const factory EasyDialogDismiss.tapOutside({
     OnEasyDismissed? onDismissed,
@@ -308,12 +314,47 @@ final class const _TapOutside<D extends EasyDialog>({
 }) extends EasyDialogDismiss<D> {
   @override
   Widget call(D dialog) => _TapOutsideDetector(
+    // E.g. a menu that the dialog has opened is above it, not outside.
+    isOutside: (context, tapped) => !context.isBelow(tapped),
     onTapOutside: () => handleDismiss(dialog),
     child: dialog.content,
   );
 }
 
+/// Notices the taps on the background around the [child].
+///
+/// It works only if [_TapOutside] is applied after the background, otherwise
+/// the background is already outside of it.
+class const _BackgroundTapDetector({
+  required final EasyDialog dialog,
+  required final Widget child,
+}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    // It could be applied after this widget was created.
+    final tapOutside = dialog.context.getDecorationOfExactType<_TapOutside>();
+    final hasBackground =
+        tapOutside != null &&
+        dialog.context.getParentDecorationOfType<_Background>(tapOutside) !=
+            null;
+
+    if (!hasBackground) {
+      return child;
+    }
+
+    return _TapOutsideDetector(
+      isOutside: (context, tapped) =>
+          tapped.isIn(context.findAncestorRenderObjectOfType<RenderStack>()!),
+      onTapOutside: () => tapOutside.handleDismiss(dialog),
+      child: child,
+    );
+  }
+}
+
 class const _TapOutsideDetector({
+  /// It is asked only about what is not in the [child].
+  required final bool Function(BuildContext context, RenderObject tapped)
+  isOutside,
   required final VoidCallback onTapOutside,
   required final Widget child,
 }) extends StatefulWidget {
@@ -327,7 +368,7 @@ class _TapOutsideDetectorState extends State<_TapOutsideDetector> {
   @override
   Widget build(BuildContext context) {
     return TapRegion(
-      onTapOutside: (event) => _down = event,
+      onTapOutside: (event) => _down = _isOutside(event) ? event : null,
       onTapUpOutside: (event) {
         final down = _down;
         _down = null;
@@ -341,6 +382,21 @@ class _TapOutsideDetectorState extends State<_TapOutsideDetector> {
       },
       child: widget.child,
     );
+  }
+
+  bool _isOutside(PointerDownEvent event) {
+    final hitTest = HitTestResult();
+    WidgetsBinding.instance.hitTestInView(
+      hitTest,
+      event.position,
+      event.viewId,
+    );
+    final tapped = hitTest.path
+        .map((entry) => entry.target)
+        .whereType<RenderObject>()
+        .first;
+
+    return widget.isOutside(context, tapped);
   }
 }
 

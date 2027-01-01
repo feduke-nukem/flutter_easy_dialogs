@@ -1071,4 +1071,39 @@ void main() {
       expect(sent, isEmpty);
     });
   });
+
+  testWidgets('a dialog of a scope has the Navigator of the page', (
+    widgetTester,
+  ) async {
+    await widgetTester.pumpWidget(
+      MaterialApp(builder: FlutterEasyDialogs.builder(), home: _scope),
+    );
+    String? country;
+    final handle =
+        FlutterEasyDialogs.of(widgetTester.element(find.byKey(_page))).show(
+          DropdownButton<String>(
+                hint: const Text('Country'),
+                items: const [
+                  DropdownMenuItem(value: 'nl', child: Text('Netherlands')),
+                  DropdownMenuItem(value: 'rs', child: Text('Serbia')),
+                ],
+                onChanged: (value) => country = value,
+              )
+              .positioned(position: .center, autoHideDuration: null)
+              .tapOutside()
+              .fadeBackground(),
+        );
+    await widgetTester.pumpAndSettle();
+
+    await widgetTester.tap(find.text('Country'));
+    await widgetTester.pumpAndSettle();
+    await widgetTester.tap(find.text('Serbia').hitTestable());
+    await widgetTester.pumpAndSettle();
+    expect(country, 'rs');
+    expect(handle.isShown, isTrue);
+
+    await widgetTester.tapAt(const Offset(5.0, 5.0));
+    await widgetTester.pumpAndSettle();
+    expect(handle.isShown, isFalse);
+  });
 }

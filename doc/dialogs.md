@@ -2,6 +2,14 @@
 
 The examples use dot shorthands, they need `sdk: ^3.10.0` or higher in the `pubspec.yaml` of your application.
 
+| Dialog | Use for | Default `id` | Hides itself |
+|---|---|---|---|
+| `positioned` | banners and notifications at the top, center or bottom | its `position` | after 3 seconds |
+| `fullScreen` | modals, loaders | `FullScreenDialog.defaultId` | no |
+| `tooltip` | hints next to a widget | its `targetId` | no |
+
+A dialog replaces the one that is already shown with the same `id`. Give different `id`s to the dialogs that have to be on the screen together.
+
 #### Positioned dialogs
 This type of dialogs is used to show at a specific place on the screen using [EasyDialogPosition](https://pub.dev/documentation/flutter_easy_dialogs/latest/flutter_easy_dialogs/EasyDialogPosition.html).
 
@@ -177,7 +185,7 @@ If you draw an arrow in your own decoration, take the side from `dialog.alignmen
 
 To choose the side, the tooltip is measured before it is displayed. `expansion` takes its full size at this moment, but your own animation of the size (e.g. `SizeTransition`) does not, so the tooltip may stay on the side without enough space.
 
-`TooltipDialog` supports all animations and dismisses. Use [EasyDialogDismiss.tapOutside](https://pub.dev/documentation/flutter_easy_dialogs/latest/flutter_easy_dialogs/EasyDialogDismiss/EasyDialogDismiss.tapOutside.html) to dismiss the tooltip on tap outside of it. Apply it before full screen background animations (`blurBackground`, `fadeBackground`), so a tap on the background counts as outside.
+`TooltipDialog` supports all animations and dismisses. Use [EasyDialogDismiss.tapOutside](https://pub.dev/documentation/flutter_easy_dialogs/latest/flutter_easy_dialogs/EasyDialogDismiss/EasyDialogDismiss.tapOutside.html) to dismiss the tooltip on tap outside of it. A tap on a full screen background (`blurBackground`, `fadeBackground`) counts as outside too.
 
 #### Basic parameters
 - [content](https://pub.dev/documentation/flutter_easy_dialogs/latest/flutter_easy_dialogs/EasyDialog/content.html) - [widget](https://api.flutter.dev/flutter/widgets/Widget-class.html) that is desired to be shown.

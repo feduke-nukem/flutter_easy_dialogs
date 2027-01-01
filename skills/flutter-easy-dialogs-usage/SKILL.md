@@ -3,7 +3,8 @@ name: flutter-easy-dialogs-usage
 description: >-
   Use when showing, hiding or awaiting dialogs, banners, modals or tooltips with
   flutter_easy_dialogs 5.x, when setting the package up, when a dialog has to
-  belong to a page, or when testing the code that shows dialogs.
+  belong to a page, when a widget inside of a dialog needs a Navigator, or when
+  testing the code that shows dialogs.
 metadata:
   install-from: package
 ---
@@ -55,6 +56,8 @@ const Text('Saved')
 - A dialog with an `id` that is already shown replaces the shown one. Give different `id`s to the dialogs that have to be on the screen together.
 - Pass `autoHideDuration: null` to a `positioned` dialog that waits for the user.
 - Do not call `show` from `initState` or `build`. Use `WidgetsBinding.instance.addPostFrameCallback`.
+- "FlutterEasyDialogs is not in the widget tree" means that the builder is not added or the first frame is not built yet.
+- Without a background the content of a `fullScreen` dialog gets the size of the screen. Wrap it with `Center` or `FullScreenShell.modalBanner`.
 - Do not `await` the result before the code that hides the dialog: it completes only when the dialog is hidden.
 
 ## Hide a dialog and get a result
@@ -152,9 +155,17 @@ Navigator.of(context).push(
 - `FlutterEasyDialogs.builder()` is still needed.
 - Without a `context`, e.g. in a view model, create an `EasyDialogsController`, pass it to `FlutterEasyDialogs.scope(controller: ...)` and dispose it yourself. `show` completes with an error until the scope is built.
 
+## `Navigator` inside of a dialog
+
+The dialogs of the application are above its `Navigator`. `DropdownButton`, `PopupMenuButton` and `showDialog` throw inside of them, `showDatePicker` does not open. Choose one:
+
+- `DropdownMenu` and `MenuAnchor` work in any dialog.
+- Wrap the page with `FlutterEasyDialogs.scope` and show the dialog with `FlutterEasyDialogs.of(context)`: it has the `Navigator` of the page.
+
 ## Tests
 
-- In widget tests use the real package: add `FlutterEasyDialogs.builder()` to the tested `MaterialApp` and call `pumpAndSettle` after `show` and `hide`. Set `autoHideDuration: null` or wait for the timer.
+- In widget tests use the real package: add `FlutterEasyDialogs.builder()` to the tested `MaterialApp` and call `pumpAndSettle` after `show` and `hide`. A `positioned` dialog hides itself if the test pumps 3 seconds more.
+- `pumpAndSettle` never ends while a loader, e.g. `CircularProgressIndicator`, is on the screen. Call `pump()` and then `pump(const Duration(seconds: 1))`.
 - A tooltip is displayed one frame after `show`.
 - A mock or a fake of `EasyDialogsController` returns `EasyDialogHandle.value(result)`. Pass it `completer.future` if the dialog has to stay open.
 

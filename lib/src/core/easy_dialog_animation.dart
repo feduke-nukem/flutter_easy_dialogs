@@ -54,6 +54,10 @@ abstract base class const EasyDialogAnimation<D extends EasyDialog>({
 
   /// {@template easy_dialog_animation.blurBackground}
   /// Softly applies blur animation.
+  ///
+  /// The dialog takes the focus from what is under the background and returns it
+  /// when it is hidden, the same way as [showDialog]. If there is nothing to
+  /// focus in the dialog, e.g. in a loader, the focus stays where it was.
   /// {@endtemplate}
   const factory EasyDialogAnimation.blurBackground({
     Color backgroundColor,
@@ -63,6 +67,10 @@ abstract base class const EasyDialogAnimation<D extends EasyDialog>({
 
   /// {@template easy_dialog_animation.fadeBackground}
   /// Applies fade type animation with a specific amount of [blur].
+  ///
+  /// The dialog takes the focus from what is under the background and returns it
+  /// when it is hidden, the same way as [showDialog]. If there is nothing to
+  /// focus in the dialog, e.g. in a loader, the focus stays where it was.
   /// {@endtemplate}
   const factory EasyDialogAnimation.fadeBackground({
     Color backgroundColor,
@@ -109,11 +117,14 @@ final class const _Expansion<D extends EasyDialog>({
   }
 }
 
+/// Covers everything below the dialog, so the dialog takes the focus from it.
+base mixin _Background<D extends EasyDialog> on EasyDialogAnimation<D> {}
+
 final class const _BlurBackground<D extends EasyDialog>({
   final Color backgroundColor = _defaultBackgroundColor,
   final double amount = _defaultAmount,
   super.curve = EasyDialogAnimation.defaultCurve,
-}) extends EasyDialogAnimation<D> {
+}) extends EasyDialogAnimation<D> with _Background<D> {
   static const _defaultAmount = 8.0;
   static const _defaultBackgroundColor = Color.fromARGB(44, 117, 116, 116);
 
@@ -152,20 +163,24 @@ final class const _BlurBackground<D extends EasyDialog>({
 }
 
 /// Keeps the dialog's own placement inside a full screen decoration.
-Widget _fullScreenContent(EasyDialog dialog) => switch (dialog) {
-  PositionedDialog d => Align(
-    alignment: d.position.alignment,
-    child: d._place(d.content),
-  ),
-  TooltipDialog d => d.followOnce(d.content),
-  _ => dialog._place(dialog.content),
-};
+Widget _fullScreenContent(EasyDialog dialog) {
+  final content = _BackgroundTapDetector(dialog: dialog, child: dialog.content);
+
+  return switch (dialog) {
+    PositionedDialog d => Align(
+      alignment: d.position.alignment,
+      child: d._place(content),
+    ),
+    TooltipDialog d => d.followOnce(content),
+    _ => dialog._place(content),
+  };
+}
 
 final class const _FadeBackground<D extends EasyDialog>({
   final Color backgroundColor = _defaultBackgroundColor,
   final double blur = _defaultBlur,
   super.curve = EasyDialogAnimation.defaultCurve,
-}) extends EasyDialogAnimation<D> {
+}) extends EasyDialogAnimation<D> with _Background<D> {
   static const _defaultBlur = 0.5;
   static const _defaultBackgroundColor = Color.fromARGB(44, 117, 116, 116);
 

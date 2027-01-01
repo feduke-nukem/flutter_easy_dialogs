@@ -3,8 +3,8 @@ name: flutter-easy-dialogs-decorations
 description: >-
   Use when animating, styling or dismissing dialogs of flutter_easy_dialogs 5.x,
   when choosing the order of decorations, when writing a custom
-  EasyDialogDecoration, when passing an own AnimationController, or when the
-  keyboard covers a dialog.
+  EasyDialogDecoration, when passing an own AnimationController, when the
+  keyboard covers a dialog, or when the focus, the Tab or the Escape key matters.
 metadata:
   install-from: package
 ---
@@ -37,7 +37,7 @@ final result = await const Text('Dialog')
     .show<int>();
 ```
 
-- Apply `tapOutside` before a background. After it the background is a part of the dialog, so nothing is outside.
+- Apply `tapOutside` after a shell, otherwise a tap on the shell is outside. Before or after a background does not matter since 5.2.0, in the earlier versions only before it works.
 - Apply animations of a tooltip before a background, otherwise the tooltip itself does not move.
 - `avoidKeyboard()` works at any place.
 
@@ -62,6 +62,8 @@ EasyDialog.fullScreen(
 - `onDismissed` returns the result of `show`. If it is not set, it is taken from the previous dismiss decoration.
 - A gesture hides the dialog itself, do not call `hide` from `onDismissed`.
 - `tapOutside` does not consume the tap, the widgets below still receive it.
+- What is above the dialog is not outside: a menu that it has opened or a later dialog (since 5.2.0).
+- Only `tapOutside` handles the Escape key, the same way as a tap (since 5.2.0). The focus has to be in the dialog.
 - `swipe` hides instantly by default. Pass `instantly: false` to play the hiding animation.
 
 ## Custom decoration
@@ -125,6 +127,19 @@ EasyDialog slowBanner(AnimationController controller) =>
 - Do not set `willDispose: true` for a dialog that is shown again.
 - Do not share a controller between dialogs that are shown at the same time: hiding one hides the others.
 - To change only the duration, use `EasyDialogAnimationConfiguration.bounded(duration: ..., reverseDuration: ...)`.
+
+## Focus
+
+Since 5.2.0:
+
+| Dialog | Focus |
+|---|---|
+| with `fadeBackground` or `blurBackground` | takes it from the page and returns it when hidden, Tab stays inside. With nothing to focus, e.g. a loader, does not take it |
+| without a background | does not take it, Tab goes through it to the page |
+| a field with `autofocus: true` | takes it in any dialog |
+
+- Do not add your own `FocusScope` or `FocusTrap` for this.
+- `FocusScope.of(context)` inside of a dialog is about the dialog. Control a field of the page with its `FocusNode`, close the keyboard with `FocusManager.instance.primaryFocus?.unfocus()`.
 
 ## Keyboard
 

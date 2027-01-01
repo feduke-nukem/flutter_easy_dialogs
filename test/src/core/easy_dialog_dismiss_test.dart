@@ -163,6 +163,283 @@ void main() {
     });
   });
 
+  group('tapOutside with something above the dialog:', () {
+    final menus =
+        <String, ({Widget content, _WidgetTesterCallback open, String choice})>{
+          'text menu': (
+            content: TextField(controller: TextEditingController(text: 'item')),
+            open: (widgetTester) =>
+                widgetTester.longPress(find.byType(TextField)),
+            choice: 'Select all',
+          ),
+          'SelectionArea menu': (
+            content: const SelectionArea(child: Text('item')),
+            open: (widgetTester) => widgetTester.longPress(find.text('item')),
+            choice: 'Copy',
+          ),
+          'MenuAnchor': (
+            content: MenuAnchor(
+              menuChildren: [
+                MenuItemButton(onPressed: () {}, child: const Text('item')),
+              ],
+              builder: (_, controller, _) => TextButton(
+                onPressed: controller.open,
+                child: const Text('open'),
+              ),
+            ),
+            open: (widgetTester) => widgetTester.tap(find.text('open')),
+            choice: 'item',
+          ),
+          'DropdownMenu': (
+            content: const DropdownMenu(
+              dropdownMenuEntries: [DropdownMenuEntry(value: 1, label: 'item')],
+            ),
+            open: (widgetTester) => widgetTester.tap(find.byType(TextField)),
+            choice: 'item',
+          ),
+          'Autocomplete': (
+            content: Autocomplete<String>(optionsBuilder: (_) => ['item']),
+            open: (widgetTester) =>
+                widgetTester.enterText(find.byType(TextField), 'i'),
+            choice: 'item',
+          ),
+        };
+
+    for (final MapEntry(key: name, value: menu) in menus.entries) {
+      testWidgets('a choice in $name does not dismiss', (widgetTester) async {
+        await widgetTester.pumpPage(const SizedBox());
+        final handle =
+            SizedBox(key: dialogKey, width: 300.0, child: menu.content)
+                .positioned(position: .center, autoHideDuration: null)
+                .tapOutside()
+                .show();
+        await widgetTester.pumpAndSettle();
+        await menu.open(widgetTester);
+        await widgetTester.pumpAndSettle();
+        final choice = find.text(menu.choice).hitTestable();
+        final isInDialog = widgetTester
+            .getRect(find.byKey(dialogKey))
+            .contains(widgetTester.getCenter(choice));
+        expect(isInDialog, isFalse, reason: 'The menu is outside');
+
+        await widgetTester.tap(choice);
+        await widgetTester.pumpAndSettle();
+        expect(handle.isShown, isTrue);
+
+        await widgetTester.tapAt(const Offset(5.0, 5.0));
+        await widgetTester.pumpAndSettle();
+        // The first tap could only close the menu.
+        await widgetTester.tapAt(const Offset(5.0, 5.0));
+        await widgetTester.pumpAndSettle();
+        expect(handle.isShown, isFalse);
+      });
+    }
+
+    testWidgets('a tap on the upper dialog does not dismiss the lower one', (
+      widgetTester,
+    ) async {
+      await widgetTester.pumpPage(const SizedBox());
+      final lower = _positioned.tapOutside().show();
+      final upper = const Text('upper')
+          .positioned(position: .bottom, autoHideDuration: null)
+          .show();
+      await widgetTester.pumpAndSettle();
+
+      await widgetTester.tap(find.text('upper'));
+      await widgetTester.pumpAndSettle();
+      expect(lower.isShown, isTrue);
+      expect(upper.isShown, isTrue);
+    });
+
+    testWidgets('a tap on the lower dialog dismisses the upper one', (
+      widgetTester,
+    ) async {
+      await widgetTester.pumpPage(const SizedBox());
+      final lower = const Text('lower')
+          .positioned(position: .bottom, autoHideDuration: null)
+          .show();
+      final upper = _positioned.tapOutside().show();
+      await widgetTester.pumpAndSettle();
+
+      await widgetTester.tap(find.text('lower'));
+      await widgetTester.pumpAndSettle();
+      expect(lower.isShown, isTrue);
+      expect(upper.isShown, isFalse);
+    });
+
+    testWidgets('only the upper background is outside', (widgetTester) async {
+      await widgetTester.pumpPage(const SizedBox());
+      final lower = _positioned.tapOutside().fadeBackground().show();
+      final upper = const Text('upper')
+          .positioned(position: .bottom, autoHideDuration: null)
+          .tapOutside()
+          .fadeBackground()
+          .show();
+      await widgetTester.pumpAndSettle();
+
+      await widgetTester.tapAt(.zero);
+      await widgetTester.pumpAndSettle();
+      expect(upper.isShown, isFalse);
+      expect(lower.isShown, isTrue);
+
+      await widgetTester.tapAt(.zero);
+      await widgetTester.pumpAndSettle();
+      expect(lower.isShown, isFalse);
+    });
+  });
+
+  group('tapOutside dismisses', () {
+    testWidgets('on a tap on a page inside of SelectionArea', (
+      widgetTester,
+    ) async {
+      var presses = 0;
+      await widgetTester.pumpPage(
+        SelectionArea(
+          child: Align(
+            alignment: .topLeft,
+            child: TextButton(
+              onPressed: () => presses++,
+              child: const Text('page'),
+            ),
+          ),
+        ),
+      );
+      final handle = _positioned.tapOutside().show();
+      await widgetTester.pumpAndSettle();
+
+      await widgetTester.tap(find.text('page'));
+      await widgetTester.pumpAndSettle();
+      expect(handle.isShown, isFalse);
+      expect(presses, 1);
+    });
+
+    // What is applied before and after it.
+    final orders = <String, (_Decorate, _Decorate)>{
+      'before fadeBackground': (_same, (dialog) => dialog.fadeBackground()),
+      'after fadeBackground': ((dialog) => dialog.fadeBackground(), _same),
+      'after blurBackground': ((dialog) => dialog.blurBackground(), _same),
+      'between them': (
+        (dialog) => dialog.fadeBackground(),
+        (dialog) => dialog.blurBackground(),
+      ),
+    };
+
+    for (final MapEntry(key: order, value: (before, after)) in orders.entries) {
+      testWidgets('on a tap on the background if it is applied $order', (
+        widgetTester,
+      ) async {
+        await widgetTester.pumpPage(
+          const Center(
+            child: EasyTooltipTarget(id: 'target', child: Text('target')),
+          ),
+        );
+        final dialogs = [
+          _positioned,
+          const Center(child: _content).fullScreen(),
+          _content.tooltip(targetId: 'target'),
+        ];
+
+        for (final dialog in dialogs) {
+          var questions = 0;
+          final handle = after(
+            before(dialog).tapOutside(
+              onDismissed: () => 1,
+              willDismiss: () => ++questions > 1,
+            ),
+          ).show<int>();
+          await widgetTester.pumpAndSettle();
+          await widgetTester.tap(find.byKey(dialogKey), warnIfMissed: false);
+          await widgetTester.pumpAndSettle();
+          expect(questions, 0);
+
+          await widgetTester.tapAt(const Offset(5.0, 300.0));
+          await widgetTester.pumpAndSettle();
+          expect(questions, 1);
+          expect(handle.isShown, isTrue);
+
+          await widgetTester.tapAt(const Offset(5.0, 300.0));
+          await widgetTester.pumpAndSettle();
+          expect(questions, 2);
+          expect(handle.isShown, isFalse);
+          expect(await handle, 1);
+        }
+      });
+    }
+
+    testWidgets('but not on a tap on a decoration after the background', (
+      widgetTester,
+    ) async {
+      await widgetTester.pumpPage(const SizedBox());
+      var presses = 0;
+      final button = EasyDialogDecoration<EasyDialog>.builder(
+        (_, dialog) => Stack(
+          children: [
+            dialog.content,
+            TextButton(onPressed: () => presses++, child: const Text('button')),
+          ],
+        ),
+      );
+      final handle = _positioned
+          .fadeBackground()
+          .decorate(button)
+          .tapOutside()
+          .show();
+      await widgetTester.pumpAndSettle();
+
+      await widgetTester.tap(find.text('button'));
+      await widgetTester.pumpAndSettle();
+      expect(presses, 1);
+      expect(handle.isShown, isTrue);
+
+      await widgetTester.tapAt(const Offset(5.0, 300.0));
+      await widgetTester.pumpAndSettle();
+      expect(handle.isShown, isFalse);
+    });
+
+    const panel = SizedBox(
+      height: 50.0,
+      width: 50.0,
+      child: ColoredBox(color: Colors.red, child: Text('panel')),
+    );
+    const scope = FlutterEasyDialogs.scope(
+      child: SizedBox.expand(key: _scopeKey),
+    );
+
+    for (final MapEntry(key: name, value: page) in const {
+      'above the scope in a Column': Column(
+        children: [
+          panel,
+          Expanded(child: scope),
+        ],
+      ),
+      'below the scope in a Column': Column(
+        children: [
+          Expanded(child: scope),
+          panel,
+        ],
+      ),
+      'over the scope in a Stack': Stack(children: [scope, panel]),
+      'beside the scope in a Stack': Stack(
+        children: [
+          Positioned.fill(left: 50.0, child: scope),
+          panel,
+        ],
+      ),
+    }.entries) {
+      testWidgets('on a tap on a panel $name', (widgetTester) async {
+        await widgetTester.pumpPage(page);
+        final handle = FlutterEasyDialogs.of(
+          widgetTester.element(find.byKey(_scopeKey)),
+        ).show(_positioned.tapOutside());
+        await widgetTester.pumpAndSettle();
+
+        await widgetTester.tap(find.text('panel'));
+        await widgetTester.pumpAndSettle();
+        expect(handle.isShown, isFalse);
+      });
+    }
+  });
+
   group('swipe', () {
     testWidgets('show, tap, dismissed, horizontal swipe dismissible', (
       widgetTester,
@@ -525,12 +802,17 @@ void main() {
 }
 
 const _pumpAndSettleDuration = Duration(seconds: 3);
+const _scopeKey = ValueKey('scope');
 
 const _content = ColoredBox(
   key: dialogKey,
   color: Colors.red,
   child: SizedBox.square(dimension: 50.0),
 );
+
+typedef _Decorate = EasyDialog Function(EasyDialog dialog);
+
+typedef _WidgetTesterCallback = Future<void> Function(WidgetTester);
 
 typedef _DismissWay = ({
   String name,
@@ -590,3 +872,14 @@ Future<void> _swipe(WidgetTester widgetTester) =>
 
 Future<void> _tap(WidgetTester widgetTester) =>
     widgetTester.tap(find.byKey(dialogKey));
+
+EasyDialog _same(EasyDialog dialog) => dialog;
+
+extension on WidgetTester {
+  Future<void> pumpPage(Widget page) => pumpWidget(
+    MaterialApp(
+      builder: FlutterEasyDialogs.builder(),
+      home: Scaffold(body: page),
+    ),
+  );
+}

@@ -77,8 +77,22 @@ final class FlutterEasyDialogs extends StatelessWidget {
       OverlayHostScope.maybeOf(context)?.controller;
 
   /// The controller of the whole application.
-  static EasyDialogsController get controller =>
-      OverlayProvider.stateKey.currentState!.controller;
+  ///
+  /// Throws an error if [FlutterEasyDialogs] is not in the widget tree yet, see
+  /// [builder].
+  static EasyDialogsController get controller {
+    final provider = OverlayProvider.stateKey.currentState;
+
+    if (provider == null) {
+      throw FlutterError(
+        'FlutterEasyDialogs is not in the widget tree. '
+        'Add MaterialApp(builder: FlutterEasyDialogs.builder()) and show the '
+        'dialogs after the first frame.',
+      );
+    }
+
+    return provider.controller;
+  }
 
   /// {@macro easy_dialogs_controller.show}
   static EasyDialogHandle<T> show<T extends Object?>(EasyDialog dialog) =>
